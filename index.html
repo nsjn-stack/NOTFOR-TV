@@ -3634,7 +3634,7 @@ document.addEventListener('playing',e=>{if(e.target&&e.target.id=='vd')e.target.
 setInterval(()=>{try{const w=document.getElementById('pw'),v=w&&w.querySelector('video#vd');let L=w&&w.querySelector('.p2ld[data-nv]');
  if(!w||!v){if(L)L.remove();return}
  if(!L){L=document.createElement('div');L.className='p2ld';L.dataset.nv=1;L.innerHTML='<i></i><b>Carregando seu vídeo</b>';w.appendChild(L)}
- const cv=document.getElementById('vcap'),busy=!v._pl&&!v.error&&((!v.paused&&v.readyState<3)||(!cv&&v.readyState===0&&v.networkState===2&&!!v.getAttribute('src')));
+ const cv=document.getElementById('vcap'),busy=!v.error&&((!v.paused&&v.readyState<3)||(!v._pl&&!cv&&v.readyState===0&&v.networkState===2&&!!v.getAttribute('src')));
  const nw=Date.now(),on=L.classList.contains('on');
  if(busy){v._bn=0;if(!v._bs)v._bs=nw;if(!on&&nw-v._bs>700){L.classList.add('on');v._sh=nw}}
  else{v._bs=0;if(on){if(!v._bn)v._bn=nw;if(nw-v._bn>900&&nw-(v._sh||0)>1500){L.classList.remove('on');v._bn=0}}}
@@ -3878,24 +3878,25 @@ window.xMsg=function(m){var u=(m&&m.s||''),ex=(u.split(/[?#]/)[0].match(/\.([a-z
  return '<p class="mu" style="padding:30px">Este vídeo não está disponível no momento.</p>'};
 function put(box,k,t){var d=document.getElementById('dgx');if(!d){d=document.createElement('div');d.id='dgx';box.parentNode.insertBefore(d,box.nextSibling)}d.className=k;d.dataset.s=t;d.innerHTML='<small>Aviso só para você (admin)</small>'+t}
 function vmFilms(){try{return S.T.filter(function(t){return t.section=='movies'&&vids(t).some(function(l){return embed(l.url).k=='vm'})})}catch(e){return[]}}
-function slow(box){if(document.getElementById('slw'))return;var f=vmFilms(),d=document.createElement('div');d.id='slw';
- d.innerHTML='<button class="x" aria-label="Fechar">×</button>Percebemos instabilidade na sua conexão, experimente vídeos que puxam menos a sua internet'+(f.length?'<div class="li">'+f.map(function(t){return '<button data-id="'+t.id+'">'+String(t.name).replace(/</g,'&lt;')+'</button>'}).join('')+'</div>':'');
- box.parentNode.insertBefore(d,box.nextSibling);d.querySelector('.x').onclick=function(){d.remove();S.slwOff=S.slwKey};
+function slow(box,tk){if(document.getElementById('slw'))return;var f=vmFilms(),d=document.createElement('div');d.id='slw';
+ d.innerHTML='<button class="x" aria-label="Fechar">×</button>Percebemos instabilidade na sua conexão, pode ser problema na sua internet ou instabilidade no servidor, experimente vídeos que são leves, até que volte ao normal, a qualidade é boa também, obrigado pela compreensão'+(f.length?'<div class="li">'+f.map(function(t){return '<button data-id="'+t.id+'">'+String(t.name).replace(/</g,'&lt;')+'</button>'}).join('')+'</div>':'');
+ box.parentNode.insertBefore(d,box.nextSibling);d.querySelector('.x').onclick=function(){d.remove();S.slwClosed=tk};
  d.querySelectorAll('.li button').forEach(function(b){b.onclick=function(){play(+b.dataset.id)}})}
-window.dgWire=function(v){var t0=Date.now(),w=[],played=0,key=K();S.slwKey=key;
+window.dgWire=function(v){var t0=Date.now(),w=[],played=0,key=K(),sid=0,ws=0;S.slwKey=key;
  function box(){return document.getElementById('pw')}
  function info(k,t){if(adm()&&box())put(box(),k,t)}
  v.addEventListener('loadedmetadata',function(){var m=Math.round(v.duration/60);info('ok','Arquivo lido: vídeo '+(v.videoWidth||'?')+'×'+(v.videoHeight||'?')+', '+(isFinite(m)?m+' min':'duração desconhecida')+'. O player está carregando.')});
  v.addEventListener('error',function(){var c=v.error?v.error.code:0;info('bad','O vídeo não carregou no player do app: '+(ER[c]||'erro desconhecido')+' (código '+c+').')});
- v.addEventListener('waiting',function(){var n=Date.now();w.push(n);w=w.filter(function(x){return n-x<40000});if(w.length>=5)tell()});
- v.addEventListener('playing',function(){played=1;setTimeout(function(){if(!document.contains(v)||v.paused)return;
+ v.addEventListener('waiting',function(){var n=Date.now();if(!ws&&played){ws=n;sid++}w.push(n);w=w.filter(function(x){return n-x<40000});if(w.length>=5&&played)tell()});
+ v.addEventListener('timeupdate',function(){if(ws&&!v.paused&&v.readyState>=3)ws=0});
+ v.addEventListener('playing',function(){played=1;ws=0;setTimeout(function(){if(!document.contains(v)||v.paused)return;
   if(v.videoWidth===0)info('warn','Está saindo só o áudio: o codec de vídeo não é suportado pelo celular (ex.: HEVC/H.265).');
   else if(!v.muted&&v.webkitAudioDecodedByteCount===0&&v.currentTime>3)info('warn','O vídeo toca, mas nenhum áudio foi decodificado: o codec de áudio pode não ser suportado (use AAC).');
   else info('ok','Tudo certo: vídeo e áudio decodificando normalmente.')},4000)});
- function tell(){if(S.slwOff==key)return;var b=box();if(b)slow(b);info('warn','Conexão lenta ou servidor lento: o vídeo está travando para carregar.')}
+ function tell(){var tk=key+':'+(played?'s'+sid:'init');if(S.slwClosed===tk)return;var b=box();if(b)slow(b,tk);info('warn','Conexão lenta ou servidor lento: o vídeo está travando para carregar.')}
  var iv=setInterval(function(){if(!document.contains(v)){clearInterval(iv);return}
   var sn=navigator.connection&&/(^|-)2g$/.test(navigator.connection.effectiveType||'');
-  if(!played&&v._busy&&(Date.now()-t0>15000||sn&&Date.now()-t0>6000))tell()},1000)};
+  var n=Date.now();if(!played&&v._busy&&(n-t0>10000||sn&&n-t0>5000))tell();else if(played&&ws&&n-ws>8000)tell()},1000)};
 setInterval(function(){try{var m=S.admMsg,b=document.getElementById('pw');if(!m||!b||S.tab!='play'||!adm())return;
  if(m.key!=K()){S.admMsg=null;return}
  var d=document.getElementById('dgx');if(!d||d.dataset.s!=m.t)put(b,m.k,m.t)}catch(e){}},600);
