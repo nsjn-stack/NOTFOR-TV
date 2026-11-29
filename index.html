@@ -736,7 +736,7 @@ const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   tp=n;clearTimeout(tm);tm=setTimeout(()=>{pm(S.sk&&S.sk.run?'pause':'play')},330)},true);
 })();
 
-const LG=Array.from({length:186},(_,i)=>'l'+(i+1)+'.webp'),LA=()=>S.set.logo_app||'logo-topo.png';$('#sp img').src=localStorage.cn_lsp||'icon-512.png';
+const LG=[],LA=()=>S.set.logo_app||'logo-topo.png';$('#sp img').src=localStorage.cn_lsp||'icon-512.png';
 const bgU=u=>{let x=gd(String(u||'').trim());if(!x)return '';x=x.replace(/=w\d+$/,'=w1600');return 'url("'+x.replace(/["\\\n\r]/g,'')+'")'};
 function applyBg(){const r=document.documentElement.style,h=bgU(S.set.bg_home),p=bgU(S.set.bg_play);h?r.setProperty('--bgh',h):r.removeProperty('--bgh');p?r.setProperty('--bgp',p):r.removeProperty('--bgp')}
 function applyLogo(){applyBg();localStorage.cn_lsp=S.set.logo_sp||'';const l=document.querySelector('link[rel=icon]');if(l&&S.set.logo_app)l.href=S.set.logo_app}
@@ -771,7 +771,7 @@ async function boot(){
  spOn();
  const{data:{session}}=await sb.auth.getSession();S.me=session?.user||null;
  const[st,sc]=await Promise.all([sbAll(()=>sb.from('settings').select('*').not('key','like','sub:%').order('key')),sb.from('sections').select('*').order('pos')]);
- S.set={};(st.data||[]).forEach(x=>S.set[x.key]=x.value);S.secs=sc.data||[];
+ S.set={};(st.data||[]).forEach(x=>S.set[x.key]=x.value);S.lgFix=[];Object.keys(S.set).forEach(k=>{if(/^l\d{1,3}\.webp$/.test(S.set[k]||'')){S.lgFix.push(k);S.set[k]=''}});S.secs=sc.data||[];
  S.kind=(S.secs.find(s=>s.enabled)||{}).key;applyUI();
  if(S.me){await prof();await load();go('home');await ready();spOff()}
  else if(localStorage.cn_guest&&gOn()){S.guest=true;await load();go('home');await ready();spOff()}
@@ -940,7 +940,7 @@ async function fv(id){
 }
 function pMe(){
  const s=S.set;
- let o=`<div class="box"><b>${esc(S.p?.name||'Visitante')}</b>${adm()?'<span class="bd">CRIADOR</span>':''}<div class="mu" style="padding:0">${esc(S.me?.email||'Modo visitante')}</div>${S.me?`<div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="nm" value="${esc(S.p?.name)}" style="margin:0"><button class="btn o s" onclick="saveN()">Salvar</button></div>`:''}</div>`;
+ let o=`<div class="box">${S.me?avH():''}<b>${esc(S.p?.name||'Visitante')}</b>${adm()?'<span class="bd">CRIADOR</span>':''}<div class="mu" style="padding:0">${esc(S.me?.email||'Modo visitante')}</div>${S.me?`<div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="nm" value="${esc(S.p?.name)}" style="margin:0"><button class="btn o s" onclick="saveN()">Salvar</button></div>`:''}</div>`;
  if(on('support_on'))o+=`<div class="box"><b>${esc(s.support_title||'Apoie')}</b><div class="mu" style="padding:4px 0 8px">${esc(s.pix_info)}</div><div class="row">${s.instagram?`<a class="btn s" href="${esc(ig(s.instagram))}" target="_blank">Instagram</a>`:''}${s.whatsapp?`<a class="btn s" href="${esc(wa(s.whatsapp))}" target="_blank">WhatsApp</a>`:''}${s.qr_text?`<button class="btn o s" onclick="qr()">QR code</button>`:''}</div><div id="qr" style="margin-top:10px"></div></div>`;
  o+=`<div class="box"><b>Tipo de tela</b><div class="mu" style="padding:4px 0 8px">Escolha como o app aparece neste aparelho. No modo TV, use as setas e o OK do controle remoto.</div><div class="row"><button class="btn s${(window.cnIsTV&&cnIsTV())?' o':''}" onclick="cnDev('phone')">📱 Celular</button><button class="btn s${(window.cnIsTV&&cnIsTV())?'':' o'}" onclick="cnDev('tv')">📺 TV</button></div></div>`;
  o+=`<div class="box"><b>Preferências do player</b><label class="k"><input type="checkbox" ${pf('rs')?'checked':''} onchange="spf('rs',this.checked)"> Continuar de onde parei</label><label class="k"><input type="checkbox" ${pf('sn')?'checked':''} onchange="spf('sn',this.checked)"> Marcar episódios como assistidos</label>${window.cnIsTV&&cnIsTV()?`<label class="k"><input type="checkbox" ${pf('nx')?'checked':''} onchange="spf('nx',this.checked)"> Próximo episódio automático (só na TV)</label>`:''}<label class="k"><input type="checkbox" ${b18()?'checked':''} onchange="setB18(this.checked)"> Bloquear conteúdo +18${adm()?' (o Admin sempre vê tudo)':''}</label><label class="k"><input type="checkbox" ${pf('ar')?'checked':''} onchange="spf('ar',this.checked)"> Girar o celular para os lados abre o vídeo em tela cheia (e voltar em pé volta para a página do vídeo)</label></div>`;
@@ -1104,8 +1104,8 @@ function pPlay(){
  <div class="hd2">${(t.cover||t.banner)?`<img class="pcv" alt="" src="${esc(gd(t.cover||t.banner,'M'))}"${t.cover&&t.banner?` data-fb="${esc(gd(t.banner,'M'))}"`:''} onerror="if(this.dataset.fb){this.src=this.dataset.fb;delete this.dataset.fb}else{this.outerHTML='<div class=pcn>🎬</div>'}">`:'<div class="pcn">🎬</div>'}<div class="hdm"><div class="pt"><h1>${esc(t.name)}</h1><p>${e?`Temporada ${e.season} • ${t.section=='novela'?'Capítulo':'Episódio'} ${e.num}${e.name?' — '+esc(e.name):''}`:esc([t.year,t.country,t.audio].filter(Boolean).join(' • '))}</p></div>
  <div class="chips pchips" style="margin:10px 14px"><span class="chip">HD</span><span class="chip r">${esc(t.rating||'Livre')}</span>${rtV(t)?`<span class="chip">⭐ ${rtV(t)}</span>`:''}${t.genres?`<span class="chip">${esc(t.genres)}</span>`:''}</div></div></div>
  <div class="qa">${bar}${pf('rs')&&getPos(ckey())>10?`<div class="row prow" style="margin:0 14px 8px"><button class="btn pcont" style="flex:1" onclick="play(${t.id},${e?e.id:0},${li})"><svg viewBox="0 0 24 24"><path d="M7 5l11 7-11 7z"/></svg><span>Continuar <b>${Math.floor(getPos(ckey())/60)}:${String(getPos(ckey())%60).padStart(2,'0')}</b></span></button></div>`:''}<div class="row prow" style="margin:0 14px"><button class="btn" style="flex:1" onclick="pn(${t.id}${e?','+(n||e).id:''},${n?1:0})">${n?'<svg viewBox="0 0 24 24"><path d="M7 5l11 7-11 7z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-2.6-5.9"/><path d="M20 4v5h-5"/></svg>'}<span>${n?'Próximo episódio':'Recomeçar'}</span>${!n&&(prog()[t.id+'_'+(e?e.id:0)]||0)>0?`<i class="pbr"><u style="width:${Math.round(prog()[t.id+'_'+(e?e.id:0)]*100)}%"></u></i>`:''}</button>${pf('sn')?`<button class="btn o" id="mkb" style="flex:1" onclick="mk()"><svg viewBox="0 0 24 24"><path d="${SP}"/></svg><span>${isSeen(t.id,e?e.id:0)?'Assistido (desmarcar)':'Marcar como assistido'}</span></button>`:''}</div><button type="button" class="wpb" onclick="var f=document.getElementById('pty-fab');if(f)f.click()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 20v-1.5a3.5 3.5 0 00-3.5-3.5h-6A3.5 3.5 0 004 18.5V20"/><circle cx="10.5" cy="8" r="3.2"/><path d="M20 20v-1.5a3.5 3.5 0 00-2.4-3.3"/><path d="M15.6 4.9a3.2 3.2 0 010 6.2"/></svg><span><b>Assista com outras pessoas</b><small>Criar sala</small></span></button></div>
- ${es.length?seasH(t,es,e):''}${u&&S.me?`<p class="mu" style="text-align:center;padding:0;font-size:11px;opacity:.55">Não carregou? <a href="#" onclick="nr();return false" style="color:inherit;text-decoration:underline">Avisar o administrador</a></p>`:''}${castH(t)}${t.synopsis?`<p class="mu">${esc(t.synopsis)}</p>`:''}
- <h2>Comentários</h2><div class="box"><div id="cf"></div><div id="cmt"></div></div>`;
+ ${es.length?seasH(t,es,e):''}${u&&S.me?`<p class="mu" style="text-align:center;padding:0;font-size:11px;opacity:.55">Não carregou? <a href="#" onclick="nr();return false" style="color:inherit;text-decoration:underline">Avisar o administrador</a></p>`:''}${castH(t)}${t.synopsis?`<p class="mu synv">${esc(t.synopsis)}</p>`:''}
+ <h2>Comentários &amp; Avaliações</h2><div class="mu" style="padding:0 14px 6px;margin-top:-4px">Notas e opiniões de quem já assistiu</div><div class="box cbx"><div id="cf"></div><div id="cmt"></div></div>`;
 }
 function tgFit(){const w=document.getElementById('pw'),f=w&&w.querySelector('iframe[data-tg]');if(!f||!S.tgh)return;const FS=w.classList.contains('ff')||document.fullscreenElement===w||document.webkitFullscreenElement===w,FW=Math.max(260,Math.min(document.documentElement.clientWidth,720)-26);f.style.width=FS?FW+'px':'';const W=w.clientWidth,H=w.clientHeight,h=S.tgh,T=ovn('tg_t',44),B=ovn('tg_b',46),hv=Math.max(40,h-T-B),cw=hv*16/9,k=Math.min(W/cw,H/hv)*.99;const VZ=vzV('tg','vz',1),VX=vzV('tg','vx',0)/100*W,VY=vzV('tg','vy',0)/100*H;f.style.height=h+'px';const ET=ovn('tg_et',6),EB=ovn('tg_eb',10);f.style.clipPath='inset('+(T+ET)+'px 0 '+(B+EB)+'px 0)';f.style.transform='translate('+(-8*k+VX).toFixed(1)+'px,'+((B-T)/2*k+VY).toFixed(1)+'px) scale('+(k*VZ).toFixed(4)+')';w.classList.add('tgm')}
 window.addEventListener('message',e=>{
@@ -1325,10 +1325,10 @@ async function loadC(){
  const off=!!t.comments_off,tg=adm()?`<button class="btn o s" style="margin-top:8px" onclick="tco(${t.id})">${off?'Liberar comentários neste vídeo':'Proibir comentários neste vídeo'}</button>`:'';
  $('#cf').innerHTML=S.me?(isb(S.p)?'<p class="mu" style="padding:0">Você está proibido de comentar'+(S.p.blocked?'.':' até '+new Date(S.p.blocked_until).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'.')+'</p>':(off&&!adm())?'<p class="mu" style="padding:0">Os comentários estão desativados neste vídeo.</p>':(off&&adm()?'<p class="mu" style="padding:0 0 6px">Comentários desativados neste vídeo: os usuários não veem nenhum comentário. Só você vê.</p>':'')+`<textarea id="ct" maxlength="500" placeholder="Escreva um comentário..."></textarea><button class="btn s" onclick="pc()">Comentar</button>`)+tg:'<p class="mu" style="padding:0">Crie uma conta para ver e escrever comentários.</p>';
  if(!S.me)return;
- let q=sb.from('comments').select('*,profiles(name,role,blocked,blocked_until)').eq('title_id',t.id).order('created_at',{ascending:false}).limit(50);
+ let q=sb.from('comments').select('*,profiles(*)').eq('title_id',t.id).order('created_at',{ascending:false}).limit(50);
  q=e?q.eq('episode_id',e.id):q.is('episode_id',null);
  const{data}=await q;
- const cmt=$('#cmt');if(!cmt)return;cmt.innerHTML=(data||[]).map(c=>{const p=c.profiles||{},hid=!!(c.hidden||off),av=adm()&&hid;return `<div class="cm" ${av?'style="opacity:.7"':''}><b>${esc(p.name||'Usuário')}</b>${p.role=='admin'?'<span class="bd">CRIADOR</span>':''}${av?'<span class="bd" style="background:#555;color:#fff">OCULTO</span>':''} <small>${new Date(c.created_at).toLocaleString('pt-BR')}</small><div>${esc(c.body)}</div>${av?`<div class="mu" style="padding:2px 0 0">${c.hidden?'Você ocultou este comentário.':'Oculto porque os comentários deste vídeo estão desativados.'} Só você vê.</div>`:''}${adm()?`<button class="mu" onclick="hc(${c.id},${!c.hidden})">${c.hidden?'Mostrar':'Ocultar'} comentário</button>`:''}${c.user_id==S.me.id||adm()?`<button class="mu" onclick="dc(${c.id})">Apagar</button>`:''}${adm()&&c.user_id!=S.me.id?`<button class="mu" onclick="bl('${c.user_id}',${isb(p)})">${isb(p)?'Liberar':'Proibir'} comentários</button>`:''}</div>`}).join('')||'<p class="mu" style="padding:0">Seja o primeiro a comentar.</p>';
+ const cmt=$('#cmt');if(!cmt)return;cmt.innerHTML=(data||[]).map(c=>{const p=c.profiles||{},hid=!!(c.hidden||off),av=adm()&&hid;return `<div class="cm" ${av?'style="opacity:.7"':''}>${avS(p)}<b>${esc(p.name||'Usuário')}</b>${p.role=='admin'?'<span class="bd">CRIADOR</span>':''}${av?'<span class="bd" style="background:#555;color:#fff">OCULTO</span>':''} <small>${new Date(c.created_at).toLocaleString('pt-BR')}</small><div>${esc(c.body)}</div>${av?`<div class="mu" style="padding:2px 0 0">${c.hidden?'Você ocultou este comentário.':'Oculto porque os comentários deste vídeo estão desativados.'} Só você vê.</div>`:''}${adm()?`<button class="mu" onclick="hc(${c.id},${!c.hidden})">${c.hidden?'Mostrar':'Ocultar'} comentário</button>`:''}${c.user_id==S.me.id||adm()?`<button class="mu" onclick="dc(${c.id})">Apagar</button>`:''}${adm()&&c.user_id!=S.me.id?`<button class="mu" onclick="bl('${c.user_id}',${isb(p)})">${isb(p)?'Liberar':'Proibir'} comentários</button>`:''}</div>`}).join('')||'<p class="mu" style="padding:0">Seja o primeiro a comentar.</p>';
 }
 const rf=()=>S.tab=='play'?loadC():ad();
 async function pc(){const b=$('#ct').value.trim();if(!b)return;const{t,e}=S.cur;const r=await sb.from('comments').insert({title_id:t.id,episode_id:e?.id||null,body:b});if(r.error)alert('Não foi possível comentar. Você pode estar proibido de comentar ou os comentários deste vídeo estão desativados.');loadC()}
@@ -1343,7 +1343,7 @@ async function bl(u,now){let patch;if(now){patch={blocked:false,blocked_until:nu
 const APP_V='2026-11-25 (62) · Menu ⚙ avisa resolução única + Tokyvideo · (antes) 2026-11-23 (61) · Modo TV: escolher Celular/TV + controle remoto · (antes) 2026-11-18 (60) · Mail.ru só com o player do próprio Mail.ru · (antes) Mail.ru aprende o comando · zoom centralizado no Rutube · botão de zoom/preencher no player · Rutube sem controles próprios · Rumble sem controles próprios · início/fim programável por vídeo · Rutube: toque por baixo + play automático · Rumble com controles do app · Mail.ru Vídeo · Rutube com controles do app · comentários não somem mais · olhinho p/ ocultar títulos · engrenagem VK/ok.ru avisa p/ usar o Player 2 · pausa 4s antes do fim · ok.ru Player 2: círculo "Carregando seu vídeo" · tela cheia na gaveta · fim do vídeo não pula';
 const pAdmin=()=>`<div class="mu" style="text-align:center;padding:2px 0;font-size:11px;opacity:.6">Versão do app: ${APP_V}</div><div class="tabs">${[['t','Títulos'],['v','Vídeos'],['c','Comentários'],['r','Avisos'],['l','Layout'],['s','Config']].map(([k,n])=>`<button class="${S.at==k?'on':''}" onclick="S.at='${k}';S.keep=1;if(!(S.adC&&S.adC['${k}']))S.ed=null;draw()">${n}</button>`).join('')}</div><div id="ad"></div>`;
 const FL=['name','synopsis','year','genres','country','cover','banner'];
-async function nr(){const c=S.cur;if(!S.me)return alert('Entre na sua conta para avisar.');const k=c.t.id+'_'+(c.e?c.e.id:0);S.rp=S.rp||new Set();if(S.rp.has(k))return alert('Você já avisou sobre este vídeo. Obrigado!');if(ok(await sb.from('reports').insert({title_id:c.t.id,episode_id:c.e?c.e.id:null}))){S.rp.add(k);alert('Aviso enviado ao administrador. Obrigado!')}}
+async function nr(){const c=S.cur;if(!S.me)return alert('Entre na sua conta para avisar.');const k=c.t.id+'_'+(c.e?c.e.id:0);S.rp=S.rp||new Set();if(S.rp.has(k))return alert('Mensagem enviada pro Administrador');if(ok(await sb.from('reports').insert({title_id:c.t.id,episode_id:c.e?c.e.id:null}))){S.rp.add(k);alert('Mensagem enviada pro Administrador')}}
 async function rr(ids){if(confirm('Marcar como resolvido?')&&ok(await sb.from('reports').delete().in('id',ids.split(',').map(Number))))ad()}
 async function ad(f){
  const a=S.at,d=$('#ad');if(!f&&S.adC)for(const k in S.adC)if(k!=a)delete S.adC[k];S.adShown=a;
@@ -1928,7 +1928,7 @@ const cfgOrg=()=>{const d=$('#ad'),bx=[...d.children].filter(e=>e.classList.cont
  bx.sort((a,b)=>k(a)-k(b)).forEach(e=>{d.appendChild(e);e.insertAdjacentHTML('afterbegin','<span class="mv"><button onclick="cfgMv(this,-2)">⤒</button><button onclick="cfgMv(this,-1)">▲</button><button onclick="cfgMv(this,1)">▼</button></span>')})};
 function cfgMv(b,v){const e=b.closest('.box'),p=e.parentNode,x=v>0?e.nextElementSibling:e.previousElementSibling;if(v==-2)p.insertBefore(e,p.querySelector('.box'));else if(x&&x.classList.contains('box'))v>0?p.insertBefore(x,e):p.insertBefore(e,x);e.scrollIntoView({block:'center'});cf('cfg_order',[...p.children].filter(c=>c.dataset.k!==undefined).map(c=>c.dataset.k).join(','))}
 const lgH=()=>new Set((S.set.lg_hide||'').split(',').filter(Boolean));
-const lgEx=()=>`<div class="box"><b>Excluir logos</b><div class="mu" style="padding:4px 0">Toque nas logos que quer excluir (ficam apagadas com contorno vermelho) e depois em Salvar. Elas somem das listas de escolha.</div><div class="lgg" id="lgx">${LG.map((u,i)=>`<img loading="lazy" src="${u}" data-i="${i+1}" class="${lgH().has(''+(i+1))?'xd':''}" onclick="this.classList.toggle('xd')">`).join('')}</div><div class="row"><button class="btn s" onclick="lgSave()">Salvar exclusão</button><button class="btn o s" onclick="lgAll()">Restaurar todas</button></div></div>`;
+const lgEx=()=>LG.length?`<div class="box"><b>Excluir logos</b><div class="mu" style="padding:4px 0">Toque nas logos que quer excluir (ficam apagadas com contorno vermelho) e depois em Salvar. Elas somem das listas de escolha.</div><div class="lgg" id="lgx">${LG.map((u,i)=>`<img loading="lazy" src="${u}" data-i="${i+1}" class="${lgH().has(''+(i+1))?'xd':''}" onclick="this.classList.toggle('xd')">`).join('')}</div><div class="row"><button class="btn s" onclick="lgSave()">Salvar exclusão</button><button class="btn o s" onclick="lgAll()">Restaurar todas</button></div></div>`:'';
 async function lgSave(){await cf('lg_hide',[...document.querySelectorAll('#lgx img.xd')].map(i=>i.dataset.i).join(','));alert('Logos excluídas.');ad()}
 async function lgAll(){await cf('lg_hide','');ad()}
 const bcUI=()=>`<div style="border-top:1px solid #2b2b2b;margin-top:10px;padding-top:8px"><b>Cores dos botões Minha lista e Recomendado</b>`+[['bc_tx','Cor das letras','#ffffff',['#ffffff','#ffd9d9','#ffe27a','#9ff0ff','#b6ffb0']],['bc_rd','Troca do vermelho (borda, brilho, ícone)','#ff2319',['#E10600','#0066ff','#00a86b','#8a2be2','#ff7a00','#ff2d95']],['bc_bg','Troca do preto (fundo)','#060000',['#000000','#0a1a3a','#0a2a1a','#2a0a3a','#3a1a00','#3a0a22']]].map(([k,n,d,w])=>`<div class="rg"><span>${n}</span><span class="mu" id="o_${k}" style="padding:0">${S.set[k]||'original'}</span></div><div class="row" style="align-items:center;gap:6px;margin-bottom:8px"><input type="color" value="${S.set[k]||d}" oninput="bcC('${k}',this.value)" style="width:48px;height:38px;padding:2px;margin:0;flex:none">${w.map(c=>`<button class="sw" style="background:${c}" onclick="bcC('${k}','${c}')"></button>`).join('')}<button class="btn o s" onclick="bcC('${k}','')">Original</button></div>`).join('')+`<div class="row"><button class="btn s" onclick="bcSave()">Salvar cores</button></div></div>`;
@@ -3556,5 +3556,205 @@ setInterval(()=>{try{const w=document.getElementById('pw'),v=w&&w.querySelector(
  if(!L){L=document.createElement('div');L.className='p2ld';L.dataset.nv=1;L.innerHTML='<i></i><b>Carregando seu vídeo</b>';w.appendChild(L)}
  const cv=document.getElementById('vcap'),busy=!v._pl&&!v.error&&((!v.paused&&v.readyState<3)||(!cv&&v.readyState===0&&v.networkState===2&&!!v.getAttribute('src')));
  L.classList.toggle('on',busy)}catch(e){}},250);
+</script>
+<style id="cnpn-css">
+#cnpn{position:fixed;inset:0;z-index:2147483000;pointer-events:none;display:none}
+#cnpn.on{display:block}
+#cnpn.rot{inset:auto;top:0;left:0;width:100vh;width:100dvh;height:100vw;transform-origin:top left;transform:translateX(100vw) rotate(90deg)}
+#cnpn.rot.rotn{transform:translateY(100vh) rotate(-90deg);transform:translateY(100dvh) rotate(-90deg)}
+#cnpn .st{position:absolute;top:0;left:0;right:0;height:22px;pointer-events:auto;touch-action:none}
+#cnpn .hd{position:absolute;top:5px;left:50%;width:44px;height:4px;margin-left:-22px;border-radius:2px;background:rgba(255,255,255,.4);pointer-events:none}
+#cnpn .bk{position:absolute;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s}
+#cnpn.open .bk{opacity:1;pointer-events:auto}
+#cnpn .pn{position:absolute;top:0;left:0;right:0;transform:translateY(-105%);transition:transform .22s ease;background:rgba(14,14,18,.97);border-bottom:1px solid #444;border-radius:0 0 22px 22px;padding:14px 18px 16px;color:#fff;font:600 15px system-ui,sans-serif;pointer-events:auto;touch-action:none}
+#cnpn.open .pn{transform:none}
+#cnpn .tp{display:flex;justify-content:space-between;align-items:center;opacity:.85;font-size:14px}
+#cnpn .nw{margin:10px 0 14px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.08);font-size:14px;line-height:1.35}
+#cnpn .nw small{display:block;opacity:.65;font-weight:500;margin-bottom:2px}
+#cnpn .bt{display:flex;gap:10px;justify-content:center}
+#cnpn .bt button{flex:1;max-width:130px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border:1px solid #a855f7;border-radius:16px;background:rgba(168,85,247,.12);color:#fff;font:600 12px system-ui,sans-serif}
+#cnpn .bt button svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#cnpn .bt button:active{background:rgba(168,85,247,.4)}
+</style>
+<script id="cnpn-js">
+(function(){try{
+const $=s=>document.querySelector(s);
+const R=document.createElement('div');R.id='cnpn';
+const ic=d=>'<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
+R.innerHTML='<div class="bk"></div><div class="st"><i class="hd"></i></div><div class="pn"><div class="tp"><span id="cnpnT"></span><span id="cnpnB"></span></div><div class="nw"><small>Agora tocando</small><span id="cnpnN">—</span></div><div class="bt">'
++'<button data-a="back">'+ic('M15 18l-6-6 6-6')+'Voltar</button>'
++'<button data-a="home">'+ic('M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z')+'Início</button>'
++'<button data-a="rot">'+ic('M21 12a9 9 0 11-3-6.7M21 4v5h-5')+'Girar</button>'
++'<button data-a="exit">'+ic('M8 3H5a2 2 0 00-2 2v3M16 3h3a2 2 0 012 2v3M8 21H5a2 2 0 01-2-2v-3M16 21h3a2 2 0 002-2v-3')+'Sair</button></div></div>';
+document.body.appendChild(R);
+const st=R.querySelector('.st'),pn=R.querySelector('.pn');
+let batt=null;try{navigator.getBattery&&navigator.getBattery().then(b=>{batt=b})}catch(e){}
+const open=()=>{const t=$('.cnp-t b'),s=$('.cnp-t small');$('#cnpnN').textContent=(t?t.textContent:'')+(s?' · '+s.textContent:'')||'—';
+ const d=new Date();$('#cnpnT').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');
+ $('#cnpnB').textContent=batt?Math.round(batt.level*100)+'%':'';R.classList.add('open')};
+const close=()=>R.classList.remove('open');
+/* converte o toque da tela para as coordenadas do player (que pode estar girado) */
+const fy=e=>{if(!R.classList.contains('rot'))return e.clientY;return R.classList.contains('rotn')?e.clientX:innerWidth-e.clientX};
+let y0=null;
+st.addEventListener('pointerdown',e=>{y0=fy(e);try{st.setPointerCapture(e.pointerId)}catch(x){}});
+st.addEventListener('pointermove',e=>{if(y0!=null&&fy(e)-y0>40){y0=null;open()}});
+const up=()=>{y0=null};st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
+let y1=null;
+pn.addEventListener('pointerdown',e=>{y1=fy(e)});
+pn.addEventListener('pointermove',e=>{if(y1!=null&&y1-fy(e)>40){y1=null;close()}});
+pn.addEventListener('pointerup',()=>{y1=null});
+R.querySelector('.bk').addEventListener('click',close);
+R.querySelector('.bt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
+ if(a=='back'){close();history.back()}
+ else if(a=='home'){close();try{if(S.ff)fkExit()}catch(x){}setTimeout(()=>{try{go('home')}catch(x){}},200)}
+ else if(a=='rot'){close();try{fkToggle()}catch(x){}}
+ else if(a=='exit'){close();try{fkExit()}catch(x){}}});
+/* mantém o painel alinhado com o player (em pé ou deitado) e só ativo na tela cheia */
+const sync=()=>{try{const w=document.getElementById('pw'),on=typeof S!='undefined'&&S.ff&&w;
+ R.classList.toggle('on',!!on);if(!on){close();return}
+ const rot=w.classList.contains('rot');R.classList.toggle('rot',rot);R.classList.toggle('rotn',rot&&w.classList.contains('rotn'))}catch(e){}};
+setInterval(sync,250);addEventListener('resize',sync);
+}catch(e){console.warn('painel',e)}})();
+</script>
+
+<style id="cnav-css">
+.av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;overflow:hidden;background:#2a1240;border:2px solid #a855f7;color:#fff;font-weight:700;vertical-align:middle;flex:none}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.av.sm{width:30px;height:30px;font-size:14px;margin-right:8px}
+.av.big{width:104px;height:104px;font-size:42px}
+.avw{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:12px}
+.avw label{cursor:pointer}
+/* descrição do filme/episódio mais legível */
+.hd2 .pt p{color:#ececf4!important;font-size:15px;text-shadow:0 1px 3px #000}
+p.mu.synv{color:#f4f4fa!important;font-size:15px;line-height:1.55;background:rgba(0,0,0,.65);border:1px solid rgba(168,85,247,.4);border-radius:14px;padding:12px 14px;margin:10px 14px;text-shadow:0 1px 2px #000}
+.cst:not(.ed) small{color:#e2e2ea!important;font-size:12.5px!important}
+.cst:not(.ed) b{font-size:14px!important}
+.chip{font-size:13px}
+#cnal{position:fixed;inset:0;z-index:2147483600;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:24px}
+#cnal .bx{width:100%;max-width:340px;background:#17121f;border:1px solid #a855f7;border-radius:20px;padding:22px 20px 16px;color:#fff;font:600 17px/1.4 system-ui,sans-serif;text-align:center}
+#cnal button{margin-top:18px;min-width:120px;padding:11px 22px;border:0;border-radius:14px;background:linear-gradient(90deg,#e11d2e,#9333ea);color:#fff;font:700 16px system-ui,sans-serif}
+</style>
+<script id="cnav-js">
+/* avisos do app sem o nome do site (substitui a caixinha do navegador) */
+window.alert=function(m){try{const o=document.getElementById('cnal');if(o)o.remove();const d=document.createElement('div');d.id='cnal';d.innerHTML='<div class="bx"><div></div><button type="button">OK</button></div>';d.querySelector('.bx>div').textContent=String(m==null?'':m);d.querySelector('button').onclick=()=>d.remove();d.onclick=e=>{if(e.target===d)d.remove()};document.body.appendChild(d)}catch(e){}};
+/* foto de perfil (aparece para todos) */
+const avI=p=>{const n=String((p&&p.name)||'?').trim()[0]||'?';return (p&&p.avatar_url)?'<img src="'+esc(p.avatar_url)+'" alt="" loading="lazy" onerror="this.remove()">':esc(n.toUpperCase())};
+function avS(p){return '<span class="av sm">'+avI(p)+'</span>'}
+function avH(){return '<div class="avw"><span class="av big">'+avI(S.p)+'</span><label class="btn s o">Trocar foto<input type="file" accept="image/*" hidden onchange="upAv(this)"></label></div>'}
+async function upAv(inp){
+ const f=inp.files&&inp.files[0];inp.value='';if(!f||!S.me)return;
+ try{
+  if(!(S.p&&S.p.avatar_url)){
+   const lim=parseInt(S.set.avatar_limit)||300,q=await sb.from('profiles').select('id',{count:'exact',head:true}).not('avatar_url','is',null);
+   if(!q.error&&q.count>=lim)return alert('Limite de fotos de perfil atingido. Tente de novo mais tarde.');
+  }
+  const bm=await createImageBitmap(f),n=256,c=document.createElement('canvas');c.width=c.height=n;
+  const m=Math.min(bm.width,bm.height);
+  c.getContext('2d').drawImage(bm,(bm.width-m)/2,(bm.height-m)/2,m,m,0,0,n,n);
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));
+  const path=S.me.id+'/avatar.jpg';
+  const up=await sb.storage.from('avatars').upload(path,blob,{upsert:true,contentType:'image/jpeg'});
+  if(up.error)throw up.error;
+  const url=sb.storage.from('avatars').getPublicUrl(path).data.publicUrl+'?v='+Date.now();
+  const r=await sb.from('profiles').update({avatar_url:url}).eq('id',S.me.id);
+  if(r.error)throw r.error;
+  S.p.avatar_url=url;draw();
+ }catch(e){console.warn(e);alert('Não foi possível enviar a foto. Tente outra imagem.')}
+}
+</script>
+
+<script id="cnav-adm">
+/* Admin > Config: limite de fotos, limpar contas paradas e remover foto */
+const avAgo=t=>{if(!t)return 'nunca entrou';const d=Math.floor((Date.now()-new Date(t))/864e5);return d<1?'entrou hoje':'há '+d+(d==1?' dia':' dias')};
+async function avLimSave(){const v=parseInt(document.getElementById('avlim').value);if(!v||v<1)return alert('Digite um número maior que zero.');if(ok(await sb.from('settings').upsert({key:'avatar_limit',value:String(v)}))){S.set.avatar_limit=String(v);alert('Limite salvo: '+v+' fotos.');avAdm(1)}}
+async function avRem(id){if(!confirm('Remover a foto desta pessoa?'))return;const r=await sb.from('profiles').update({avatar_url:null}).eq('id',id);if(ok(r)){try{await sb.storage.from('avatars').remove([id+'/avatar.jpg'])}catch(e){}avAdm(1)}}
+async function avClean(){const d=parseInt(document.getElementById('avdays').value)||60,iso=new Date(Date.now()-d*864e5).toISOString();
+ const q=await sb.from('profiles').select('id').not('avatar_url','is',null).or('last_seen.is.null,last_seen.lt.'+iso).limit(1000);
+ if(q.error)return alert(q.error.message);const ids=(q.data||[]).map(x=>x.id);
+ if(!ids.length)return alert('Nenhuma foto de conta parada há mais de '+d+' dias.');
+ if(!confirm('Remover as fotos de '+ids.length+' conta(s) paradas há mais de '+d+' dias?'))return;
+ if(!ok(await sb.from('profiles').update({avatar_url:null}).in('id',ids)))return;
+ try{await sb.storage.from('avatars').remove(ids.map(i=>i+'/avatar.jpg'))}catch(e){}
+ alert('Fotos removidas: '+ids.length);avAdm(1)}
+async function avAdm(force){try{
+ const d=document.getElementById('ad');if(!d||S.at!='s'||!adm())return;
+ let b=document.getElementById('avadm');if(b&&!force)return;
+ if(!b){b=document.createElement('div');b.className='box';b.id='avadm';d.prepend(b)}
+ const lim=parseInt(S.set.avatar_limit)||300;
+ const q=await sb.from('profiles').select('id,name,avatar_url,last_seen',{count:'exact'}).not('avatar_url','is',null).order('last_seen',{ascending:true,nullsFirst:true}).limit(200);
+ const n=q.count!=null?q.count:(q.data||[]).length;
+ b.innerHTML='<b>Fotos de perfil</b><div class="mu" style="padding:4px 0 8px">Em uso: <b style="color:#fff">'+n+'</b> de <b style="color:#fff">'+lim+'</b>. Quem já tem foto sempre pode trocar a sua.</div>'
+ +'<div class="row" style="flex-wrap:nowrap;align-items:center"><input id="avlim" type="number" min="1" value="'+lim+'" style="margin:0"><button class="btn o s" onclick="avLimSave()">Salvar</button></div>'
+ +'<div class="row" style="margin-top:8px">'+[100,300,500,1000].map(v=>'<button class="btn s" onclick="document.getElementById(\'avlim\').value='+v+'">'+v+'</button>').join('')+'</div>'
+ +'<div style="margin-top:14px"><b>Limpar fotos de contas paradas</b><div class="mu" style="padding:4px 0 8px">Remove a foto de quem não entra há mais tempo que o prazo. A conta continua, só perde a foto.</div><div class="row" style="flex-wrap:nowrap;align-items:center"><select id="avdays" style="margin:0"><option value="30">30 dias</option><option value="60" selected>60 dias</option><option value="90">90 dias</option></select><button class="btn o s" onclick="avClean()">Limpar fotos</button></div></div>'
+ +'<div style="margin-top:14px"><b>Quem tem foto</b> <span class="mu">(mais tempo parado primeiro)</span>'+((q.data||[]).map(u=>'<div class="row" style="flex-wrap:nowrap;align-items:center;gap:10px;margin:6px 0"><span class="av sm" style="margin:0">'+avI(u)+'</span><span style="flex:1;min-width:0"><span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(u.name||'Usuário')+'</span><span class="mu" style="padding:0;font-size:12px">'+avAgo(u.last_seen)+'</span></span><button class="btn s" onclick="avRem(\''+u.id+'\')">Remover foto</button></div>').join('')||'<div class="mu">Ninguém com foto ainda.</div>')+'</div>';
+}catch(e){console.warn(e)}}
+(function(){const _ad=ad;ad=async function(){const r=await _ad.apply(this,arguments);avAdm();return r}})();
+</script>
+
+<style id="cncm-css">
+.av.md{width:42px;height:42px;font-size:18px}
+.cbx{background:none!important;border:0!important;box-shadow:none!important;padding:0 !important}
+#cmt .cm{border:1px solid rgba(168,85,247,.5);border-radius:18px;padding:12px 14px;margin:10px 0;background:rgba(0,0,0,.4);font-size:15px}
+#cf{margin-bottom:6px}
+.cm .ch{display:flex;align-items:center;gap:10px}
+.cm .cn{flex:1;min-width:0}
+.cm .cn b{font-size:16px;color:#fff}
+.cm .cd{font-size:12.5px;color:#b5b5c0;white-space:nowrap;align-self:flex-start;padding-top:2px}
+.cm .cs{margin-top:1px;font-size:15px;letter-spacing:1px}
+.cs .on{color:#facc15}.cs .off{color:#5a5a66}
+.cs .num{color:#e5e5ee;font-size:13px;letter-spacing:0;margin-left:6px;font-weight:600}
+.cm .cb{margin:8px 0 4px;line-height:1.45;color:#f2f2f7;word-break:break-word}
+.cm .cf2{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;justify-content:flex-end}
+.cm .cf2 .mu{background:none;border:0;padding:4px 0}
+.cm .lk{margin-left:auto;display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:#c4c4d0;font:600 14px system-ui,sans-serif;letter-spacing:.4px;padding:6px 2px}
+.cm .lk svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cm .lk.on{color:#c084fc}.cm .lk.on svg{fill:rgba(192,132,252,.25)}
+.cavg{padding:2px 2px 6px;font-weight:700;color:#facc15;font-size:15px}.cavg span{color:#c4c4d0;font-weight:500}
+.stp{display:flex;align-items:center;gap:2px;margin:0 0 8px}
+.stp small{color:#c4c4d0;margin-right:8px}
+.stp button{background:none;border:0;font-size:32px;line-height:1;color:#5a5a66;padding:0 2px}
+.stp button.on{color:#facc15}
+</style>
+<script id="cncm-js">
+/* Comentários & Avaliações: estrelas opcionais, curtir (Útil) e cartões com contorno */
+const LKI='<svg viewBox="0 0 24 24"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>';
+const avM=p=>'<span class="av md">'+avI(p)+'</span>';
+const stH=r=>[1,2,3,4,5].map(i=>'<span class="'+(i<=r?'on':'off')+'">★</span>').join('')+'<span class="num">'+Number(r).toFixed(1).replace('.',',')+'</span>';
+const cRel=t=>{const m=(Date.now()-new Date(t))/6e4;if(m<2)return 'Agora';if(m<60)return Math.floor(m)+' min atrás';const h=m/60;if(h<24)return Math.floor(h)+' h atrás';const d=h/24;if(d<7){const n=Math.floor(d);return n+(n==1?' dia':' dias')+' atrás'}if(d<14)return '1 semana atrás';return new Date(t).toLocaleDateString('pt-BR')};
+function starsH(){S.cstar=0;return '<div class="stp" id="cstp"><small>Sua nota (opcional)</small>'+[1,2,3,4,5].map(i=>'<button type="button" data-n="'+i+'" onclick="cStar('+i+')">★</button>').join('')+'</div>'}
+function cStar(n){S.cstar=S.cstar==n?0:n;document.querySelectorAll('#cstp button').forEach(b=>b.classList.toggle('on',+b.dataset.n<=S.cstar))}
+async function cLike(id){if(S.lkb)return;S.lkb=1;try{
+ const o=(S.cl=S.cl||{})[id]||(S.cl[id]={n:0,m:0});
+ const r=o.m?await sb.from('comment_likes').delete().eq('comment_id',id).eq('user_id',S.me.id):await sb.from('comment_likes').insert({comment_id:id,user_id:S.me.id});
+ if(r.error){alert('Não foi possível curtir agora.');return}
+ o.m=o.m?0:1;o.n=Math.max(0,o.n+(o.m?1:-1));
+ const b=document.querySelector('.lk[data-id="'+id+'"]');if(b){b.classList.toggle('on',!!o.m);b.querySelector('span').textContent='Útil'+(o.n?' · '+o.n:'')}
+}finally{S.lkb=0}}
+async function pc(){const b=$('#ct').value.trim();if(!b)return;const{t,e}=S.cur;const row={title_id:t.id,episode_id:e?.id||null,body:b};if(S.cstar>0)row.rating=S.cstar;
+ const r=await sb.from('comments').insert(row);
+ if(r.error){alert(S.cstar>0?'Não foi possível enviar. As estrelas podem ainda não estar ativadas pelo administrador.':'Não foi possível comentar. Você pode estar proibido de comentar ou os comentários deste vídeo estão desativados.');return}
+ loadC()}
+loadC=async function(){
+ const{t,e}=S.cur;
+ const off=!!t.comments_off,tg=adm()?`<button class="btn o s" style="margin-top:8px" onclick="tco(${t.id})">${off?'Liberar comentários neste vídeo':'Proibir comentários neste vídeo'}</button>`:'';
+ $('#cf').innerHTML=S.me?(isb(S.p)?'<p class="mu" style="padding:0">Você está proibido de comentar'+(S.p.blocked?'.':' até '+new Date(S.p.blocked_until).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'.')+'</p>':(off&&!adm())?'<p class="mu" style="padding:0">Os comentários estão desativados neste vídeo.</p>':(off&&adm()?'<p class="mu" style="padding:0 0 6px">Comentários desativados neste vídeo: os usuários não veem nenhum comentário. Só você vê.</p>':'')+`${starsH()}<textarea id="ct" maxlength="500" placeholder="Escreva um comentário..."></textarea><button class="btn s" onclick="pc()">Comentar</button>`)+tg:'<p class="mu" style="padding:0">Crie uma conta para ver e escrever comentários.</p>';
+ if(!S.me)return;
+ let q=sb.from('comments').select('*,profiles(*)').eq('title_id',t.id).order('created_at',{ascending:false}).limit(50);
+ q=e?q.eq('episode_id',e.id):q.is('episode_id',null);
+ const{data}=await q;
+ const cmt=$('#cmt');if(!cmt)return;
+ const ids=(data||[]).map(c=>c.id);S.cl={};
+ if(ids.length){try{const lr=await sb.from('comment_likes').select('comment_id,user_id').in('comment_id',ids);if(!lr.error)(lr.data||[]).forEach(l=>{const o=S.cl[l.comment_id]=S.cl[l.comment_id]||{n:0,m:0};o.n++;if(l.user_id==S.me.id)o.m=1})}catch(x){}}
+ const rs=(data||[]).filter(c=>c.rating&&!(c.hidden||off)).map(c=>c.rating),avg=rs.length?rs.reduce((a,b)=>a+b,0)/rs.length:0;
+ const top=rs.length?'<div class="cavg">★ '+avg.toFixed(1).replace('.',',')+' <span>· '+rs.length+(rs.length==1?' avaliação':' avaliações')+'</span></div>':'';
+ cmt.innerHTML=top+((data||[]).map(c=>{const p=c.profiles||{},hid=!!(c.hidden||off),av=adm()&&hid,l=S.cl[c.id]||{n:0,m:0};
+  return `<div class="cm" ${av?'style="opacity:.7"':''}><div class="ch">${avM(p)}<div class="cn"><b>${esc(p.name||'Usuário')}</b>${p.role=='admin'?' <span class="bd">CRIADOR</span>':''}${av?' <span class="bd" style="background:#555;color:#fff">OCULTO</span>':''}${c.rating?`<div class="cs">${stH(c.rating)}</div>`:''}</div><span class="cd">${cRel(c.created_at)}</span></div><div class="cb">${esc(c.body)}</div>${av?`<div class="mu" style="padding:2px 0 0">${c.hidden?'Você ocultou este comentário.':'Oculto porque os comentários deste vídeo estão desativados.'} Só você vê.</div>`:''}<div class="cf2">${adm()?`<button class="mu" onclick="hc(${c.id},${!c.hidden})">${c.hidden?'Mostrar':'Ocultar'}</button>`:''}${c.user_id==S.me.id||adm()?`<button class="mu" onclick="dc(${c.id})">Apagar</button>`:''}${adm()&&c.user_id!=S.me.id?`<button class="mu" onclick="bl('${c.user_id}',${isb(p)})">${isb(p)?'Liberar':'Proibir'} comentários</button>`:''}<button type="button" class="lk${l.m?' on':''}" data-id="${c.id}" onclick="cLike(${c.id})">${LKI}<span>Útil${l.n?' · '+l.n:''}</span></button></div></div>`}).join('')||'<p class="mu" style="padding:0">Seja o primeiro a comentar.</p>');
+};
+</script>
+
+<script id="cnlg-js">
+/* logos extras removidas: quem era usada volta para a original, e o admin grava isso para todos */
+setInterval(()=>{try{if(typeof adm=='function'&&adm()&&S.lgFix&&S.lgFix.length){const rows=S.lgFix.map(k=>({key:k,value:''}));S.lgFix=[];sb.from('settings').upsert(rows).then(()=>{})}}catch(e){}},3000);
 </script>
 </body></html>
