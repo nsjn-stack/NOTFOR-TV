@@ -722,7 +722,21 @@ body.inplay #app>.pw:not(.ff):not(:fullscreen){position:sticky;top:env(safe-area
 .pw:has(.vcap.ld) .cnp-ld{display:none!important}
 .pw:has(.vcap.ld) .cnp-play::after{display:none!important}
 .pw:has(.vcap.ld) .p2ld{display:none!important}
-</style></head><body><div id="sp"><div class="w"><div class="r"></div><img src="icon-512.png" alt=""></div></div><div id="app"></div>
+</style><style id="fix-291129">
+#sp .spn{position:absolute;left:0;right:0;bottom:18%;text-align:center;color:#fff;font:700 18px system-ui,sans-serif;letter-spacing:1px;text-shadow:0 0 12px rgba(225,6,0,.7)}
+#sp .spn small{display:block;margin-top:6px;font:500 12px system-ui,sans-serif;opacity:.7;letter-spacing:.4px}
+.p2ld[data-nv] i{background:transparent!important}
+.p2ld[data-nv] i::after{border-color:rgba(255,255,255,.12)!important;border-top-color:rgba(255,255,255,.8)!important;animation:spn 3.4s linear infinite!important}
+.pw.cnld .cnp-play::after{animation-duration:3.4s!important}
+.pw .vcap.ld::after{animation-duration:3.4s!important}
+#dgx{margin:8px 14px;padding:10px 12px;border-radius:12px;font:600 12px/1.45 system-ui,sans-serif;color:#fff;background:rgba(20,20,26,.95);border:1px solid #6b3fd1}
+#dgx.bad{border-color:#E10600}#dgx.warn{border-color:#f0a400}#dgx.ok{border-color:#2fbf71}
+#dgx small{display:block;opacity:.6;font-weight:500;margin-bottom:2px}
+#slw{margin:8px 14px;padding:12px;border-radius:14px;background:rgba(20,20,26,.96);border:1px solid #f0a400;color:#fff;font:600 13px/1.45 system-ui,sans-serif;position:relative}
+#slw .x{position:absolute;right:8px;top:6px;background:none;border:0;color:#fff;font-size:20px;opacity:.7}
+#slw .li{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:220px;overflow:auto}
+#slw .li button{text-align:left;padding:9px 11px;border-radius:10px;border:1px solid #6b3fd1;background:#12121a;color:#fff;font:600 13px system-ui}
+</style></head><body><div id="sp"><div class="w"><div class="r"></div><img src="icon-512.png" alt=""></div></div><script>setTimeout(function(){var e=document.getElementById("sp");if(e&&!e.querySelector(".spn")){var d=document.createElement("div");d.className="spn";d.innerHTML="<b>CINE NOTFOR</b><small>Carregando…</small>";e.appendChild(d)}},2500)</script><div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -1065,6 +1079,9 @@ function natSrc(m){
 }
 function ndWire(v){
  const o=v.dataset.o,fb=()=>{(S.ndOff=S.ndOff||{})[o]=1;if(document.contains(v)&&S.tab=='play')draw()};
+ {const ex=((v.dataset.o||v.getAttribute('src')||'').split(/[?#]/)[0].match(/\.([a-z0-9]{2,4})$/i)||[])[1];
+  if(ex&&!/^(mp4|m4v)$/i.test(ex)){try{admNote('bad','O player do app só toca MP4. Este vídeo é .'+ex.toUpperCase()+', então o app desistiu na hora e abriu o player original. Converta para MP4 (H.264 + AAC) para tocar no player do app.')}catch(e){}fb();return}}
+ try{dgWire(v)}catch(e){}
  let ok=0;v.addEventListener('loadedmetadata',()=>{ok=1},{once:true});
  const nx=()=>{let a=[];try{a=JSON.parse(v.dataset.alt||'[]')}catch(e){}const n=a.shift();if(!n)return 0;v.dataset.alt=JSON.stringify(a);v.src=n;try{v.load()}catch(e){}return 1};
  const fail=c=>{if(!document.contains(v))return;const pw=document.getElementById('pw');if(!pw||pw.querySelector('#ndm'))return;const k=v.error?v.error.code:0,dr=/drive\.google/.test(o||''),d=document.createElement('div');d.id='ndm';d.style.cssText='position:absolute;inset:0;z-index:200;display:grid;place-content:center;gap:10px;padding:16px;text-align:center;background:rgba(0,0,0,.9);color:#fff;font:600 13px system-ui';d.innerHTML='<div>'+(dr?'O Google Drive não liberou este vídeo para o player do app':'O vídeo não carregou no player do app')+' ('+(c||'erro '+k)+').'+(dr?'<br><small>Confira se o arquivo está como “Qualquer pessoa com o link” e cole a chave do Drive no Admin.</small>':'')+'</div><div style="display:flex;gap:8px;justify-content:center"><button class="btn s" id="ndr">Tentar de novo</button><button class="btn o s" id="ndo">Player original</button></div>';pw.appendChild(d);d.querySelector('#ndr').onclick=()=>{draw()};d.querySelector('#ndo').onclick=fb};
@@ -1088,7 +1105,7 @@ function pPlay(){
  else{let m=embed(u);{const nt=natSrc(m);if(nt)m={t:'v',s:nt.s,k:m.k,nd:1,o:m.s,aid:nt.aid,alt:nt.alt}}S.cur.nd=!!m.nd;S.cur.v=m.t=='v';S.cur.pk=m.k||'ot';S.cur.p2=(m.k=='vk'||m.k=='ok')&&m.t=='if'&&pm2();const yc=m.k=='yt'&&m.t=='if'&&ovn('yt_cn',1)!=0,vmc=m.k=='vm'&&m.t=='if'&&ovn('vm_cn',1)!=0,rtc=m.k=='rt'&&m.t=='if'&&ovn('rt_cn',1)!=0,rbc=m.k=='rb'&&m.t=='if'&&ovn('rb_cn',1)!=0,vkc=!S.cur.p2&&((m.k=='vk'&&m.t=='if'&&ovn('vk_cn',1)!=0)||(m.k=='ok'&&m.t=='if'&&ovn('ok_cn',1)!=0));
   S.tgh=0;p=m.t=='if'?`<iframe${m.k=='tg'?' data-tg="1"':''}${dzv(m.k)>1?dzs(dzv(m.k)):''} ${rbc?`data-rb="1" data-rbid="${esc(rbId(m.s))}" srcdoc="${esc(rbDoc(m.s,strt()))}"`:`src="${esc(m.s+(yc?'&controls=0'+(/^https?:$/.test(location.protocol)?'&origin='+encodeURIComponent(location.origin):''):'')+(vmc?'&controls=0&playsinline=1':'')+(m.k=='rt'&&strt()>0?'&t='+strt()+'&bmstart='+strt():'')+(m.k=='vk'&&strt()>0?(g=>'&t='+String(Math.floor(g/3600)).padStart(2,'0')+'h'+String(Math.floor(g%3600/60)).padStart(2,'0')+'m'+String(Math.floor(g%60)).padStart(2,'0')+'s')(strt()):'')+(/youtube\.com\/embed/.test(m.s)&&strt()>0?'&start='+strt():'')+(m.k=='vm'&&strt()>0?'#t='+strt()+'s':''))}"`} allow="autoplay;encrypted-media" sandbox="allow-scripts allow-same-origin allow-presentation allow-forms"></iframe>${yc?'<div class="ytsh"></div>'+cnpH(t,e):vmc?'<div class="vmsh"></div>'+cnpH(t,e):(rtc||rbc)?'<div class="vmsh"></div>'+cnpH(t,e):vkc?'<div class="vksh"></div>'+cnpH(t,e):''}`
   :m.t=='v'?`<video id="vd"${m.k=='dr'?' referrerpolicy="no-referrer"':''}${m.s?` src="${esc(m.s)}"`:''}${m.nd?` data-nd="1" data-o="${esc(m.o)}"${m.alt&&m.alt.length?` data-alt="${esc(JSON.stringify(m.alt))}"`:''}${m.aid?` data-aid="${esc(m.aid)}"`:''}`:''} playsinline preload="metadata"></video>${cnpH(t,e)}`
-  :`<p class="mu" style="padding:30px">Este link não toca dentro do app.</p>`}
+  :`${xMsg(m)}`}
  const n=e?es[es.indexOf(e)+1]:null;
  const rc=recom(t)||(S.oved&&S.oved.w=='c'?S.T.find(x=>x.id!=t.id):null);S.cur.rec=rc;
  const hasV=/<(iframe|video)/.test(p),fvt=S.F.has(t.id)?'♥ Na minha lista':'♡ Minha lista';
@@ -3618,7 +3635,12 @@ setInterval(()=>{try{const w=document.getElementById('pw'),v=w&&w.querySelector(
  if(!w||!v){if(L)L.remove();return}
  if(!L){L=document.createElement('div');L.className='p2ld';L.dataset.nv=1;L.innerHTML='<i></i><b>Carregando seu vídeo</b>';w.appendChild(L)}
  const cv=document.getElementById('vcap'),busy=!v._pl&&!v.error&&((!v.paused&&v.readyState<3)||(!cv&&v.readyState===0&&v.networkState===2&&!!v.getAttribute('src')));
- L.classList.toggle('on',busy)}catch(e){}},250);
+ const nw=Date.now(),on=L.classList.contains('on');
+ if(busy){v._bn=0;if(!v._bs)v._bs=nw;if(!on&&nw-v._bs>700){L.classList.add('on');v._sh=nw}}
+ else{v._bs=0;if(on){if(!v._bn)v._bn=nw;if(nw-v._bn>900&&nw-(v._sh||0)>1500){L.classList.remove('on');v._bn=0}}}
+ v._busy=busy;
+ if(!v._apd&&v.readyState>=1&&v.paused&&!v.ended&&!v.error&&!document.getElementById('vcap')&&!w.querySelector('.ppb')){v._apd=1;try{const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}
+ }catch(e){}},250);
 </script>
 <style id="cnpn-css">
 #cnpn{position:fixed;inset:0;z-index:2147483000;pointer-events:none;display:none}
@@ -3845,5 +3867,38 @@ loadC=async function(){
 <script id="cnlg-js">
 /* logos extras removidas: quem era usada volta para a original, e o admin grava isso para todos */
 setInterval(()=>{try{if(typeof adm=='function'&&adm()&&S.lgFix&&S.lgFix.length){const rows=S.lgFix.map(k=>({key:k,value:''}));S.lgFix=[];sb.from('settings').upsert(rows).then(()=>{})}}catch(e){}},3000);
+</script>
+<script id="fix-291129-js">
+(function(){
+var ER={1:'carregamento cancelado',2:'falha de rede ou o servidor não respondeu (internet lenta ou servidor com problema)',3:'o arquivo está corrompido ou usa um codec que o celular não decodifica',4:'formato/codec não suportado ou o link está errado/bloqueado pelo servidor'};
+function K(){return S.cur?S.cur.t.id+':'+(S.cur.e?S.cur.e.id:'')+':'+S.cur.li:''}
+window.admNote=function(k,t){try{S.admMsg={k:k,t:t,key:K()}}catch(e){}};
+window.xMsg=function(m){var u=(m&&m.s||''),ex=(u.split(/[?#]/)[0].match(/\.([a-z0-9]{2,4})$/i)||[])[1];
+ try{if(adm())admNote('bad',ex?'O player do app só toca MP4. Este link é .'+ex.toUpperCase()+' e o app desistiu na hora. Converta para MP4 (H.264 + AAC).':'Este link não é um vídeo MP4 nem um player compatível, então o app não consegue tocar.')}catch(e){}
+ return '<p class="mu" style="padding:30px">Este vídeo não está disponível no momento.</p>'};
+function put(box,k,t){var d=document.getElementById('dgx');if(!d){d=document.createElement('div');d.id='dgx';box.parentNode.insertBefore(d,box.nextSibling)}d.className=k;d.dataset.s=t;d.innerHTML='<small>Aviso só para você (admin)</small>'+t}
+function vmFilms(){try{return S.T.filter(function(t){return t.section=='movies'&&vids(t).some(function(l){return embed(l.url).k=='vm'})})}catch(e){return[]}}
+function slow(box){if(document.getElementById('slw'))return;var f=vmFilms(),d=document.createElement('div');d.id='slw';
+ d.innerHTML='<button class="x" aria-label="Fechar">×</button>Percebemos instabilidade na sua conexão, experimente vídeos que puxam menos a sua internet'+(f.length?'<div class="li">'+f.map(function(t){return '<button data-id="'+t.id+'">'+String(t.name).replace(/</g,'&lt;')+'</button>'}).join('')+'</div>':'');
+ box.parentNode.insertBefore(d,box.nextSibling);d.querySelector('.x').onclick=function(){d.remove();S.slwOff=S.slwKey};
+ d.querySelectorAll('.li button').forEach(function(b){b.onclick=function(){play(+b.dataset.id)}})}
+window.dgWire=function(v){var t0=Date.now(),w=[],played=0,key=K();S.slwKey=key;
+ function box(){return document.getElementById('pw')}
+ function info(k,t){if(adm()&&box())put(box(),k,t)}
+ v.addEventListener('loadedmetadata',function(){var m=Math.round(v.duration/60);info('ok','Arquivo lido: vídeo '+(v.videoWidth||'?')+'×'+(v.videoHeight||'?')+', '+(isFinite(m)?m+' min':'duração desconhecida')+'. O player está carregando.')});
+ v.addEventListener('error',function(){var c=v.error?v.error.code:0;info('bad','O vídeo não carregou no player do app: '+(ER[c]||'erro desconhecido')+' (código '+c+').')});
+ v.addEventListener('waiting',function(){var n=Date.now();w.push(n);w=w.filter(function(x){return n-x<40000});if(w.length>=5)tell()});
+ v.addEventListener('playing',function(){played=1;setTimeout(function(){if(!document.contains(v)||v.paused)return;
+  if(v.videoWidth===0)info('warn','Está saindo só o áudio: o codec de vídeo não é suportado pelo celular (ex.: HEVC/H.265).');
+  else if(!v.muted&&v.webkitAudioDecodedByteCount===0&&v.currentTime>3)info('warn','O vídeo toca, mas nenhum áudio foi decodificado: o codec de áudio pode não ser suportado (use AAC).');
+  else info('ok','Tudo certo: vídeo e áudio decodificando normalmente.')},4000)});
+ function tell(){if(S.slwOff==key)return;var b=box();if(b)slow(b);info('warn','Conexão lenta ou servidor lento: o vídeo está travando para carregar.')}
+ var iv=setInterval(function(){if(!document.contains(v)){clearInterval(iv);return}
+  var sn=navigator.connection&&/(^|-)2g$/.test(navigator.connection.effectiveType||'');
+  if(!played&&v._busy&&(Date.now()-t0>15000||sn&&Date.now()-t0>6000))tell()},1000)};
+setInterval(function(){try{var m=S.admMsg,b=document.getElementById('pw');if(!m||!b||S.tab!='play'||!adm())return;
+ if(m.key!=K()){S.admMsg=null;return}
+ var d=document.getElementById('dgx');if(!d||d.dataset.s!=m.t)put(b,m.k,m.t)}catch(e){}},600);
+})();
 </script>
 </body></html>
