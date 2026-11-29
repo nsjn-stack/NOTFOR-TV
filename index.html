@@ -919,7 +919,8 @@ setInterval(()=>{const h=document.getElementById('tvh');if(!h||document.hidden||
 
 I.m='M4 7h16M4 12h16M4 17h16';
 const nz=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
-const srH=v=>{v=nz(v);return v?(S.T.filter(t=>nz(t.name+' '+(t.genres||'')+' '+(t.audio||'')).includes(v)).slice(0,60).map(card).join('')||'<p class="mu">Nada encontrado.</p>'):''};
+const nzs=x=>nz(x).replace(/[\s_\-\u2013\u2014]+/g,' ').trim();
+const srH=v=>{v=nzs(v);return v?(S.T.filter(t=>nzs(t.name+' '+(t.genres||'')+' '+(t.audio||'')).includes(v)).slice(0,60).map(card).join('')||'<p class="mu">Nada encontrado.</p>'):''};
 const pSearch=()=>`<div class="box"><input id="q" placeholder="Pesquisar título ou gênero..." value="${esc(S.q||'')}" oninput="sq(this.value)"></div><div class="gr" id="sr">${srH(S.q)}</div>`;
 function sq(v){S.q=v;$('#sr').innerHTML=srH(v)}
 /* categorias: montadas sozinhas a partir dos gêneros e do áudio (dublado/legendado) cadastrados em cada título */
@@ -946,7 +947,11 @@ function pMe(){
  o+=`<div class="box"><b>Preferências do player</b><label class="k"><input type="checkbox" ${pf('rs')?'checked':''} onchange="spf('rs',this.checked)"> Continuar de onde parei</label><label class="k"><input type="checkbox" ${pf('sn')?'checked':''} onchange="spf('sn',this.checked)"> Marcar episódios como assistidos</label>${window.cnIsTV&&cnIsTV()?`<label class="k"><input type="checkbox" ${pf('nx')?'checked':''} onchange="spf('nx',this.checked)"> Próximo episódio automático (só na TV)</label>`:''}<label class="k"><input type="checkbox" ${b18()?'checked':''} onchange="setB18(this.checked)"> Bloquear conteúdo +18${adm()?' (o Admin sempre vê tudo)':''}</label><label class="k"><input type="checkbox" ${pf('ar')?'checked':''} onchange="spf('ar',this.checked)"> Girar o celular para os lados abre o vídeo em tela cheia (e voltar em pé volta para a página do vídeo)</label></div>`;
  return o+`<div class="box"><button class="btn ${S.me?'o':''}" style="width:100%" onclick="out()">${S.me?'Sair':'Criar conta / Entrar'}</button></div>`;
 }
-async function saveN(){const n=$('#nm').value.trim();if(n&&ok(await sb.from('profiles').update({name:n}).eq('id',S.me.id))){S.p.name=n;draw()}}
+async function saveN(){const n=$('#nm').value.trim();if(!n||n===S.p.name)return;
+ if(!adm()&&S.p.name_changed_at){const falta=Math.ceil((new Date(S.p.name_changed_at).getTime()+30*864e5-Date.now())/864e5);
+  if(falta>0)return alert('Você só pode trocar o nome a cada 30 dias. Faltam '+falta+(falta==1?' dia.':' dias.'))}
+ const agora=new Date().toISOString();
+ if(ok(await sb.from('profiles').update({name:n,name_changed_at:agora}).eq('id',S.me.id))){S.p.name=n;S.p.name_changed_at=agora;draw()}}
 function qr(){$('#qr').innerHTML='<div class="qr" id="qc"></div>';new QRCode($('#qc'),{text:S.set.qr_text,width:150,height:150})}
 
 /* ---------- player ---------- */
@@ -1367,7 +1372,7 @@ async function ad(f){
 <div class="row" style="margin-top:6px;flex-wrap:nowrap"><button class="btn" style="flex:1" onclick="svT()">${S.ed?'Salvar alterações':'Adicionar título'}</button><button class="btn o" onclick="tmG()" title="Google Imagens">🖼</button><button class="btn o" onclick="tmKey()" title="Chave do TMDB">🔑</button></div></div>`+`<div class="box sbx"><span>🔎</span><input id="t_q" placeholder="Pesquisar títulos…" oninput="tF()"></div><div class="tmw"><button type="button" class="btn o s" id="t_more" onclick="S.tAll=!S.tAll;tF()"></button></div>`+S.T.map(t=>`<div class="box tbx trw${isHid(t)?' hid':''}"><div class="trn"><b>${esc(t.name)}</b><small class="mu">${esc(lab(t.section))}${isHid(t)?' • oculto':''}</small></div>${eyeBtn(t)}<button class="btn o s" title="Travar capa e banner: o TMDB nunca troca a capa e o banner deste título" onclick="tbLock(${t.id},this)">${tbIco(tbLocked(t.id))}</button><button class="btn o s" onclick="S.ed=T(${t.id});ad();scrollTo(0,0)">Editar</button><button class="btn o s" onclick="dT(${t.id})">Apagar</button></div>`).join('');tF();
  }
  if(a=='v'){const et=S.et&&T(S.et)?S.et:S.T[0]?.id;S.et=et;
-  const vq0=(S.vq||'').toLowerCase(),tl=vq0?S.T.filter(t=>t.name.toLowerCase().includes(vq0)):S.T;if(tl.length&&!tl.some(t=>t.id==S.et)){S.et=tl[0].id}const et2=S.et,qm=!vq0||(T(et2)&&T(et2).name.toLowerCase().includes(vq0));
+  const vq0=nzs(S.vq||''),tl=vq0?S.T.filter(t=>nzs(t.name).includes(vq0)):S.T;if(tl.length&&!tl.some(t=>t.id==S.et)){S.et=tl[0].id}const et2=S.et,qm=!vq0||(T(et2)&&nzs(T(et2).name).includes(vq0));
   const mv=!!(T(et2)&&T(et2).section=='movies');
   d.innerHTML=S.T.length?`<div class="box mf"><div class="nmw"><input id="v_q" placeholder="Pesquisar vídeos…" value="${esc(S.vq||'')}" onkeydown="if(event.key=='Enter')vq()"><button type="button" onclick="vq()" aria-label="Buscar">🔍</button></div><select id="v_t" onchange="S.et=+this.value;ad()">${tl.map(t=>`<option value="${t.id}" ${et2==t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select></div>
 <div class="box mf"><label class="k"><input type="checkbox" ${S.set.vcap_auto!='0'?'checked':''} onchange="cf('vcap_auto',this.checked?1:0)"> Se o vídeo não tiver capa própria, usar o banner do título (o do TMDB) na tela inicial do player</label><div class="mu" style="padding:2px 0">A capa aparece na tela inicial do vídeo e some quando ele começa. Para cada vídeo, cole o link da imagem no campo "Link da capa" abaixo do episódio/link.</div></div>
@@ -1470,14 +1475,20 @@ async function tmAuto(){
  q.value=v;if(b){b.disabled=true;b.textContent='⏳'}
  try{await tmSearch(true)}finally{if(b){b.disabled=false;b.textContent='🔍'}}
  const r=$('#tm_r');if(r&&r.scrollIntoView)r.scrollIntoView({block:'nearest',behavior:'smooth'})}
+async function tmFind(v){
+ const m=v.match(/^(.*\S)\s+((?:19|20)\d{2})$/),q=m?m[1]:v,y=m?m[2]:'',e=encodeURIComponent(q);
+ if(y){const[a,b]=await Promise.all([tmF('/search/movie','&include_adult=false&primary_release_year='+y+'&query='+e),tmF('/search/tv','&include_adult=false&first_air_date_year='+y+'&query='+e)]);
+  return(a.results||[]).map(x=>({...x,media_type:'movie'})).concat((b.results||[]).map(x=>({...x,media_type:'tv'})))}
+ const d1=await tmF('/search/multi','&include_adult=false&page=1&query='+e);
+ const rest=await Promise.all([2,3].map(n=>tmF('/search/multi','&include_adult=false&page='+n+'&query='+e).catch(()=>({results:[]}))));
+ return[].concat(d1.results||[],...rest.map(d=>d.results||[])).filter(x=>x.media_type=='movie'||x.media_type=='tv')}
 async function tmSearch(auto){
  const v=$('#tm_q').value.trim(),o=$('#tm_r');if(!v)return;
  o.innerHTML='<p class="mu" style="padding:0">Buscando…</p>';
  try{
   const m=v.match(/themoviedb\.org\/(movie|tv)\/(\d+)/);
   if(m)return tmPick(m[1],m[2]);
-  const d=await tmF('/search/multi','&include_adult=false&query='+encodeURIComponent(v));
-  const l=(d.results||[]).filter(x=>x.media_type=='movie'||x.media_type=='tv').slice(0,15);
+  const l=(await tmFind(v)).slice(0,30);
   if(auto===true&&l[0]){await tmPick(l[0].media_type,l[0].id);const z=o.innerHTML;o.innerHTML=z+(l.length>1?'<div class="mu" style="padding:6px 0 2px">Não é esse? Escolha outro:</div>':'')+`<div class="sc" style="padding:0">${l.slice(1).map(x=>`<div class="cd" style="cursor:pointer" onclick="tmPick('${x.media_type}',${x.id})"><i ${x.poster_path?`style="--bg:url('${TMI}w185${x.poster_path}')"`:''}></i><b>${esc(x.title||x.name)}</b><small>${(x.release_date||x.first_air_date||'').slice(0,4)} • ${x.media_type=='tv'?'Série':'Filme'}</small></div>`).join('')}</div>`;return}
   o.innerHTML=l.length?`<div class="sc" style="padding:0">${l.map(x=>`<div class="cd" style="cursor:pointer" onclick="tmPick('${x.media_type}',${x.id})"><i ${x.poster_path?`style="--bg:url('${TMI}w185${x.poster_path}')"`:''}></i><b>${esc(x.title||x.name)}</b><small>${(x.release_date||x.first_air_date||'').slice(0,4)} • ${x.media_type=='tv'?'Série':'Filme'}</small></div>`).join('')}</div>`:'<p class="mu" style="padding:0">Nada encontrado. Tente outro nome.</p>';
  }catch(e){o.innerHTML='<p class="mu" style="padding:0">'+esc(e.message)+'</p>'}
@@ -1514,8 +1525,8 @@ async function tmPick(t,id){
 function tmSet(k,el){$('#f_'+k).value=el.dataset.u;el.parentNode.querySelectorAll('img').forEach(i=>i.classList.toggle('on',i===el));pvC()}
 
 const secOrd=()=>{const r=k=>k=='movies'?0:k=='series'?1:2;return S.secs.slice().sort((a,b)=>r(a.key)-r(b.key))};
-function tF(){const q=nz(($('#t_q')||{}).value||''),rows=document.querySelectorAll('.tbx');rows.forEach((e,i)=>{e.style.display=q?(nz(e.textContent).includes(q)?'':'none'):(S.tAll||i<3?'':'none')});const b=$('#t_more');if(b){b.parentNode.style.display=(q||rows.length<=3)?'none':'';b.textContent=S.tAll?'▲ Mostrar só os 3 últimos':'▼ Ver todos ('+rows.length+')'}}
-function fq(id,sel){const q=($('#'+id).value||'').toLowerCase().trim();document.querySelectorAll(sel).forEach(e=>e.style.display=!q||e.textContent.toLowerCase().includes(q)?'':'none')}
+function tF(){const q=nzs(($('#t_q')||{}).value||''),rows=document.querySelectorAll('.tbx');rows.forEach((e,i)=>{e.style.display=q?(nzs(e.textContent).includes(q)?'':'none'):(S.tAll||i<3?'':'none')});const b=$('#t_more');if(b){b.parentNode.style.display=(q||rows.length<=3)?'none':'';b.textContent=S.tAll?'▲ Mostrar só os 3 últimos':'▼ Ver todos ('+rows.length+')'}}
+function fq(id,sel){const q=nzs($('#'+id).value||'');document.querySelectorAll(sel).forEach(e=>e.style.display=!q||nzs(e.textContent).includes(q)?'':'none')}
 function vq(){S.vq=($('#v_q').value||'').trim();ad()}
 function tgBox(){const d=$('#ad');if(!d||$('#tgbx'))return;d.insertAdjacentHTML('beforeend',`<div class="box" id="tgbx"><b>Telegram: cortar faixa branca</b><div class="mu" style="padding:4px 0">Se ainda sobrar faixa branca no player do Telegram, aumente o corte do topo ou do rodapé.</div>${[['tg_t','Corte do topo',20,80,44],['tg_b','Corte do rodapé',20,80,46]].map(([k,n,a,b,df])=>`<div class="rg"><span>${n}</span><span class="mu" id="o_${k}" style="padding:0">${ovn(k,df)}px</span><input type="range" min="${a}" max="${b}" value="${ovn(k,df)}" oninput="S.set['${k}']=this.value;$('#o_${k}').textContent=this.value+'px';tgFit()" onchange="cf('${k}',this.value)"></div>`).join('')}</div>`)}
 const _ad=ad;ad=async function(){await _ad.apply(this,arguments);if(S.at=='s')tgBox()};
@@ -1589,13 +1600,12 @@ function fwTy(t){fwSave();fwSet({ty:t,section:t=='f'?'movies':'series'});fwOpen(
 function fwNew(){const k=S.fwd||{};S.fwd={ty:k.ty,open:1,x:k.x,y:k.y,full:k.full};try{localStorage[FWK]=JSON.stringify(S.fwd)}catch(e){}fwOpen()}
 let fwT=0;function fwAuto(){clearTimeout(fwT);const q=($('#fw_name')||{}).value;if(!q||q.trim().length<3||!TMK())return;fwT=setTimeout(fwFind,700)}
 async function fwFind(){const v=($('#fw_name')||{}).value.trim(),o=$('#fw_r');if(!o||v.length<3)return;
- try{const d=await tmF('/search/multi','&include_adult=false&query='+encodeURIComponent(v));const l=(d.results||[]).filter(x=>x.media_type=='movie'||x.media_type=='tv').slice(0,12);
+ try{const l=(await tmFind(v)).slice(0,24);
  o.innerHTML=l.length?`<div class="sc" style="padding:0">${l.map(x=>`<div class="cd" style="cursor:pointer;--cw:84px" onclick="tmPickW('${x.media_type}',${x.id})"><i ${x.poster_path?`style="--bg:url('${TMI}w185${x.poster_path}')"`:''}>${x.poster_path?`<img src="${TMI}w185${x.poster_path}" alt="">`:''}</i><b>${esc(x.title||x.name)}</b><small>${(x.release_date||x.first_air_date||'').slice(0,4)} • ${x.media_type=='tv'?'Série':'Filme'}</small></div>`).join('')}</div>`:''}catch(e){o.innerHTML=''}}
 async function fwGo(){
  const f=$('#fw_name'),b=$('#fw_lupa'),o=$('#fw_r');if(!f)return;const v=f.value.trim();if(!v)return;
  if(b){b.disabled=true;b.textContent='⏳'}
- try{const d=await tmF('/search/multi','&include_adult=false&query='+encodeURIComponent(v));
-  const l=(d.results||[]).filter(x=>x.media_type=='movie'||x.media_type=='tv');
+ try{const l=await tmFind(v);
   if(l[0])await tmPickW(l[0].media_type,l[0].id);else if(o)o.innerHTML='<p class="mu" style="padding:0">Nada encontrado.</p>'}
  catch(e){if(o)o.innerHTML='<p class="mu" style="padding:0">'+esc(e.message)+'</p>'}
  finally{if(b){b.disabled=false;b.textContent='🔍'}}}
