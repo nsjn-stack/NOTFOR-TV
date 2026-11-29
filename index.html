@@ -323,9 +323,9 @@ body.hb .pw.vmo .ob.ex{opacity:0!important;pointer-events:none!important}
 #ad.avg>.trw>.btn{flex:1}
 #ad.avg.cfgc>.box:not(.xo){min-height:64px;display:flex;align-items:center}
 #ad.avg.cfgc>.box:not(.xo)>.xh{width:100%}
-#gbk{position:fixed;z-index:60;width:44px;height:44px;border-radius:50%;display:none;place-items:center;background:rgba(0,0,0,.6);border:1px solid #3a1212;color:#fff;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;padding:0}
+#gbk{position:fixed;z-index:60;width:56px;height:56px;border-radius:50%;display:none;place-items:center;background:rgba(0,0,0,.6);border:1px solid #3a1212;color:#fff;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;padding:0}
 #gbk.drg{transform:scale(1.15);border-color:#ff2a1a;box-shadow:0 0 calc(12px*var(--ni)) rgba(255,40,20,.6)}
-#gbk .ic{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#gbk .ic{width:29px;height:29px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 </style>
 <style id="guard-css">
 img,video,picture{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
@@ -717,7 +717,12 @@ html body #pw,html body #pw *{font-family:Roboto,-apple-system,"Segoe UI","Helve
 .cph i{font:800 24px system-ui;color:#888;font-style:normal}.cph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cst.ed{padding:6px 0}.cst.ed>div{width:96px}.cst.ed input{width:96px;font-size:12px;padding:5px 6px;margin:0;text-align:center}
 #cast_ed .nmw{margin:4px 0}
-</style><style>.pw .vcap.ld i{display:none}.pw .vcap.ld::after{content:"";width:50px;height:50px;border:4px solid rgba(255,255,255,.22);border-top-color:#fff;border-radius:50%;animation:vcsp 1.8s linear infinite}.pw .vcap.ld b,.p2ld[data-nv] b{position:absolute;left:0;right:0;top:calc(50% + 46px);text-align:center;font:700 13px system-ui,sans-serif;letter-spacing:.3px;color:#fff;text-shadow:0 1px 4px #000,0 0 8px #000;pointer-events:none}.p2ld[data-nv] i{background:transparent}.p2ld[data-nv] i::after{animation-duration:1.8s}@keyframes vcsp{to{transform:rotate(360deg)}}</style></head><body><div id="sp"><div class="w"><div class="r"></div><img src="icon-512.png" alt=""></div></div><div id="app"></div>
+</style><style>.pw .vcap.ld i{display:none}.pw .vcap.ld::after{content:"";width:50px;height:50px;border:4px solid rgba(255,255,255,.22);border-top-color:#fff;border-radius:50%;animation:vcsp 1.8s linear infinite}.pw .vcap.ld b,.p2ld[data-nv] b{position:absolute;left:0;right:0;top:calc(50% + 46px);text-align:center;font:700 13px system-ui,sans-serif;letter-spacing:.3px;color:#fff;text-shadow:0 1px 4px #000,0 0 8px #000;pointer-events:none}.p2ld[data-nv] i{background:transparent}.p2ld[data-nv] i::after{animation-duration:1.8s}@keyframes vcsp{to{transform:rotate(360deg)}}</style><style id="fix-291126">
+body.inplay #app>.pw:not(.ff):not(:fullscreen){position:sticky;top:env(safe-area-inset-top,0px);z-index:40}
+.pw:has(.vcap.ld) .cnp-ld{display:none!important}
+.pw:has(.vcap.ld) .cnp-play::after{display:none!important}
+.pw:has(.vcap.ld) .p2ld{display:none!important}
+</style></head><body><div id="sp"><div class="w"><div class="r"></div><img src="icon-512.png" alt=""></div></div><div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -1012,7 +1017,7 @@ const vcUrl=(t,e,li)=>{const k=vcKey(t,e,li);return (k&&S.set[k])||(S.set.vcap_a
 const vcId=()=>S.cur?S.cur.t.id+':'+(S.cur.e?S.cur.e.id:'')+':'+S.cur.li:'';
 function vcHide(){clearTimeout(S.vcT);S.vcd=vcId();const c=document.getElementById('vcap');if(c)c.remove()}
 /* a capa fica até o vídeo realmente abrir; enquanto carrega mostra uma rodinha. Se o player não avisar, sai sozinha depois de um tempo */
-function vcLoad(){const c=document.getElementById('vcap');if(!c)return;c.classList.add('ld');if(!c.querySelector('b')){const b=document.createElement('b');b.textContent='Carregando seu vídeo';c.appendChild(b)}clearTimeout(S.vcT);const nat=!!document.querySelector('#pw video');S.vcT=setTimeout(vcHide,nat?25000:9000)}
+function vcLoad(){const c=document.getElementById('vcap');if(!c)return;if(c.classList.contains('ld')&&S.vcT)return;c.classList.add('ld');if(!c.querySelector('b')){const b=document.createElement('b');b.textContent='Carregando seu vídeo';c.appendChild(b)}clearTimeout(S.vcT);const nat=!!document.querySelector('#pw video');S.vcT=setTimeout(vcHide,nat?25000:9000)}
 function vcTap(){vcLoad();pbGo();try{const w=document.getElementById('pw');if(w&&w._cnplay&&S.cur&&(S.cur.pk=='ok'||S.cur.pk=='vk'))w._cnplay()}catch(e){}}
 document.addEventListener('playing',e=>{if(e.target&&e.target.id=='vd')vcHide()},true);
 document.addEventListener('timeupdate',e=>{const v=e.target;if(v&&v.id=='vd'&&!v.paused&&v.currentTime>.05)vcHide()},true);
@@ -2113,6 +2118,7 @@ boot();
   S.hcur=cur;return r};
  S.hcur=hs();
  window.gbkBack=function(){
+  if(S.tab=='play'){S.pv=[];S.hist.length=0;S.hback=1;try{go('home')}finally{S.hback=0}return}
   let t=null;
   while(S.hist.length){const c=S.hist.pop();if(sig(c)!=sig(S.hcur)){t=c;break}}
   S.hback=1;
@@ -2125,7 +2131,7 @@ boot();
  const b=document.createElement('button');b.id='gbk';b.setAttribute('aria-label','Voltar');b.innerHTML=ic(I.b);document.body.appendChild(b);
  const KP='cn_bkp';
  const place=()=>{let p=null;try{p=JSON.parse(localStorage.getItem(KP))}catch(e){}
-  if(p&&typeof p.x=='number'){const W=Math.max(0,innerWidth-44),H=Math.max(0,innerHeight-44);b.style.left=Math.max(0,Math.min(W,p.x*W))+'px';b.style.top=Math.max(0,Math.min(H,p.y*H))+'px'}
+  if(p&&typeof p.x=='number'){const W=Math.max(0,innerWidth-56),H=Math.max(0,innerHeight-56);b.style.left=Math.max(0,Math.min(W,p.x*W))+'px';b.style.top=Math.max(0,Math.min(H,p.y*H))+'px'}
   else{b.style.left='14px';b.style.top='calc(8px + env(safe-area-inset-top))'}};
  place();addEventListener('resize',place);
  let tm=0,drag=0,sx=0,sy=0,ox=0,oy=0,sup=0;
