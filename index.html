@@ -3621,7 +3621,7 @@ setInterval(sync,250);addEventListener('resize',sync);
 .av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;overflow:hidden;background:#2a1240;border:2px solid #a855f7;color:#fff;font-weight:700;vertical-align:middle;flex:none}
 .av img{width:100%;height:100%;object-fit:cover;display:block}
 .av.sm{width:30px;height:30px;font-size:14px;margin-right:8px}
-.av.big{width:104px;height:104px;font-size:42px}
+.av.lg{width:104px;height:104px;font-size:42px}
 .avw{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:12px}
 .avw label{cursor:pointer}
 /* descrição do filme/episódio mais legível */
@@ -3640,7 +3640,7 @@ window.alert=function(m){try{const o=document.getElementById('cnal');if(o)o.remo
 /* foto de perfil (aparece para todos) */
 const avI=p=>{const n=String((p&&p.name)||'?').trim()[0]||'?';return (p&&p.avatar_url)?'<img src="'+esc(p.avatar_url)+'" alt="" loading="lazy" onerror="this.remove()">':esc(n.toUpperCase())};
 function avS(p){return '<span class="av sm">'+avI(p)+'</span>'}
-function avH(){return '<div class="avw"><span class="av big">'+avI(S.p)+'</span><label class="btn s o">Trocar foto<input type="file" accept="image/*" hidden onchange="upAv(this)"></label></div>'}
+function avH(){return '<div class="avw"><span class="av lg">'+avI(S.p)+'</span><label class="btn s o">Trocar foto<input type="file" accept="image/*" hidden onchange="upAv(this)"></label></div>'}
 async function upAv(inp){
  const f=inp.files&&inp.files[0];inp.value='';if(!f||!S.me)return;
  try{
