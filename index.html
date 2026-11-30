@@ -1101,7 +1101,7 @@ function natSrc(m){
  if((S.ndOff||{})[m.s])return null;
  let x;
  if(m.k=='dr'&&(x=m.s.match(/\/d\/([\w-]+)\//))){const L=[];if(S.set.gd_key)L.push('https://www.googleapis.com/drive/v3/files/'+x[1]+'?alt=media&key='+encodeURIComponent(S.set.gd_key));L.push('https://drive.usercontent.google.com/download?id='+x[1]+'&export=download&confirm=t','https://drive.google.com/uc?export=download&confirm=t&id='+x[1]);return{s:L[0],alt:L.slice(1)}};
- if(m.k=='ar'&&(x=m.s.match(/archive\.org\/embed\/([^\/?#]+)(?:\/([^?#]+))?/)))return x[2]?{s:'https://archive.org/download/'+x[1]+'/'+x[2]}:{s:'',aid:x[1]};
+ if(m.k=='ar'&&(x=m.s.match(/archive\.org\/embed\/([^\/?#]+)(?:\/([^?#]+))?/)))return x[2]?{s:'https://archive.org/download/'+x[1]+'/'+x[2].split('/').map(q=>{try{return encodeURIComponent(decodeURIComponent(q.replace(/\+/g,' ')))}catch(e){return q}}).join('/')}:{s:'',aid:x[1]};
  return null;
 }
 function ndWire(v){
@@ -1117,11 +1117,15 @@ function ndWire(v){
  const retry=()=>{const mx=drv?2:arc?4:0;if(rt>=mx)return 0;rt++;setTimeout(()=>{if(!ok&&document.contains(v)){try{v.load()}catch(e){}}},1500*rt);return 1};
  let ax=0;
   const arAlt=()=>{if(!arc||ax)return 0;const m=(v.getAttribute('src')||'').match(/archive\.org\/download\/([^\/?#]+)\/([^?#]+)/);if(!m)return 0;ax=1;
-   const id=decodeURIComponent(m[1]),cur=decodeURIComponent(m[2]);
+   let id=m[1],cur=m[2];try{id=decodeURIComponent(id);cur=decodeURIComponent(cur)}catch(e){}
+   const enc=n=>'https://archive.org/download/'+encodeURIComponent(id)+'/'+n.split('/').map(encodeURIComponent).join('/');
    fetch('https://archive.org/metadata/'+encodeURIComponent(id)).then(r=>r.json()).then(j=>{
-    const L=(j.files||[]).filter(x=>/\.(mp4|m4v|webm)$/i.test(x.name)&&!/_(thumb|small|preview)\./i.test(x.name)&&x.name!==cur&&+x.size>0).sort((a,b)=>((a.source=='derivative'?0:1)-(b.source=='derivative'?0:1))||((+b.size||0)-(+a.size||0)));
-    const u=L.map(x=>'https://archive.org/download/'+encodeURIComponent(id)+'/'+x.name.split('/').map(encodeURIComponent).join('/'));
-    if(!u.length||ok||!document.contains(v)){if(!ok)fb();return}
+    const F=j.files||[],low=t=>String(t||'').toLowerCase(),bs=n=>String(n).replace(/\.ia\.mp4$/i,'').replace(/\.[^.\/]+$/,'');
+    const me=F.find(x=>x.name===cur)||F.find(x=>low(x.name)===low(cur.replace(/\+/g,' ')));
+    if(!me||ok||!document.contains(v)){if(!ok)fb();return}
+    const rel=F.filter(x=>x!==me&&/\.(mp4|m4v|webm)$/i.test(x.name)&&+x.size>0&&(x.original===me.name||me.original===x.name||(x.original&&x.original===me.original)||bs(x.name)===bs(me.name))).sort((a,c)=>((a.source=='derivative'?0:1)-(c.source=='derivative'?0:1))||((+c.size||0)-(+a.size||0)));
+    const u=[];if(me.name!==cur)u.push(enc(me.name));rel.forEach(x=>u.push(enc(x.name)));
+    if(!u.length){fb();return}
     v.dataset.alt=JSON.stringify(u.slice(1));v.src=u[0];try{v.load()}catch(e){}}).catch(fb);return 1};
   v.addEventListener('error',()=>{if(ok)return;if(nx())return;const ek=v.error?v.error.code:0;if(!(arc&&ek==4)&&retry())return;if(arAlt())return;fb()});
  if(arc){const rs=()=>{if(!ok&&document.contains(v)&&v.readyState<1&&v.getAttribute('src')){try{v.load()}catch(e){}}};
@@ -1132,7 +1136,7 @@ function ndWire(v){
  if(v.dataset.aid&&!v.getAttribute('src'))(async()=>{for(let i=0;;i++){try{const r=await fetch('https://archive.org/metadata/'+encodeURIComponent(v.dataset.aid));return await r.json()}catch(e){if(i>=2)throw e;await new Promise(z=>setTimeout(z,1500))}}})().then(j=>{
   const L=(j.files||[]).filter(x=>/\.(mp4|m4v|webm)$/i.test(x.name)&&!/_(thumb|small|preview)\./i.test(x.name)).sort((a,b)=>(+b.size||0)-(+a.size||0));v._qs=L.map(x=>({h:+x.height||0,n:x.name,id:j.metadata.identifier}));const f=cnQ.pick(L);
   if(!f)throw 0;if(!document.contains(v))return;
-   try{const al=L.filter(x=>x!==f).sort((a,b)=>((a.source=='derivative'?0:1)-(b.source=='derivative'?0:1))||((+b.size||0)-(+a.size||0)));v.dataset.alt=JSON.stringify(al.map(x=>'https://archive.org/download/'+j.metadata.identifier+'/'+x.name.split('/').map(encodeURIComponent).join('/')))}catch(e){}
+   try{const bs=n=>String(n).replace(/\.ia\.mp4$/i,'').replace(/\.[^.\/]+$/,''),al=L.filter(x=>x!==f&&(x.original===f.name||f.original===x.name||(x.original&&x.original===f.original)||bs(x.name)===bs(f.name))).sort((a,b)=>((a.source=='derivative'?0:1)-(b.source=='derivative'?0:1))||((+b.size||0)-(+a.size||0)));v.dataset.alt=JSON.stringify(al.map(x=>'https://archive.org/download/'+j.metadata.identifier+'/'+x.name.split('/').map(encodeURIComponent).join('/')))}catch(e){}
   v.src='https://archive.org/download/'+j.metadata.identifier+'/'+f.name.split('/').map(encodeURIComponent).join('/')}).catch(fb);
 }
 function pPlay(){
