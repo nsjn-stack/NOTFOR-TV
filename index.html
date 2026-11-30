@@ -2097,6 +2097,16 @@ async function vzSave(){const k=S.vzed,m=blM(),rows=['vz','vx','vy','vl','vt','v
 function vzExit(){const d=document.getElementById('vzp');if(d)d.remove();S.vzed=null;S.vzcrop=0;vzcMount();go('admin')}
 function xtBox(){const d=$('#ad');if(!d||$('#xtbx'))return;d.insertAdjacentHTML('beforeend',`<div class="box" id="xtbx"><b>Botão ＋ flutuante</b><label class="k"><input type="checkbox" ${ovn('fw_on',1)?'checked':''} onchange="cf('fw_on',this.checked?1:0).then(fwMount)"> Mostrar o botão ＋ (gaveta para adicionar filmes e séries)</label></div><div class="box"><b>Zoom e centralizar o player</b><div class="mu" style="padding:4px 0 8px">Abre um vídeo desse player para você dar zoom e mover na mão. Vale para todos.</div><div class="row">${VZK.map(([k,n])=>`<button class="btn o s" onclick="vzOpen('${k}')">Ajustar ${n}</button>`).join('')}</div></div>`)}
 const _ad2=ad;ad=async function(){await _ad2.apply(this,arguments);if(S.at=='s')xtBox()};
+/* ===== player do app: sem botão girar em formato de celular + contorno de cada botão ligado/desligado no Admin ===== */
+const CBD=[['cb','Voltar (seta)'],['qg','Engrenagem'],['cc','Legendas (CC)'],['spd','Velocidade (1x)'],['zm','Ajustar (zoom)'],['cfs','Tela cheia'],['bp','Play (anel)']];
+function cnbdApply(){let st=document.getElementById('cnbd-st');if(!st){st=document.createElement('style');st.id='cnbd-st';document.head.appendChild(st)}
+ st.textContent='.cnp #rt{display:none!important}'+CBD.filter(([k])=>S.set['cnbd_'+k]==='0').map(([k])=>k=='bp'?'.cnp #bp::before{display:none!important}.cnp #bp{box-shadow:none!important}':'.cnp #'+k+'{border-color:transparent!important;box-shadow:none!important}').join('')}
+async function cnbdSet(k,v){await cf('cnbd_'+k,v?1:0);cnbdApply()}
+async function cnbdAll(v){const rows=CBD.map(([k])=>({key:'cnbd_'+k,value:v?'1':'0'}));if(ok(await sb.from('settings').upsert(rows))){rows.forEach(r=>{S.set[r.key]=r.value});cnbdApply();const b=$('#cnbdbx');if(b){b.remove();cnbdBox()}}}
+function cnbdBox(){const d=$('#ad');if(!d||$('#cnbdbx'))return;d.insertAdjacentHTML('beforeend',`<div class="box" id="cnbdbx"><b>Contorno dos botões do player</b><div class="mu" style="padding:4px 0">Ligue ou desligue o contorno colorido de cada botão do player do app. Vale para todos os usuários.</div>${CBD.map(([k,n])=>`<label class="k"><input type="checkbox" ${S.set['cnbd_'+k]==='0'?'':'checked'} onchange="cnbdSet('${k}',this.checked)"> ${n}</label>`).join('')}<div class="row" style="margin-top:8px"><button class="btn s" onclick="cnbdAll(1)">Ligar todos</button><button class="btn o s" onclick="cnbdAll(0)">Desligar todos</button></div></div>`)}
+const _adCb=ad;ad=async function(){await _adCb.apply(this,arguments);if(S.at=="s")cnbdBox()};
+const _auCb=applyUI;applyUI=function(){const r=_auCb.apply(this,arguments);try{cnbdApply()}catch(e){}return r};
+try{cnbdApply()}catch(e){}
 boot();
 </script>
 <script id="gest-js">
