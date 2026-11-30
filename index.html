@@ -729,6 +729,8 @@ body.inplay #app>.pw:not(.ff):not(:fullscreen){position:sticky;top:env(safe-area
 .p2ld[data-nv] i::after{border-color:rgba(255,255,255,.12)!important;border-top-color:rgba(255,255,255,.8)!important;animation:spn 3.4s linear infinite!important}
 .pw.cnld .cnp-play::after{animation-duration:3.4s!important}
 .pw .vcap.ld::after{animation-duration:3.4s!important}
+/* botão flutuante de sala: invisível quando não há sala nem mensagem nova (o botão vermelho continua abrindo a sala) */
+#pty:not(:has(#pty-dot[style*="block"])) #pty-fab:not(.nw){opacity:0!important;pointer-events:none!important}
 #dgx{margin:8px 14px;padding:10px 12px;border-radius:12px;font:600 12px/1.45 system-ui,sans-serif;color:#fff;background:rgba(20,20,26,.95);border:1px solid #6b3fd1}
 #dgx.bad{border-color:#E10600}#dgx.warn{border-color:#f0a400}#dgx.ok{border-color:#2fbf71}
 #dgx small{display:block;opacity:.6;font-weight:500;margin-bottom:2px}
@@ -2472,7 +2474,7 @@ setInterval(()=>{try{const c=document.getElementById('sbc'),w=document.getElemen
    1) cobre de preto enquanto o iframe do ok.ru ainda está abrindo; 2) depois que você toca no vídeo, mostra o círculo até ele começar a tocar */
 (()=>{const SEL='iframe[src*="ok.ru/videoembed"]';
  window.addEventListener('blur',()=>setTimeout(()=>{try{const a=document.activeElement;if(!a||!a.matches||!a.matches(SEL))return;const s=OKP.st&&OKP.st.f===a?OKP.st:null;a._ld=a._ld||{t0:Date.now()};if(!(s&&s.play)&&!a._ld.tapped){a._ld.tap=Date.now();a._ld.tapped=1}}catch(e){}},0));
- setInterval(()=>{try{const w=document.getElementById('pw'),f=w&&w.querySelector(SEL);let L=w&&w.querySelector('.p2ld');
+ setInterval(()=>{try{const w=document.getElementById('pw'),f=w&&w.querySelector(SEL);let L=w&&w.querySelector('.p2ld:not([data-nv])');
   if(!w||!f||!w.classList.contains('p2')){if(L)L.remove();return}
   if(!f._ld)f._ld={t0:Date.now()};if(!f._ldl){f._ldl=1;f.addEventListener('load',()=>{f._ld.ok=1})}
   const d=f._ld,s=OKP.st&&OKP.st.f===f?OKP.st:null,now=Date.now();
