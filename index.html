@@ -1115,7 +1115,15 @@ function ndWire(v){
  const drv=/drive\.google/.test(o||'');
  const arc=/archive\.org/.test(o||'');let rt=0;
  const retry=()=>{const mx=drv?2:arc?4:0;if(rt>=mx)return 0;rt++;setTimeout(()=>{if(!ok&&document.contains(v)){try{v.load()}catch(e){}}},1500*rt);return 1};
- v.addEventListener('error',()=>{if(ok)return;if(nx())return;if(retry())return;fb()});
+ let ax=0;
+  const arAlt=()=>{if(!arc||ax)return 0;const m=(v.getAttribute('src')||'').match(/archive\.org\/download\/([^\/?#]+)\/([^?#]+)/);if(!m)return 0;ax=1;
+   const id=decodeURIComponent(m[1]),cur=decodeURIComponent(m[2]);
+   fetch('https://archive.org/metadata/'+encodeURIComponent(id)).then(r=>r.json()).then(j=>{
+    const L=(j.files||[]).filter(x=>/\.(mp4|m4v|webm)$/i.test(x.name)&&!/_(thumb|small|preview)\./i.test(x.name)&&x.name!==cur&&+x.size>0).sort((a,b)=>((a.source=='derivative'?0:1)-(b.source=='derivative'?0:1))||((+b.size||0)-(+a.size||0)));
+    const u=L.map(x=>'https://archive.org/download/'+encodeURIComponent(id)+'/'+x.name.split('/').map(encodeURIComponent).join('/'));
+    if(!u.length||ok||!document.contains(v)){if(!ok)fb();return}
+    v.dataset.alt=JSON.stringify(u.slice(1));v.src=u[0];try{v.load()}catch(e){}}).catch(fb);return 1};
+  v.addEventListener('error',()=>{if(ok)return;if(nx())return;const ek=v.error?v.error.code:0;if(!(arc&&ek==4)&&retry())return;if(arAlt())return;fb()});
  if(arc){const rs=()=>{if(!ok&&document.contains(v)&&v.readyState<1&&v.getAttribute('src')){try{v.load()}catch(e){}}};
   [12000,24000,36000].forEach(ms=>setTimeout(rs,ms));
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)rs()});addEventListener('online',rs)}
@@ -1124,6 +1132,7 @@ function ndWire(v){
  if(v.dataset.aid&&!v.getAttribute('src'))(async()=>{for(let i=0;;i++){try{const r=await fetch('https://archive.org/metadata/'+encodeURIComponent(v.dataset.aid));return await r.json()}catch(e){if(i>=2)throw e;await new Promise(z=>setTimeout(z,1500))}}})().then(j=>{
   const L=(j.files||[]).filter(x=>/\.(mp4|m4v|webm)$/i.test(x.name)&&!/_(thumb|small|preview)\./i.test(x.name)).sort((a,b)=>(+b.size||0)-(+a.size||0));v._qs=L.map(x=>({h:+x.height||0,n:x.name,id:j.metadata.identifier}));const f=cnQ.pick(L);
   if(!f)throw 0;if(!document.contains(v))return;
+   try{const al=L.filter(x=>x!==f).sort((a,b)=>((a.source=='derivative'?0:1)-(b.source=='derivative'?0:1))||((+b.size||0)-(+a.size||0)));v.dataset.alt=JSON.stringify(al.map(x=>'https://archive.org/download/'+j.metadata.identifier+'/'+x.name.split('/').map(encodeURIComponent).join('/')))}catch(e){}
   v.src='https://archive.org/download/'+j.metadata.identifier+'/'+f.name.split('/').map(encodeURIComponent).join('/')}).catch(fb);
 }
 function pPlay(){
