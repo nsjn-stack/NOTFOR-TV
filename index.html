@@ -727,8 +727,8 @@ body.inplay.scrl #app>.top{-webkit-backdrop-filter:blur(12px) brightness(.32);ba
 @media (max-height:700px),(orientation:landscape){body.inplay.scrl #app>.top{-webkit-backdrop-filter:none;backdrop-filter:none}body.inplay .fxz{position:static;-webkit-backdrop-filter:none;backdrop-filter:none;background:none}}
 html{scroll-padding-top:var(--fxh,0px)}
 </style>
-<script>(()=>{const B=document.body,R=document.documentElement;const sc=()=>{try{B.classList.toggle('scrl',(window.scrollY||R.scrollTop||0)>2)}catch(e){}};addEventListener('scroll',sc,{passive:true});
-setInterval(()=>{try{const on=B.classList.contains('inplay')&&!B.classList.contains('ffo'),f=document.getElementById('fxz'),t=document.querySelector('#app>.top'),th=on&&t&&getComputedStyle(t).position=='sticky'?t.offsetHeight:0,h=on&&f?f.offsetHeight:0;R.style.setProperty('--toph',th+'px');R.style.setProperty('--fxh',(th+h)+'px');sc()}catch(e){}},400)})()</script>
+<script>(()=>{const R=document.documentElement;const sc=()=>{try{document.body.classList.toggle('scrl',(window.scrollY||R.scrollTop||0)>2)}catch(e){}};addEventListener('scroll',sc,{passive:true});
+setInterval(()=>{try{const B=document.body,on=B.classList.contains('inplay')&&!B.classList.contains('ffo'),f=document.getElementById('fxz'),t=document.querySelector('#app>.top'),th=on&&t&&/sticky/.test(getComputedStyle(t).position)?t.offsetHeight:0,h=on&&f?f.offsetHeight:0;R.style.setProperty('--toph',th+'px');R.style.setProperty('--fxh',(th+h)+'px');sc()}catch(e){}},300)})()</script>
 <style id="fix-291126">
 body.inplay #app>.pw:not(.ff):not(:fullscreen){position:sticky;top:env(safe-area-inset-top,0px);z-index:40}
 .pw:has(.vcap.ld) .cnp-ld{display:none!important}
