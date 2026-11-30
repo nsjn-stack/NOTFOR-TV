@@ -738,6 +738,16 @@ body.inplay #app>.pw:not(.ff):not(:fullscreen){position:sticky;top:env(safe-area
 #slw .x{position:absolute;right:8px;top:6px;background:none;border:0;color:#fff;font-size:20px;opacity:.7}
 #slw .li{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:220px;overflow:auto}
 #slw .li button{text-align:left;padding:9px 11px;border-radius:10px;border:1px solid #6b3fd1;background:#12121a;color:#fff;font:600 13px system-ui}
+.fsb{margin:0 14px 6px;width:calc(100% - 28px)}
+#cnpl{position:absolute;inset:0;z-index:5;pointer-events:auto;background:rgba(0,0,0,.78);display:flex;flex-direction:column;padding:14px 18px;color:#fff;font:600 15px system-ui,sans-serif;touch-action:pan-y}
+#cnpl .h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+#cnpl .h b{font-size:17px}
+#cnpl .x{background:#231a3a;border:1px solid #6b3fd1;color:#fff;border-radius:12px;padding:8px 14px;font:600 14px system-ui}
+#cnpl .l{flex:1;overflow:auto;display:flex;flex-direction:column;gap:7px}
+#cnpl .l h4{margin:8px 0 2px;font:700 13px system-ui;opacity:.7}
+#cnpl .l button{text-align:left;padding:11px 13px;border-radius:12px;border:1px solid #6b3fd1;background:#14101f;color:#fff;font:600 14px system-ui}
+#cnpl .l button.on{background:#E10600;border-color:#E10600}
+#cnpl .l p{opacity:.75;font-weight:500;margin:6px 0}
 </style></head><body><div id="sp"><div class="w"><div class="r"></div><img src="icon-512.png" alt=""></div></div><script>setTimeout(function(){var e=document.getElementById("sp");if(e&&!e.querySelector(".spn")){var d=document.createElement("div");d.className="spn";d.innerHTML="<b>CINE NOTFOR</b><small>Carregando…</small>";e.appendChild(d)}},2500)</script><div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -880,7 +890,7 @@ const isSeen=(tid,eid)=>!!lj('cn_seen')[tid+'_'+eid];
 function setSeen(k,v){const o=lj('cn_seen');if(v)o[k]=1;else delete o[k];localStorage.cn_seen=JSON.stringify(o)}
 function setPos(k,sec){const o=lj('cn_pos');if(sec>0)o[k]=Math.floor(sec);else delete o[k];localStorage.cn_pos=JSON.stringify(o)}
 const getPos=k=>lj('cn_pos')[k]||0;
-function mk(){const c=S.cur,k=ckey(),v=!lj('cn_seen')[k];setSeen(k,v);const b=$('#mkb');if(b){const sp=b.querySelector('span'),tx=v?'Assistido (desmarcar)':'Marcar como assistido';(sp||b).textContent=tx}const a=document.querySelector('.ep.on b');if(c.e&&a)a.textContent='T'+c.e.season+' • E'+c.e.num+(v?' ✓':'')}
+function mk(){const c=S.cur,k=ckey(),v=!lj('cn_seen')[k];setSeen(k,v);const b=$('#mkb');if(b){b.classList.toggle('seen',!!v);const sp=b.querySelector('span'),tx=v?'Assistido (desmarcar)':'Marcar como assistido';(sp||b).textContent=tx}const a=document.querySelector('.ep.on b');if(c.e&&a)a.textContent='T'+c.e.season+' • E'+c.e.num+(v?' ✓':'')}
 function pn(tid,eid,nx){const k=ckey();if(nx&&pf('sn'))setSeen(k,1);setPos(k,0);play(tid,eid)}
 function nxEp(){const c=S.cur;if(!c||!c.e)return null;return c.es[c.es.indexOf(c.e)+1]||null}
 function onEnd(){
@@ -1105,7 +1115,7 @@ function pPlay(){
  const{t,e,es,li}=S.cur,u=cu(),vs=vids(t);let p='';S.cur.v=false;S.cur.nd=false;S.cur.pk='ot';S.cur.p2=false;
  if(!u)p='<p class="mu">Nenhum vídeo cadastrado.</p>';
  else{let m=embed(u);{const nt=natSrc(m);if(nt)m={t:'v',s:nt.s,k:m.k,nd:1,o:m.s,aid:nt.aid,alt:nt.alt}}S.cur.nd=!!m.nd;S.cur.v=m.t=='v';S.cur.pk=m.k||'ot';S.cur.p2=(m.k=='vk'||m.k=='ok')&&m.t=='if'&&pm2();const yc=m.k=='yt'&&m.t=='if'&&ovn('yt_cn',1)!=0,vmc=m.k=='vm'&&m.t=='if'&&ovn('vm_cn',1)!=0,rtc=m.k=='rt'&&m.t=='if'&&ovn('rt_cn',1)!=0,rbc=m.k=='rb'&&m.t=='if'&&ovn('rb_cn',1)!=0,vkc=!S.cur.p2&&((m.k=='vk'&&m.t=='if'&&ovn('vk_cn',1)!=0)||(m.k=='ok'&&m.t=='if'&&ovn('ok_cn',1)!=0));
-  S.tgh=0;p=m.t=='if'?`<iframe${m.k=='tg'?' data-tg="1"':''}${dzv(m.k)>1?dzs(dzv(m.k)):''} ${rbc?`data-rb="1" data-rbid="${esc(rbId(m.s))}" srcdoc="${esc(rbDoc(m.s,strt()))}"`:`src="${esc(m.s+(yc?'&controls=0'+(/^https?:$/.test(location.protocol)?'&origin='+encodeURIComponent(location.origin):''):'')+(vmc?'&controls=0&playsinline=1':'')+(m.k=='rt'&&strt()>0?'&t='+strt()+'&bmstart='+strt():'')+(m.k=='vk'&&strt()>0?(g=>'&t='+String(Math.floor(g/3600)).padStart(2,'0')+'h'+String(Math.floor(g%3600/60)).padStart(2,'0')+'m'+String(Math.floor(g%60)).padStart(2,'0')+'s')(strt()):'')+(/youtube\.com\/embed/.test(m.s)&&strt()>0?'&start='+strt():'')+(m.k=='vm'&&strt()>0?'#t='+strt()+'s':''))}"`} allow="autoplay;encrypted-media" sandbox="allow-scripts allow-same-origin allow-presentation allow-forms"></iframe>${yc?'<div class="ytsh"></div>'+cnpH(t,e):vmc?'<div class="vmsh"></div>'+cnpH(t,e):(rtc||rbc)?'<div class="vmsh"></div>'+cnpH(t,e):vkc?'<div class="vksh"></div>'+cnpH(t,e):''}`
+  S.tgh=0;p=m.t=='if'?`<iframe${m.k=='tg'?' data-tg="1"':''}${dzv(m.k)>1&&!/legend/i.test(t.audio||'')?dzs(dzv(m.k)):''} ${rbc?`data-rb="1" data-rbid="${esc(rbId(m.s))}" srcdoc="${esc(rbDoc(m.s,strt()))}"`:`src="${esc(m.s+(yc?'&controls=0'+(/^https?:$/.test(location.protocol)?'&origin='+encodeURIComponent(location.origin):''):'')+(vmc?'&controls=0&playsinline=1':'')+(m.k=='rt'&&strt()>0?'&t='+strt()+'&bmstart='+strt():'')+(m.k=='vk'&&strt()>0?(g=>'&t='+String(Math.floor(g/3600)).padStart(2,'0')+'h'+String(Math.floor(g%3600/60)).padStart(2,'0')+'m'+String(Math.floor(g%60)).padStart(2,'0')+'s')(strt()):'')+(/youtube\.com\/embed/.test(m.s)&&strt()>0?'&start='+strt():'')+(m.k=='vm'&&strt()>0?'#t='+strt()+'s':''))}"`} allow="autoplay;encrypted-media" sandbox="allow-scripts allow-same-origin allow-presentation allow-forms"></iframe>${yc?'<div class="ytsh"></div>'+cnpH(t,e):vmc?'<div class="vmsh"></div>'+cnpH(t,e):(rtc||rbc)?'<div class="vmsh"></div>'+cnpH(t,e):vkc?'<div class="vksh"></div>'+cnpH(t,e):''}`
   :m.t=='v'?`<video id="vd"${m.k=='dr'?' referrerpolicy="no-referrer"':''}${m.s?` src="${esc(m.s)}"`:''}${m.nd?` data-nd="1" data-o="${esc(m.o)}"${m.alt&&m.alt.length?` data-alt="${esc(JSON.stringify(m.alt))}"`:''}${m.aid?` data-aid="${esc(m.aid)}"`:''}`:''} playsinline preload="metadata"></video>${cnpH(t,e)}`
   :`${xMsg(m)}`}
  const n=e?es[es.indexOf(e)+1]:null;
@@ -1131,8 +1141,8 @@ function pPlay(){
  return `<div class="pw${S.cur.pk=='tg'?' tgw':''}${p.includes('ytsh')?' ytfull':''}${S.cur.nd?' nvp':''}${S.cur.nd&&S.cur.pk=='dr'?' ndd':''}${S.cur.p2?' p2':''}" id="pw">${p}${vch}${ycv}<div class="sbt" id="sbt"></div>${ovh}${S.bled&&S.bled==S.cur.pk?`<div id="blEd" style="position:absolute;inset:0;z-index:90;pointer-events:none">${blPrevH(S.cur.pk,1)}</div>`:blh(S.cur.pk)}</div><button type="button" class="btn tvfs" id="tvfs" onclick="fs()">⛶ Entrar em tela cheia</button><div id="sbc"></div>${u&&(S.cur.pk=='vk'||S.cur.pk=='ok')&&hasV&&ovn('vk_pm',0)==0?`<div class="pmt"><button type="button" class="pmb${S.cur.p2?'':' on'}" onclick="setPm(1)">Player 1</button><button type="button" class="pmb${S.cur.p2?' on':''}" onclick="setPm(2)">Player 2</button></div>`:''}
  ${!e&&vs.length>1?`<div class="tabs">${vs.map((l,i)=>`<button class="${i==li?'on':''}" onclick="play(${t.id},0,${i})">${esc(l.label||'Link '+(i+1))}</button>`).join('')}</div>`:''}
  <div class="hd2">${(t.cover||t.banner)?`<img class="pcv" alt="" src="${esc(gd(t.cover||t.banner,'M'))}"${t.cover&&t.banner?` data-fb="${esc(gd(t.banner,'M'))}"`:''} onerror="if(this.dataset.fb){this.src=this.dataset.fb;delete this.dataset.fb}else{this.outerHTML='<div class=pcn>🎬</div>'}">`:'<div class="pcn">🎬</div>'}<div class="hdm"><div class="pt"><h1>${esc(t.name)}</h1><p>${e?`Temporada ${e.season} • ${t.section=='novela'?'Capítulo':'Episódio'} ${e.num}${e.name?' — '+esc(e.name):''}`:esc([t.year,t.country,t.audio].filter(Boolean).join(' • '))}</p></div>
- <div class="chips pchips" style="margin:10px 14px"><span class="chip">HD</span><span class="chip r">${esc(t.rating||'Livre')}</span>${rtV(t)?`<span class="chip">⭐ ${rtV(t)}</span>`:''}${t.genres?`<span class="chip">${esc(t.genres)}</span>`:''}</div></div></div>
- <div class="qa">${bar}${pf('rs')&&getPos(ckey())>10?`<div class="row prow" style="margin:0 14px 8px"><button class="btn pcont" style="flex:1" onclick="play(${t.id},${e?e.id:0},${li})"><svg viewBox="0 0 24 24"><path d="M7 5l11 7-11 7z"/></svg><span>Continuar <b>${Math.floor(getPos(ckey())/60)}:${String(getPos(ckey())%60).padStart(2,'0')}</b></span></button></div>`:''}<div class="row prow" style="margin:0 14px"><button class="btn" style="flex:1" onclick="pn(${t.id}${e?','+(n||e).id:''},${n?1:0})">${n?'<svg viewBox="0 0 24 24"><path d="M7 5l11 7-11 7z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-2.6-5.9"/><path d="M20 4v5h-5"/></svg>'}<span>${n?'Próximo episódio':'Recomeçar'}</span>${!n&&(prog()[t.id+'_'+(e?e.id:0)]||0)>0?`<i class="pbr"><u style="width:${Math.round(prog()[t.id+'_'+(e?e.id:0)]*100)}%"></u></i>`:''}</button>${pf('sn')?`<button class="btn o" id="mkb" style="flex:1" onclick="mk()"><svg viewBox="0 0 24 24"><path d="${SP}"/></svg><span>${isSeen(t.id,e?e.id:0)?'Assistido (desmarcar)':'Marcar como assistido'}</span></button>`:''}</div><button type="button" class="wpb" onclick="var f=document.getElementById('pty-fab');if(f)f.click()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 20v-1.5a3.5 3.5 0 00-3.5-3.5h-6A3.5 3.5 0 004 18.5V20"/><circle cx="10.5" cy="8" r="3.2"/><path d="M20 20v-1.5a3.5 3.5 0 00-2.4-3.3"/><path d="M15.6 4.9a3.2 3.2 0 010 6.2"/></svg><span><b>Assista com outras pessoas</b><small>Criar sala</small></span></button></div>
+ <div class="chips pchips" style="margin:10px 14px"><span class="chip">HD</span><span class="chip r">${esc(t.rating||'Livre')}</span>${rtV(t)?`<span class="chip">⭐ ${rtV(t)}</span>`:''}${t.genres?`<span class="chip">${esc(t.genres)}</span>`:''}</div>${hasV?`<button type="button" class="btn s fsb" onclick="fs()">⛶ Assistir em Tela Cheia</button>`:''}</div></div>
+ <div class="qa">${bar}${pf('rs')&&getPos(ckey())>10?`<div class="row prow" style="margin:0 14px 8px"><button class="btn pcont" style="flex:1" onclick="play(${t.id},${e?e.id:0},${li})"><svg viewBox="0 0 24 24"><path d="M7 5l11 7-11 7z"/></svg><span>Continuar <b>${Math.floor(getPos(ckey())/60)}:${String(getPos(ckey())%60).padStart(2,'0')}</b></span></button></div>`:''}<div class="row prow" style="margin:0 14px"><button class="btn" style="flex:1" onclick="pn(${t.id}${e?','+(n||e).id:''},${n?1:0})">${n?'<svg viewBox="0 0 24 24"><path d="M7 5l11 7-11 7z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-2.6-5.9"/><path d="M20 4v5h-5"/></svg>'}<span>${n?'Próximo episódio':'Recomeçar'}</span>${!n&&(prog()[t.id+'_'+(e?e.id:0)]||0)>0?`<i class="pbr"><u style="width:${Math.round(prog()[t.id+'_'+(e?e.id:0)]*100)}%"></u></i>`:''}</button>${pf('sn')?`<button class="btn o${isSeen(t.id,e?e.id:0)?' seen':''}" id="mkb" style="flex:1" onclick="mk()"><svg viewBox="0 0 24 24"><path d="${SP}"/></svg><span>${isSeen(t.id,e?e.id:0)?'Assistido (desmarcar)':'Marcar como assistido'}</span></button>`:''}</div><button type="button" class="wpb" onclick="var f=document.getElementById('pty-fab');if(f)f.click()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 20v-1.5a3.5 3.5 0 00-3.5-3.5h-6A3.5 3.5 0 004 18.5V20"/><circle cx="10.5" cy="8" r="3.2"/><path d="M20 20v-1.5a3.5 3.5 0 00-2.4-3.3"/><path d="M15.6 4.9a3.2 3.2 0 010 6.2"/></svg><span><b>Assista com outras pessoas</b><small>Criar sala</small></span></button></div>
  ${es.length?seasH(t,es,e):''}${u&&S.me?`<p class="mu" style="text-align:center;padding:0;font-size:11px;opacity:.55">Não carregou? <a href="#" onclick="nr();return false" style="color:inherit;text-decoration:underline">Avisar o administrador</a></p>`:''}${castH(t)}${t.synopsis?`<p class="mu synv">${esc(t.synopsis)}</p>`:''}
  <h2>Comentários &amp; Avaliações</h2><div class="mu" style="padding:0 14px 6px;margin-top:-4px">Notas e opiniões de quem já assistiu</div><div class="box cbx"><div id="cf"></div><div id="cmt"></div></div>`;
 }
@@ -2022,6 +2032,7 @@ const vzD=(k,f)=>k=='tg'&&f=='vx'?-3.5:0;
 function vzV(k,f,d){const a=parseFloat(S.set[f+'_'+k+'_'+blM()]);return isNaN(a)?(f=='vx'?vzD(k,f):d):a}
 function vzApply(){const w=document.getElementById('pw'),k=S.cur&&S.cur.pk;if(!w||!k||k=='tg')return;const f=w.querySelector('iframe,video');if(!f)return;
  if(f.tagName=='VIDEO'&&w.classList.contains('nvp')){if(f.style.transform)f.style.transform='';if(f.style.clipPath)f.style.clipPath='';delete f.dataset.vzx;return}
+ if(/legend/i.test((S.cur&&S.cur.t&&S.cur.t.audio)||'')){if(f.style.transform)f.style.transform='';if(f.style.clipPath)f.style.clipPath='';delete f.dataset.vzx;return}
  if(S.vzcrop&&document.getElementById('vzp')){if(f.style.transform)f.style.transform='';if(f.style.clipPath)f.style.clipPath='';return}
  const has=['n','v','h'].some(m=>['vz','vx','vy','vl','vt','vr','vb','va'].some(g=>{const a=S.set[g+'_'+k+'_'+m];return a!==undefined&&a!==''}));
  if(!has&&!f.dataset.vzx)return;
@@ -2924,6 +2935,16 @@ html body .qa .pbar .pl .pt2 small{display:none}html body .qa .pbar .pl .pt2 b{f
 html body .qa .prow .btn span{font-size:10.5px;line-height:1.1}
 html body .qa .prow .btn.pcont{flex:1 1 100%;width:auto;height:46px;flex-direction:row}html body .qa .prow .btn.pcont span{font-size:13px}
 .stb{display:flex;gap:8px;margin:0 14px 8px;overflow-x:auto;scrollbar-width:none}.stb button{flex:none;padding:7px 14px;border-radius:99em;border:1.5px solid var(--nc,#f33);background:#050000;color:#fff;font-weight:800;font-size:12.5px}.stb button.on{background:linear-gradient(#ff1a0f,#b00500)}
+.sbx{display:flex;gap:10px;margin:12px 14px 8px}
+.sbx-s,.sbx-e{flex:1 1 0;min-width:0;height:46px;box-sizing:border-box;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:8px;color:#fff;font-weight:700;font-size:14.5px;letter-spacing:.4px;position:relative;margin:0;padding:0 12px;-webkit-tap-highlight-color:transparent}
+.sbx-s{border:1.5px solid rgba(var(--nr),.55);background:#0a0a0a;cursor:pointer}
+.sbx-e{border:0;background:linear-gradient(#ff1a0f,#b00500);cursor:pointer}
+.sbx-s svg,.sbx-e svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.sbx-s span,.sbx-e span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbx-s select{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;margin:0!important;padding:0!important;font-size:16px!important;cursor:pointer}
+.sbx-e .sbx-r{transition:transform .2s}.sbx-e.on .sbx-r{transform:rotate(90deg)}
+.sbx-s:active,.sbx-e:active{transform:scale(.98)}
+#sbxl{margin-top:4px}
 .epg{display:flex;flex-wrap:wrap;gap:8px;margin:0 14px 10px}.epg .ep{flex:none;padding:7px 12px;border-radius:10px;font-size:12px}
 .cst:not(.ed)>div{width:106px}.cst:not(.ed) .cph{width:94px;height:94px}.cst:not(.ed) b{font-size:13px}.cst:not(.ed) small{font-size:11.5px}
 .rt{position:absolute;top:6px;right:6px;z-index:2;background:rgba(0,0,0,.78);color:#ffd24a;font-style:normal;font-weight:800;font-size:11px;padding:3px 7px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.6)}
@@ -2936,6 +2957,29 @@ html body .qa .pbar .pl .pi,html body .qa .prow .btn svg{width:22px!important;he
 html body .qa .prow .btn.pcont b{display:block}
 
 html body .qa .wpb{flex:1 1 100%;display:flex;align-items:center;justify-content:center;gap:12px;height:54px;padding:0 14px;border-radius:16px;color:#fff;text-align:left;background:linear-gradient(135deg,#ff1a0f 0%,#9b0a7a 100%);border:1.5px solid rgba(255,255,255,.4);box-shadow:0 0 14px rgba(255,42,26,.65),inset 0 0 10px rgba(255,255,255,.12)}
+/* ===== Botões de ação (versão compacta: ícone antes do texto, metade da altura) ===== */
+html body .qa{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin:12px 14px 8px}
+html body .qa .pbar,html body .qa .prow{display:contents!important}
+html body .qa .pbar .pl,html body .qa .prow .btn,html.neo body .qa .prow .btn,html body .qa .prow .btn.pcont{grid-column:auto;flex:none!important;width:auto!important;min-width:0!important;height:38px!important;margin:0!important;padding:0 8px!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:7px!important;border-radius:12px!important;border:1px solid rgba(var(--nr),.34)!important;background:#050407!important;box-shadow:none!important;text-shadow:none!important;color:#f4f1f3!important}
+html body .qa .prow .btn.pcont{grid-column:1/-1;background:linear-gradient(135deg,#c80d04,#7d0600)!important;border-color:rgba(255,255,255,.18)!important}
+html body .qa .pbar .pl .pt2{max-width:none;flex:0 1 auto;align-items:center}
+html body .qa .pbar .pl .pt2 small,html body .qa .pbar .pl .pd,html body .qa .pbar .pl .pc,html body .qa .pbar .pl .pwm{display:none!important}
+html body .qa .pbar .pl .pt2 b,html body .qa .prow .btn span{font-size:12.5px!important;font-weight:700!important;line-height:1.1!important;letter-spacing:0!important;text-align:left;white-space:normal;overflow-wrap:normal}
+html body .qa .pbar .pl .pt2 b em{-webkit-text-fill-color:currentColor!important}
+html body .qa .pbar .pl .pi,html body .qa .prow .btn svg{width:18px!important;height:18px!important;flex:none}
+html body .qa .pbar .pl .pi svg{width:100%!important;height:100%!important;filter:none!important}
+html body .qa .prow .btn svg{stroke-width:2.2}
+html body .qa .prow .btn.pcont b{color:#ffe08a;font-weight:800}
+/* cores: só 3 destaques — coração rosa, estrelas douradas, tempo amarelo */
+html body .qa .pml .pi svg{stroke:#ff6b8f!important;fill:rgba(255,107,143,.16)!important}
+html body .qa .pml .pi svg[fill="#ffd9d6"]{fill:#ff6b8f!important}
+html body .qa .prc .pi svg{stroke:#ffc83d!important;fill:rgba(255,200,61,.22)!important}
+html body .qa #mkb svg{stroke:#ffc83d!important;fill:none!important}
+html body .qa #mkb.seen{border-color:rgba(255,200,61,.6)!important;background:rgba(255,200,61,.09)!important;color:#ffe08a!important}
+html body .qa #mkb.seen svg{fill:#ffc83d!important}
+html body .qa .prow .btn:has(.pbr){padding-bottom:0!important}
+html body .qa .pbr{left:10px;right:10px;bottom:3px;height:2px}
+html body .qa .wpb{grid-column:1/-1;height:46px;background:linear-gradient(135deg,#a50d08,#5a0a55)!important;border:1px solid rgba(255,255,255,.2)!important;box-shadow:none!important}
 .wpb svg{width:28px;height:28px;flex:none;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px rgba(255,255,255,.6))}
 .wpb span{display:flex;flex-direction:column;line-height:1.15}.wpb b{font-size:14.5px;font-weight:800}.wpb small{font-size:11px;opacity:.9}
 .wpb:active{transform:scale(.98)}
@@ -3325,7 +3369,9 @@ async function epmFetch(tid){const t=T(tid),es=S.E.filter(x=>x.title_id==tid);if
 async function svEpd(id){const el=document.getElementById('ed_e'+id);if(!el)return;const m=epm(id);m.d=el.value.trim();const v=JSON.stringify(m);if(ok(await sb.from('settings').upsert({key:'epm_'+id,value:v}))){S.set['epm_'+id]=v;alert('Descrição salva.')}}
 async function svHD(){if(ok(await sb.from('settings').upsert({key:'hero_dim',value:String(S.set.hero_dim)})))0}
 const epsAdm=()=>`<div class="box"><b>Destaque da tela inicial</b><label class="k"><input type="checkbox" ${on('hero_cover')?'checked':''} onchange="cf('hero_cover',this.checked)"> Usar a capa (pôster) do filme/série no banner de destaque</label><div class="row" style="flex-wrap:nowrap;gap:8px;align-items:center;padding-top:6px"><span class="mu" style="padding:0">Claro</span><input type="range" min="0" max="100" step="5" value="${parseFloat(S.set.hero_dim)>=0?S.set.hero_dim:50}" style="flex:1" oninput="S.set.hero_dim=this.value;document.getElementById('o_hd').textContent=this.value+'%';applyUI()" onchange="svHD()"><span class="mu" style="padding:0">Escuro</span><b id="o_hd">${parseFloat(S.set.hero_dim)>=0?S.set.hero_dim:50}%</b></div><div class="mu" style="padding:4px 0">Combina melhor com o layout "Retrato Cinema" e telas em pé. Desmarcado, usa o banner horizontal (e a capa só quando o título não tem banner).</div></div><div class="box"><b>Lista de episódios</b><label class="k"><input type="checkbox" ${epsOn()?'checked':''} onchange="cf('ep_style',this.checked?1:0)"> Mostrar episódios com imagem, número, nome e descrição</label><div class="mu" style="padding:4px 0">Desmarque para voltar aos botões simples (T1 • E1). Para preencher imagem, descrição e duração, abra Vídeos, escolha a série e toque em "Buscar imagens e descrições". Com mais de 4 episódios a lista fica recolhida, com botão "Mostrar todos".</div></div>`;
-const seasH=(t,es0,e)=>{const es=[...es0].sort((a,b)=>a.season-b.season||a.num-b.num),ss=[...new Set(es.map(x=>x.season))],cs=e?e.season:ss[0];return `<h2>${ss.length>1?'Temporadas':'Episódios'}</h2>${ss.length>1?`<div class="stb">${ss.map(n=>`<button class="${n==cs?'on':''}" onclick="seaGo(${t.id},${n})">Temp. ${n}</button>`).join('')}</div>`:''}${epsOn()?epRows(t,es,cs,e):`<div class="epg">${es.filter(x=>x.season==cs).map(x=>`<button class="ep ${e&&x.id==e.id?'on':''}" onclick="play(${t.id},${x.id})"><b>T${x.season} • E${x.num}${pf('sn')&&isSeen(t.id,x.id)?' ✓':''}</b></button>`).join('')}</div>`}`};
+const seasH=(t,es0,e)=>{const es=[...es0].sort((a,b)=>a.season-b.season||a.num-b.num),ss=[...new Set(es.map(x=>x.season))],sv=S.sv&&S.sv.tid==t.id&&S.sv.eid==(e?e.id:0)&&ss.includes(S.sv.n)?S.sv.n:null,cs=sv!=null?sv:(e?e.season:ss[0]),op=S.epo?1:0,chv='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',chr='<svg class="sbx-r" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';return `<div id="sea"><div class="sbx"><label class="sbx-s"><span>Temporada ${cs}</span>${chv}<select aria-label="Temporada" onchange="seaPick(${t.id},this.value)">${ss.map(n=>`<option value="${n}"${n==cs?' selected':''}>Temporada ${n}</option>`).join('')}</select></label><button type="button" class="sbx-e${op?' on':''}" id="sbxe" onclick="epToggle()"><span>Ver Episódios</span>${chr}</button></div><div id="sbxl" style="display:${op?'block':'none'}">${epsOn()?epRows(t,es,cs,e):`<div class="epg">${es.filter(x=>x.season==cs).map(x=>`<button class="ep ${e&&x.id==e.id?'on':''}" onclick="play(${t.id},${x.id})"><b>T${x.season} • E${x.num}${pf('sn')&&isSeen(t.id,x.id)?' ✓':''}</b></button>`).join('')}</div>`}</div></div>`};
+const seaPick=(tid,n)=>{const c=S.cur,el=document.getElementById('sea');if(!c||!el)return;S.sv={tid:tid,n:+n,eid:c.e?c.e.id:0};S.epo=1;el.outerHTML=seasH(c.t,S.E.filter(x=>x.title_id==tid),c.e);try{epSeek()}catch(x){}};
+const epToggle=()=>{const l=document.getElementById('sbxl'),b=document.getElementById('sbxe');if(!l||!b)return;S.epo=!S.epo;l.style.display=S.epo?'block':'none';b.classList.toggle('on',!!S.epo);if(S.epo){try{epSeek()}catch(x){}setTimeout(()=>b.scrollIntoView({behavior:'smooth',block:'nearest'}),30)}};
 const seaGo=(tid,n)=>{const f=S.E.filter(x=>x.title_id==tid&&x.season==n).sort((a,b)=>a.num-b.num)[0];if(f)play(tid,f.id)};
 const rtV=t=>{const v=parseFloat(S.set&&S.set['rate_'+t.id]);return v>0?v.toFixed(1):''};
 const rtB=t=>{const v=rtV(t);return v?`<em class="rt">⭐ ${v}</em>`:''};
@@ -3669,6 +3715,7 @@ const $=s=>document.querySelector(s);
 const R=document.createElement('div');R.id='cnpn';
 const ic=d=>'<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
 R.innerHTML='<div class="bk"></div><div class="st"><i class="hd"></i></div><div class="pn"><div class="tp"><span id="cnpnT"></span><span id="cnpnB"></span></div><div class="nw"><small>Agora tocando</small><span id="cnpnN">—</span></div><div class="bt">'
++'<button data-a="eps">'+ic('M4 6h16M4 12h16M4 18h10')+'<span id="cnpnE">Episódios</span></button>'
 +'<button data-a="back">'+ic('M15 18l-6-6 6-6')+'Voltar</button>'
 +'<button data-a="home">'+ic('M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z')+'Início</button>'
 +'<button data-a="rot">'+ic('M21 12a9 9 0 11-3-6.7M21 4v5h-5')+'Girar</button>'
@@ -3692,7 +3739,8 @@ pn.addEventListener('pointermove',e=>{if(y1!=null&&y1-fy(e)>40){y1=null;close()}
 pn.addEventListener('pointerup',()=>{y1=null});
 R.querySelector('.bk').addEventListener('click',close);
 R.querySelector('.bt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
- if(a=='back'){close();history.back()}
+ if(a=='eps'){close();try{cnEps()}catch(x){}}
+ else if(a=='back'){close();try{fkExit()}catch(x){}}
  else if(a=='home'){close();try{if(S.ff)fkExit()}catch(x){}setTimeout(()=>{try{go('home')}catch(x){}},200)}
  else if(a=='rot'){close();try{fkToggle()}catch(x){}}
  else if(a=='exit'){close();try{fkExit()}catch(x){}}});
@@ -3902,6 +3950,21 @@ window.dgWire=function(v){var t0=Date.now(),w=[],played=0,key=K(),sid=0,ws=0;S.s
 setInterval(function(){try{var m=S.admMsg,b=document.getElementById('pw');if(!m||!b||S.tab!='play'||!adm())return;
  if(m.key!=K()){S.admMsg=null;return}
  var d=document.getElementById('dgx');if(!d||d.dataset.s!=m.t)put(b,m.k,m.t)}catch(e){}},600);
+
+function nz(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim()}
+function bs(n){var r=nz(String(n||'').split(/[:\-–—]/)[0]).replace(/\s+(\d+|i{1,3}|iv|vi{0,3}|ix|x|parte \d+|part \d+)$/,'').trim();return r.length<4?nz(n):r}
+function conts(t){var b=bs(t.name);return S.T.filter(function(x){return x.id!=t.id&&x.section=='movies'&&(nz(x.name)==b||nz(x.name).indexOf(b+' ')==0)}).sort(function(a,c){return (+a.year||0)-(+c.year||0)||String(a.name).localeCompare(c.name)})}
+function pick(fn){var l=document.getElementById('cnpl');if(l)l.remove();try{if(S.ff)fkExit()}catch(e){}setTimeout(fn,200)}
+window.cnEps=function(){var R=document.getElementById('cnpn'),c=S.cur;if(!R||!c)return;var o=document.getElementById('cnpl');if(o)o.remove();
+ var d=document.createElement('div');d.id='cnpl';var es=(c.es||[]).slice().sort(function(a,b){return a.season-b.season||a.num-b.num}),h='',ttl;
+ if(es.length){ttl='Episódios';var cs=null;es.forEach(function(e){if(e.season!==cs){cs=e.season;h+='<h4>Temporada '+cs+'</h4>'}
+   h+='<button data-t="'+c.t.id+'" data-e="'+e.id+'" class="'+(c.e&&c.e.id==e.id?'on':'')+'">T'+e.season+' • E'+e.num+(e.name?' — '+String(e.name).replace(/</g,'&lt;'):'')+'</button>'})}
+ else{ttl='Outras continuações';var cs2=conts(c.t);h=cs2.length?cs2.map(function(x){return '<button data-t="'+x.id+'">'+String(x.name).replace(/</g,'&lt;')+(x.year?' ('+x.year+')':'')+'</button>'}).join(''):'<p>Nenhuma continuação cadastrada para este filme.</p>'}
+ d.innerHTML='<div class="h"><b>'+ttl+'</b><button class="x">Fechar</button></div><div class="l">'+h+'</div>';
+ R.appendChild(d);d.querySelector('.x').onclick=function(){d.remove()};
+ d.querySelectorAll('.l button').forEach(function(b){b.onclick=function(){var t=+b.dataset.t,e=b.dataset.e?+b.dataset.e:undefined;pick(function(){play(t,e)})}});
+ var cur=d.querySelector('.l button.on');if(cur)cur.scrollIntoView({block:'center'})};
+setInterval(function(){try{var b=document.getElementById('cnpnE');if(b&&S.cur)b.textContent=(S.cur.es&&S.cur.es.length)?'Episódios':'Outras continuações'}catch(e){}},500);
 })();
 </script>
 </body></html>
