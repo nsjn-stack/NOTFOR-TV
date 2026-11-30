@@ -720,13 +720,15 @@ html body #pw,html body #pw *{font-family:Roboto,-apple-system,"Segoe UI","Helve
 #cast_ed .nmw{margin:4px 0}
 </style><style>.pw .vcap.ld i{display:none}.pw .vcap.ld::after{content:"";width:50px;height:50px;border:4px solid rgba(255,255,255,.22);border-top-color:#fff;border-radius:50%;animation:vcsp 1.8s linear infinite}.pw .vcap.ld b,.p2ld[data-nv] b{position:absolute;left:0;right:0;top:calc(50% + 46px);text-align:center;font:700 13px system-ui,sans-serif;letter-spacing:.3px;color:#fff;text-shadow:0 1px 4px #000,0 0 8px #000;pointer-events:none}.p2ld[data-nv] i{background:transparent}.p2ld[data-nv] i::after{animation-duration:1.8s}@keyframes vcsp{to{transform:rotate(360deg)}}</style><style id="fxz-css">
 /* parte de cima da página do vídeo (player, informações, botões e temporada) fixa; o resto rola por baixo, quase invisível */
-body.inplay .fxz{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;padding-bottom:6px;background:rgba(0,0,0,.3);-webkit-backdrop-filter:blur(12px) brightness(.32);backdrop-filter:blur(12px) brightness(.32)}
+body.inplay .fxz{position:sticky;top:var(--toph,0px);z-index:40;padding-bottom:6px;background:rgba(0,0,0,.3);-webkit-backdrop-filter:blur(12px) brightness(.32);backdrop-filter:blur(12px) brightness(.32)}
 body.inplay .fxz>.pw:not(.ff):not(:fullscreen){position:relative;top:auto}
 body.ffo .fxz{position:static!important;z-index:auto!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:none!important;padding:0!important}
-@media (max-height:700px),(orientation:landscape){body.inplay .fxz{position:static;-webkit-backdrop-filter:none;backdrop-filter:none;background:none}}
+body.inplay.scrl #app>.top{-webkit-backdrop-filter:blur(12px) brightness(.32);backdrop-filter:blur(12px) brightness(.32);z-index:41}
+@media (max-height:700px),(orientation:landscape){body.inplay.scrl #app>.top{-webkit-backdrop-filter:none;backdrop-filter:none}body.inplay .fxz{position:static;-webkit-backdrop-filter:none;backdrop-filter:none;background:none}}
 html{scroll-padding-top:var(--fxh,0px)}
 </style>
-<script>setInterval(()=>{try{const f=document.getElementById('fxz'),h=f&&document.body.classList.contains('inplay')&&!document.body.classList.contains('ffo')?f.offsetHeight:0;document.documentElement.style.setProperty('--fxh',h+'px')}catch(e){}},500)</script>
+<script>(()=>{const B=document.body,R=document.documentElement;const sc=()=>{try{B.classList.toggle('scrl',(window.scrollY||R.scrollTop||0)>2)}catch(e){}};addEventListener('scroll',sc,{passive:true});
+setInterval(()=>{try{const on=B.classList.contains('inplay')&&!B.classList.contains('ffo'),f=document.getElementById('fxz'),t=document.querySelector('#app>.top'),th=on&&t&&getComputedStyle(t).position=='sticky'?t.offsetHeight:0,h=on&&f?f.offsetHeight:0;R.style.setProperty('--toph',th+'px');R.style.setProperty('--fxh',(th+h)+'px');sc()}catch(e){}},400)})()</script>
 <style id="fix-291126">
 body.inplay #app>.pw:not(.ff):not(:fullscreen){position:sticky;top:env(safe-area-inset-top,0px);z-index:40}
 .pw:has(.vcap.ld) .cnp-ld{display:none!important}
