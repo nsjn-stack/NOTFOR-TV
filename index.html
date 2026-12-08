@@ -4170,7 +4170,8 @@ function inst(){try{return APK||matchMedia('(display-mode: fullscreen)').matches
 /* anota quando o player pede a propria tela cheia, para nao atrapalhar */
 var outro=0;
 ['requestFullscreen','webkitRequestFullscreen'].forEach(function(k){var o=Element.prototype[k];if(!o)return;Element.prototype[k]=function(){if(this!==document.documentElement)outro=Date.now();return o.apply(this,arguments)}});
-function go(){if(!inst()||real()||Date.now()-outro<1500)return;
+/* no app WebView (CINE NOTFOR 2) a tela ja e cheia: pedir de novo deitava o celular */
+function go(){if(/Version\/4\.0/.test(navigator.userAgent)||!inst()||real()||Date.now()-outro<1500)return;
  var r=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen;
  if(!r)return;try{var p=r.call(document.documentElement,{navigationUI:'hide'});if(p&&p.catch)p.catch(function(){})}catch(e){}}
 /* qualquer toque no app, se nao estiver em tela cheia, pede de novo */
