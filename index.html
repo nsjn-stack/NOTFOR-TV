@@ -4191,4 +4191,38 @@ const t='<b>Preferências do player</b>',o=pMe;
 pMe=function(){return o().replace(t,t+'<label class="k"><input type="checkbox" '+(ler()?'checked':'')+' onchange="cnHd(this.checked)"> Botão do topo do player invisível</label>')};
 })();
 </script>
+<style>html.cnkb:not(.tv) nav{display:none!important}</style>
+<script id="cnkb-js">
+/* teclado aberto: esconde a barra de baixo; fechou, ela volta */
+(function(){
+let larg=0,alt=0;
+const ver=()=>{
+ const h=window.visualViewport?visualViewport.height*visualViewport.scale:innerHeight;
+ if(innerWidth!==larg){larg=innerWidth;alt=0}
+ alt=Math.max(alt,h);
+ const a=document.activeElement,txt=!!a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&!/^(checkbox|radio|range|button|submit|color|file)$/.test(a.type)));
+ document.documentElement.classList.toggle('cnkb',txt&&h<alt*0.78);
+};
+addEventListener('resize',ver);
+if(window.visualViewport)visualViewport.addEventListener('resize',ver);
+document.addEventListener('focusin',ver);
+document.addEventListener('focusout',()=>setTimeout(ver,100));
+ver();
+})();
+</script>
+<script id="cnback-js">
+/* botao voltar do Android (o app chama cnBack): true = tratou, false = pode sair */
+window.cnBack=function(){
+ try{
+  const p=document.getElementById('cnpn');
+  if(p&&p.classList.contains('open')){p.classList.remove('open');return true}
+  if(S.ff){fkExit();return true}
+  if(!S.tab||S.tab=='home')return false;
+  if(S.tab=='play'){cnOrigin();return true}
+  const v=S.vs||[];v.pop();let t=v.length?v[v.length-1]:'home';
+  if(t=='play')t=S.prev||'home';
+  go(t);return true;
+ }catch(e){return null}
+};
+</script>
 </body></html>
