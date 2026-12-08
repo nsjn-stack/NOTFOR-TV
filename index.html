@@ -876,6 +876,7 @@ async function out(){await sb.auth.signOut();localStorage.removeItem('cn_guest')
 
 function go(t,k){if(t=='home'&&S.tab=='home')S.adC={};S.keep=1;S.tab=t;if(k)S.kind=k;if(S.guest&&!gOn())return out();scrollTo(0,0);draw()}
 function draw(){
+ if(!S.me&&!S.guest)return; /* sem login nem visitante: fica na tela de entrar */
  const kp=S.keep;S.keep=0;
  {const o=document.getElementById('ad');if(o&&S.adShown){(S.adC=S.adC||{})[S.adShown]={n:o,y:window.scrollY};o.remove()}S.adShown=null}
  if(S.tab!='play')S.pbd=S.vcd=null;
@@ -4176,6 +4177,18 @@ function go(){if(/Version\/4\.0/.test(navigator.userAgent)||!inst()||real()||Dat
  if(!r)return;try{var p=r.call(document.documentElement,{navigationUI:'hide'});if(p&&p.catch)p.catch(function(){})}catch(e){}}
 /* qualquer toque no app, se nao estiver em tela cheia, pede de novo */
 ['pointerup','touchend','click'].forEach(function(n){document.addEventListener(n,function(){setTimeout(go,60)},true)});
+})();
+</script>
+<style>html.cnhdi #cnpn .hd{opacity:0}</style>
+<script id="cnhd-js">
+/* tracinho do topo do player invisivel (liga/desliga no Perfil; vem ligado) */
+(function(){
+const ler=()=>{try{return localStorage.getItem('cnhd')!=='0'}catch(e){return true}};
+const por=v=>document.documentElement.classList.toggle('cnhdi',v);
+window.cnHd=v=>{try{localStorage.setItem('cnhd',v?'1':'0')}catch(e){}por(v)};
+por(ler());
+const t='<b>Preferências do player</b>',o=pMe;
+pMe=function(){return o().replace(t,t+'<label class="k"><input type="checkbox" '+(ler()?'checked':'')+' onchange="cnHd(this.checked)"> Botão do topo do player invisível</label>')};
 })();
 </script>
 </body></html>
