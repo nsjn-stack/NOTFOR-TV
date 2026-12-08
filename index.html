@@ -767,6 +767,8 @@ html body nav:not(.tvnav) button::before,html body nav:not(.tvnav) button::after
 html body nav:not(.tvnav) button .ic{width:24px;height:24px}
 html body nav:not(.tvnav) button.on{color:#fff!important;background:linear-gradient(rgba(var(--nvr,225,6,0),.34),rgba(var(--nvr,225,6,0),.14))!important;box-shadow:inset 0 0 0 1px rgba(var(--nvr,225,6,0),.75),0 0 14px rgba(var(--nvr,225,6,0),.4)}
 </style><style>
+body.cnhc video::-webkit-media-text-track-container,body.cnhc video::-webkit-media-text-track-display{display:none!important}
+body.cnhc video::cue{opacity:0;color:transparent;background:transparent}
 .srp{padding:6px 14px 0}
 .srp .srt{font-size:28px;font-weight:800;margin:14px 0 14px}
 .srb{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:20px;background:rgba(255,255,255,.07);border:1.5px solid var(--nc);box-shadow:0 0 14px rgba(var(--nr),.35),inset 0 0 10px rgba(var(--nr),.12)}
@@ -1422,7 +1424,7 @@ function wire(){
  v.addEventListener('loadedmetadata',()=>{if(tt)tt.textContent=f(v.duration)});
  sk.oninput=()=>{v.currentTime=sk.value/1000*(v.duration||0);sk.style.setProperty('--p',(sk.value/10)+'%')};
  const cb=$('#cb');if(cb)cb.onclick=()=>{if(S.ff||document.fullscreenElement||document.webkitFullscreenElement)fsExit();else pvBack()};
- bp.onclick=()=>{v.paused?v.play():v.pause()};v.onclick=null;
+ {let lt=0;bp.onclick=()=>{const n=Date.now();if(n-lt<300)return;lt=n;if(v.paused){v._ui=0;try{const r=v.play();r&&r.catch&&r.catch(()=>{})}catch(e){}}else{v._ui=n;v.pause()}};v.addEventListener('play',()=>{if(v._ui&&Date.now()-v._ui<1500){v.pause()}})};v.onclick=null;
  $('#mu').onclick=()=>{v.muted=!v.muted;$('#mu').style.opacity=v.muted?.4:1};
  $('#spd').onclick=()=>{const r=[1,1.25,1.5,2,.75],n=r[(r.indexOf(v.playbackRate)+1)%5];v.playbackRate=n;$('#spd').textContent=n+'x'};
 }
@@ -2806,19 +2808,20 @@ const apply=()=>{const q=get();
   nts=()=>{const v=nv();return v&&v.textTracks?Array.from(v.textTracks).filter(t=>t.kind=='subtitles'||t.kind=='captions'):[]},
   ntOff=()=>{try{return localStorage.cn_ntoff=='1'}catch(x){return false}},
   ntSet=o=>{try{if(o)localStorage.cn_ntoff='1';else localStorage.removeItem('cn_ntoff')}catch(x){}},
-  ntApply=()=>{if(!ntOff())return;nts().forEach(t=>{if(t.mode!='disabled')t.mode='disabled'})};
+  ntApply=()=>{try{document.body.classList.toggle('cnhc',ntOff())}catch(x){}if(!ntOff())return;nts().forEach(t=>{if(t.mode!='disabled')t.mode='disabled'})};
  const mark=()=>{ntApply();const b=document.getElementById('cc');if(b)b.classList.toggle('on',(typeof S!='undefined'&&S.si>=0)||nts().some(t=>t.mode=='showing'))};
  const open=()=>{const pw=document.getElementById('pw');if(!pw)return;if(document.getElementById('cm')){close();return}
   const q=document.getElementById('qm');if(q)q.remove();
   const v=(typeof S!='undefined'&&S.sv)||[],m=document.createElement('div');m.id='cm';
   const vs=typeof VM!='undefined'&&VM.st&&document.contains(VM.st.f)?VM.st:null,vt=vs&&vs.tt?vs.tt:[];let vq='off';try{vq=localStorage.cn_vmt||'off'}catch(x){}
   const nt=nts(),nton=nt.findIndex(t=>t.mode=='showing'),appOn=S.si>=0&&vq=='off';
-  m.innerHTML=(v.length||vt.length||nt.length)?v.map((x,i)=>`<button data-i="${i}" class="${i==S.si&&vq=='off'?'on':''}">${esc(x.l)}</button>`).join('')+vt.map(x=>{const k=x.language+'|'+(x.kind||'subtitles');return`<button data-vt="${esc(k)}" class="${vq==k?'on':''}">${esc(x.label||x.language)} (Vimeo)</button>`}).join('')+nt.map((x,i)=>`<button data-nt="${i}" class="${i==nton&&!appOn?'on':''}">${esc(x.label||x.language||'Legenda do vídeo')} (vídeo)</button>`).join('')+`<button data-i="-1" class="${S.si<0&&vq=='off'&&nton<0?'on':''}">Desligada</button>`:'<small>Sem legendas neste vídeo</small>';
+  m.innerHTML=(v.length||vt.length||nt.length||nv())?v.map((x,i)=>`<button data-i="${i}" class="${i==S.si&&vq=='off'?'on':''}">${esc(x.l)}</button>`).join('')+vt.map(x=>{const k=x.language+'|'+(x.kind||'subtitles');return`<button data-vt="${esc(k)}" class="${vq==k?'on':''}">${esc(x.label||x.language)} (Vimeo)</button>`}).join('')+(nt.length>1?nt:[]).map((x,i)=>`<button data-nt="${i}" class="${i==nton&&!appOn?'on':''}">${esc(x.label||x.language||'Legenda do vídeo')} (vídeo)</button>`).join('')+(nv()?`<button data-hc="1" class="${ntOff()?'':'on'}">Legenda do vídeo: ${ntOff()?'desligada':'ligada'}</button>`:'')+`<button data-i="-1" class="${S.si<0&&vq=='off'&&nton<0?'on':''}">Desligada</button>`:'<small>Sem legendas neste vídeo</small>';
   pw.appendChild(m)};
  document.addEventListener('click',e=>{
   const g=e.target.closest&&e.target.closest('#cc');if(g){e.stopPropagation();open();return}
   const b=e.target.closest&&e.target.closest('#cm button');if(b){e.stopPropagation();
    const vs=typeof VM!='undefined'&&VM.st&&document.contains(VM.st.f)?VM.st:null;
+   if(b.dataset.hc){ntSet(ntOff()?0:1);if(!ntOff())nts().forEach(t=>{if(t.mode=='disabled')t.mode='showing'});ntApply();close();mark();return}
    if(b.dataset.nt!==undefined){const nt=nts(),k=+b.dataset.nt;nt.forEach((t,i)=>{t.mode=i==k?'showing':'disabled'});ntSet(0);S.si=-1;try{localStorage.cn_sb=-1;localStorage.cn_vmt='off'}catch(x){}const sel=document.querySelector('#sbc select');if(sel)sel.value='-1';close();mark();return}
    const i0=+b.dataset.i;if(b.dataset.vt||i0>=0||i0==-1){ntSet(1);ntApply()}
    if(b.dataset.vt){const a=b.dataset.vt.split('|');try{localStorage.cn_vmt=b.dataset.vt}catch(x){}S.si=-1;if(vs){vs.cmd('disableTextTrack');setTimeout(()=>vs.cmd('enableTextTrack',{language:a[0],kind:a[1]||'subtitles'}),300)}const sel=document.querySelector('#sbc select');if(sel)sel.value='-1';close();mark();return}
