@@ -4165,14 +4165,16 @@ setInterval(function(){try{var b=document.getElementById('cnpnE');if(b&&S.cur)b.
 try{['fullscreenElement','webkitFullscreenElement'].forEach(function(k){var d=Object.getOwnPropertyDescriptor(Document.prototype,k);if(!d||!d.get)return;Object.defineProperty(document,k,{configurable:true,get:function(){var e=d.get.call(document);return e===document.documentElement?null:e}})})}catch(e){}
 function real(){var f=Document.prototype,d=Object.getOwnPropertyDescriptor(f,'fullscreenElement');return d&&d.get?d.get.call(document):null}
 ['fullscreenchange','webkitfullscreenchange'].forEach(function(n){window.addEventListener(n,function(e){if(e.target===document.documentElement)e.stopImmediatePropagation()},true)});
-function inst(){try{return matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches}catch(e){return false}}
-var need=false;
-function go(){if(!need)return;if(real()){need=false;return}
+var APK=false;try{if(document.referrer.indexOf('android-app://')===0)sessionStorage.setItem('cn_apk','1');APK=sessionStorage.getItem('cn_apk')==='1'}catch(e){}
+function inst(){try{return APK||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches}catch(e){return APK}}
+/* anota quando o player pede a propria tela cheia, para nao atrapalhar */
+var outro=0;
+['requestFullscreen','webkitRequestFullscreen'].forEach(function(k){var o=Element.prototype[k];if(!o)return;Element.prototype[k]=function(){if(this!==document.documentElement)outro=Date.now();return o.apply(this,arguments)}});
+function go(){if(!inst()||real()||Date.now()-outro<1500)return;
  var r=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen;
- if(!r)return;try{var p=r.call(document.documentElement,{navigationUI:'hide'});need=false;if(p&&p.catch)p.catch(function(){need=true})}catch(e){}}
-document.addEventListener('visibilitychange',function(){if(document.hidden)return;if(inst()){need=true;go()}});
-addEventListener('pageshow',function(){if(inst()){need=true}});
-['pointerup','touchend','click'].forEach(function(n){document.addEventListener(n,go,true)});
+ if(!r)return;try{var p=r.call(document.documentElement,{navigationUI:'hide'});if(p&&p.catch)p.catch(function(){})}catch(e){}}
+/* qualquer toque no app, se nao estiver em tela cheia, pede de novo */
+['pointerup','touchend','click'].forEach(function(n){document.addEventListener(n,function(){setTimeout(go,60)},true)});
 })();
 </script>
 </body></html>
