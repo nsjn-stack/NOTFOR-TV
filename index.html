@@ -2808,20 +2808,27 @@ const apply=()=>{const q=get();
   nts=()=>{const v=nv();return v&&v.textTracks?Array.from(v.textTracks).filter(t=>t.kind=='subtitles'||t.kind=='captions'):[]},
   ntOff=()=>{try{return localStorage.cn_ntoff=='1'}catch(x){return false}},
   ntSet=o=>{try{if(o)localStorage.cn_ntoff='1';else localStorage.removeItem('cn_ntoff')}catch(x){}},
-  ntApply=()=>{try{document.body.classList.toggle('cnhc',ntOff())}catch(x){}if(!ntOff())return;nts().forEach(t=>{if(t.mode!='disabled')t.mode='disabled'})};
+  mkOn=()=>{try{return localStorage.cn_mask=='1'}catch(x){return false}},
+  mkUpd=()=>{const pw=document.getElementById('pw'),v=nv();let d=document.getElementById('cnmk');
+   if(!mkOn()||!pw||!v||!v.videoWidth){if(d)d.remove();return}
+   if(!d){d=document.createElement('div');d.id='cnmk';d.style.cssText='position:absolute;background:#000;z-index:94;pointer-events:none';pw.appendChild(d)}
+   const W=v.offsetWidth,H=v.offsetHeight,r=v.videoWidth/v.videoHeight,fw=Math.min(W,H*r),fh=Math.min(H,W/r),
+    x=v.offsetLeft+(W-fw)/2,y=v.offsetTop+(H-fh)/2,mh=fh*.2;
+   d.style.left=x+'px';d.style.width=fw+'px';d.style.top=(y+fh-mh)+'px';d.style.height=(mh+1)+'px'},
+  ntApply=()=>{try{document.body.classList.toggle('cnhc',ntOff())}catch(x){}mkUpd();if(!ntOff())return;nts().forEach(t=>{if(t.mode!='disabled')t.mode='disabled'})};
  const mark=()=>{ntApply();const b=document.getElementById('cc');if(b)b.classList.toggle('on',(typeof S!='undefined'&&S.si>=0)||nts().some(t=>t.mode=='showing'))};
  const open=()=>{const pw=document.getElementById('pw');if(!pw)return;if(document.getElementById('cm')){close();return}
   const q=document.getElementById('qm');if(q)q.remove();
   const v=(typeof S!='undefined'&&S.sv)||[],m=document.createElement('div');m.id='cm';
   const vs=typeof VM!='undefined'&&VM.st&&document.contains(VM.st.f)?VM.st:null,vt=vs&&vs.tt?vs.tt:[];let vq='off';try{vq=localStorage.cn_vmt||'off'}catch(x){}
   const nt=nts(),nton=nt.findIndex(t=>t.mode=='showing'),appOn=S.si>=0&&vq=='off';
-  m.innerHTML=(v.length||vt.length||nt.length||nv())?v.map((x,i)=>`<button data-i="${i}" class="${i==S.si&&vq=='off'?'on':''}">${esc(x.l)}</button>`).join('')+vt.map(x=>{const k=x.language+'|'+(x.kind||'subtitles');return`<button data-vt="${esc(k)}" class="${vq==k?'on':''}">${esc(x.label||x.language)} (Vimeo)</button>`}).join('')+(nt.length>1?nt:[]).map((x,i)=>`<button data-nt="${i}" class="${i==nton&&!appOn?'on':''}">${esc(x.label||x.language||'Legenda do vídeo')} (vídeo)</button>`).join('')+(nv()?`<button data-hc="1" class="${ntOff()?'':'on'}">Legenda do vídeo: ${ntOff()?'desligada':'ligada'}</button>`:'')+`<button data-i="-1" class="${S.si<0&&vq=='off'&&nton<0?'on':''}">Desligada</button>`:'<small>Sem legendas neste vídeo</small>';
+  m.innerHTML=(v.length||vt.length||nt.length||nv())?v.map((x,i)=>`<button data-i="${i}" class="${i==S.si&&vq=='off'?'on':''}">${esc(x.l)}</button>`).join('')+vt.map(x=>{const k=x.language+'|'+(x.kind||'subtitles');return`<button data-vt="${esc(k)}" class="${vq==k?'on':''}">${esc(x.label||x.language)} (Vimeo)</button>`}).join('')+(nt.length>1?nt:[]).map((x,i)=>`<button data-nt="${i}" class="${i==nton&&!appOn?'on':''}">${esc(x.label||x.language||'Legenda do vídeo')} (vídeo)</button>`).join('')+(nv()?`<button data-hc="1" class="${mkOn()?'on':''}">Tapar legenda gravada no vídeo: ${mkOn()?'ligado':'desligado'}</button>`:'')+`<button data-i="-1" class="${S.si<0&&vq=='off'&&nton<0?'on':''}">Desligada</button>`:'<small>Sem legendas neste vídeo</small>';
   pw.appendChild(m)};
  document.addEventListener('click',e=>{
   const g=e.target.closest&&e.target.closest('#cc');if(g){e.stopPropagation();open();return}
   const b=e.target.closest&&e.target.closest('#cm button');if(b){e.stopPropagation();
    const vs=typeof VM!='undefined'&&VM.st&&document.contains(VM.st.f)?VM.st:null;
-   if(b.dataset.hc){ntSet(ntOff()?0:1);if(!ntOff())nts().forEach(t=>{if(t.mode=='disabled')t.mode='showing'});ntApply();close();mark();return}
+   if(b.dataset.hc){const on=!mkOn();try{if(on)localStorage.cn_mask='1';else localStorage.removeItem('cn_mask')}catch(x){}ntSet(on?1:0);if(!on)nts().forEach(t=>{if(t.mode=='disabled')t.mode='showing'});ntApply();close();mark();return}
    if(b.dataset.nt!==undefined){const nt=nts(),k=+b.dataset.nt;nt.forEach((t,i)=>{t.mode=i==k?'showing':'disabled'});ntSet(0);S.si=-1;try{localStorage.cn_sb=-1;localStorage.cn_vmt='off'}catch(x){}const sel=document.querySelector('#sbc select');if(sel)sel.value='-1';close();mark();return}
    const i0=+b.dataset.i;if(b.dataset.vt||i0>=0||i0==-1){ntSet(1);ntApply()}
    if(b.dataset.vt){const a=b.dataset.vt.split('|');try{localStorage.cn_vmt=b.dataset.vt}catch(x){}S.si=-1;if(vs){vs.cmd('disableTextTrack');setTimeout(()=>vs.cmd('enableTextTrack',{language:a[0],kind:a[1]||'subtitles'}),300)}const sel=document.querySelector('#sbc select');if(sel)sel.value='-1';close();mark();return}
@@ -2829,7 +2836,7 @@ const apply=()=>{const q=get();
    const i=+b.dataset.i;S.si=i;try{localStorage.cn_sb=i}catch(x){}const sel=document.querySelector('#sbc select');if(sel)sel.value=String(i);close();mark();return}
   if(!(e.target.closest&&e.target.closest('#cm')))close()},true);
  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#qg'))close()},true);
- setInterval(mark,800);
+ setInterval(mark,800);setInterval(()=>{try{mkUpd()}catch(x){}},500);
 })();
 
 /* ===== Resolução fixa / mínima por player (Admin) ===== */
@@ -4149,5 +4156,11 @@ window.cnEps=function(){var R=document.getElementById('cnpn'),c=S.cur;if(!R||!c)
  var cur=d.querySelector('.l button.on');if(cur)cur.scrollIntoView({block:'center'})};
 setInterval(function(){try{var b=document.getElementById('cnpnE');if(b&&S.cur)b.textContent=(S.cur.es&&S.cur.es.length)?'Episódios':'Outras continuações'}catch(e){}},500);
 })();
+</script>
+<script>
+(function(){var m=document.querySelector('meta[name="theme-color"]');if(!m)return;
+function t(){try{m.setAttribute('content','#000001');setTimeout(function(){m.setAttribute('content','#000000')},30)}catch(e){}}
+document.addEventListener('visibilitychange',function(){if(!document.hidden){t();setTimeout(t,400)}});
+addEventListener('pageshow',t);addEventListener('focus',t);addEventListener('resize',t);t()})();
 </script>
 </body></html>
