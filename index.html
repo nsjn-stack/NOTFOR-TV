@@ -2812,9 +2812,11 @@ const apply=()=>{const q=get();
   mkUpd=()=>{const pw=document.getElementById('pw'),v=nv();let d=document.getElementById('cnmk');
    if(!mkOn()||!pw||!v||!v.videoWidth){if(d)d.remove();return}
    if(!d){d=document.createElement('div');d.id='cnmk';d.style.cssText='position:absolute;background:#000;z-index:94;pointer-events:none';pw.appendChild(d)}
-   const W=v.offsetWidth,H=v.offsetHeight,r=v.videoWidth/v.videoHeight,fw=Math.min(W,H*r),fh=Math.min(H,W/r),
-    x=v.offsetLeft+(W-fw)/2,y=v.offsetTop+(H-fh)/2,mh=fh*.2;
-   d.style.left=x+'px';d.style.width=fw+'px';d.style.top=(y+fh-mh)+'px';d.style.height=(mh+1)+'px'},
+   const W=v.offsetWidth,H=v.offsetHeight,r=v.videoWidth/v.videoHeight,z=parseFloat(v.style.scale)||1,
+    fw=Math.min(W,H*r)*z,fh=Math.min(H,W/r)*z,cx=v.offsetLeft+W/2,cy=v.offsetTop+H/2,
+    PW=pw.clientWidth,PH=pw.clientHeight,x=Math.max(0,cx-fw/2),bt=Math.min(PH,cy+fh/2),mh=fh*.2,
+    w=Math.min(PW,cx+fw/2)-x;
+   d.style.left=x+'px';d.style.width=w+'px';d.style.top=(bt-mh)+'px';d.style.height=(PH-(bt-mh))+'px'},
   ntApply=()=>{try{document.body.classList.toggle('cnhc',ntOff())}catch(x){}mkUpd();if(!ntOff())return;nts().forEach(t=>{if(t.mode!='disabled')t.mode='disabled'})};
  const mark=()=>{ntApply();const b=document.getElementById('cc');if(b)b.classList.toggle('on',(typeof S!='undefined'&&S.si>=0)||nts().some(t=>t.mode=='showing'))};
  const open=()=>{const pw=document.getElementById('pw');if(!pw)return;if(document.getElementById('cm')){close();return}
@@ -4158,9 +4160,19 @@ setInterval(function(){try{var b=document.getElementById('cnpnE');if(b&&S.cur)b.
 })();
 </script>
 <script>
-(function(){var m=document.querySelector('meta[name="theme-color"]');if(!m)return;
-function t(){try{m.setAttribute('content','#000001');setTimeout(function(){m.setAttribute('content','#000000')},30)}catch(e){}}
-document.addEventListener('visibilitychange',function(){if(!document.hidden){t();setTimeout(t,400)}});
-addEventListener('pageshow',t);addEventListener('focus',t);addEventListener('resize',t);t()})();
+/* PWA em tela cheia: ao voltar para o app o Android mostra a barra de status. No primeiro toque depois de voltar, pede tela cheia de novo. */
+(function(){
+try{['fullscreenElement','webkitFullscreenElement'].forEach(function(k){var d=Object.getOwnPropertyDescriptor(Document.prototype,k);if(!d||!d.get)return;Object.defineProperty(document,k,{configurable:true,get:function(){var e=d.get.call(document);return e===document.documentElement?null:e}})})}catch(e){}
+function real(){var f=Document.prototype,d=Object.getOwnPropertyDescriptor(f,'fullscreenElement');return d&&d.get?d.get.call(document):null}
+['fullscreenchange','webkitfullscreenchange'].forEach(function(n){window.addEventListener(n,function(e){if(e.target===document.documentElement)e.stopImmediatePropagation()},true)});
+function inst(){try{return matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches}catch(e){return false}}
+var need=false;
+function go(){if(!need)return;if(real()){need=false;return}
+ var r=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen;
+ if(!r)return;try{var p=r.call(document.documentElement,{navigationUI:'hide'});need=false;if(p&&p.catch)p.catch(function(){need=true})}catch(e){}}
+document.addEventListener('visibilitychange',function(){if(document.hidden)return;if(inst()){need=true;go()}});
+addEventListener('pageshow',function(){if(inst()){need=true}});
+['pointerup','touchend','click'].forEach(function(n){document.addEventListener(n,go,true)});
+})();
 </script>
 </body></html>
