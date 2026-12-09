@@ -2809,7 +2809,7 @@ const apply=()=>{const q=get();
   nts=()=>{const v=nv();return v&&v.textTracks?Array.from(v.textTracks).filter(t=>t.kind=='subtitles'||t.kind=='captions'):[]},
   ntOff=()=>{try{return localStorage.cn_ntoff=='1'}catch(x){return false}},
   ntSet=o=>{try{if(o)localStorage.cn_ntoff='1';else localStorage.removeItem('cn_ntoff')}catch(x){}},
-  mkOn=()=>{try{return localStorage.cn_mask=='1'}catch(x){return false}},
+  mkOn=()=>{try{localStorage.removeItem('cn_mask')}catch(x){}return false},
   mkUpd=()=>{const pw=document.getElementById('pw'),v=nv();let d=document.getElementById('cnmk');
    if(!mkOn()||!pw||!v||!v.videoWidth){if(d)d.remove();return}
    if(!d){d=document.createElement('div');d.id='cnmk';d.style.cssText='position:absolute;background:#000;z-index:94;pointer-events:none';pw.appendChild(d)}
@@ -2825,10 +2825,15 @@ const apply=()=>{const q=get();
   const v=(typeof S!='undefined'&&S.sv)||[],m=document.createElement('div');m.id='cm';
   const vs=typeof VM!='undefined'&&VM.st&&document.contains(VM.st.f)?VM.st:null,vt=vs&&vs.tt?vs.tt:[];let vq='off';try{vq=localStorage.cn_vmt||'off'}catch(x){}
   const nt=nts(),nton=nt.findIndex(t=>t.mode=='showing'),appOn=S.si>=0&&vq=='off';
-  m.innerHTML=(v.length||vt.length||nt.length||nv())?v.map((x,i)=>`<button data-i="${i}" class="${i==S.si&&vq=='off'?'on':''}">${esc(x.l)}</button>`).join('')+vt.map(x=>{const k=x.language+'|'+(x.kind||'subtitles');return`<button data-vt="${esc(k)}" class="${vq==k?'on':''}">${esc(x.label||x.language)} (Vimeo)</button>`}).join('')+(nt.length>1?nt:[]).map((x,i)=>`<button data-nt="${i}" class="${i==nton&&!appOn?'on':''}">${esc(x.label||x.language||'Legenda do vídeo')} (vídeo)</button>`).join('')+(nv()?`<button data-hc="1" class="${mkOn()?'on':''}">Tapar legenda gravada no vídeo: ${mkOn()?'ligado':'desligado'}</button>`:'')+`<button data-i="-1" class="${S.si<0&&vq=='off'&&nton<0?'on':''}">Desligada</button>`:'<small>Sem legendas neste vídeo</small>';
+  m.innerHTML=(v.length||vt.length||nt.length)?v.map((x,i)=>`<button data-i="${i}" class="${i==S.si&&vq=='off'?'on':''}">${esc(x.l)}</button>`).join('')+vt.map(x=>{const k=x.language+'|'+(x.kind||'subtitles');return`<button data-vt="${esc(k)}" class="${vq==k?'on':''}">${esc(x.label||x.language)} (Vimeo)</button>`}).join('')+nt.map((x,i)=>`<button data-nt="${i}" class="${i==nton&&!appOn?'on':''}">${esc(x.label||x.language||'Legenda do vídeo')} (vídeo)</button>`).join('')+`<button data-i="-1" class="${S.si<0&&vq=='off'&&nton<0?'on':''}">Desligada</button>`:'<small>Sem legendas neste vídeo</small>';
   pw.appendChild(m)};
+ /* so uma legenda (a do Archive): tocar no CC liga/desliga direto */
+ const one=()=>{const sv=Array.isArray(S.sv)?S.sv:[],nt=nts(),vs=typeof VM!='undefined'&&VM.st&&document.contains(VM.st.f)?VM.st:null,vt=vs&&vs.tt?vs.tt:[];
+  if(vt.length||sv.length+nt.length!==1)return false;
+  if(sv.length){const on=S.si>=0;S.si=on?-1:0;try{localStorage.cn_sb=S.si;localStorage.cn_vmt='off'}catch(x){}if(!on)ntSet(1);ntApply();const sel=document.querySelector('#sbc select');if(sel)sel.value=String(S.si);mark();return true}
+  const t=nt[0],on=t.mode=='showing'&&!ntOff();if(on)ntSet(1);else{ntSet(0);t.mode='showing'}ntApply();mark();return true};
  document.addEventListener('click',e=>{
-  const g=e.target.closest&&e.target.closest('#cc');if(g){e.stopPropagation();open();return}
+  const g=e.target.closest&&e.target.closest('#cc');if(g){e.stopPropagation();if(!one())open();return}
   const b=e.target.closest&&e.target.closest('#cm button');if(b){e.stopPropagation();
    const vs=typeof VM!='undefined'&&VM.st&&document.contains(VM.st.f)?VM.st:null;
    if(b.dataset.hc){const on=!mkOn();try{if(on)localStorage.cn_mask='1';else localStorage.removeItem('cn_mask')}catch(x){}ntSet(on?1:0);if(!on)nts().forEach(t=>{if(t.mode=='disabled')t.mode='showing'});ntApply();close();mark();return}
@@ -4130,7 +4135,7 @@ window.dgWire=function(v){var t0=Date.now(),w=[],played=0,key=K(),sid=0,ws=0;S.s
  function info(k,t){if(admV()&&box())put(box(),k,t)}
  v.addEventListener('loadedmetadata',function(){var m=Math.round(v.duration/60);info('ok','Arquivo lido: vídeo '+(v.videoWidth||'?')+'×'+(v.videoHeight||'?')+', '+(isFinite(m)?m+' min':'duração desconhecida')+'. O player está carregando.')});
  v.addEventListener('error',function(){var c=v.error?v.error.code:0;info('bad','O vídeo não carregou no player do app: '+(ER[c]||'erro desconhecido')+' (código '+c+').')});
- v.addEventListener('waiting',function(){var n=Date.now();if(!ws&&played){ws=n;sid++}w.push(n);w=w.filter(function(x){return n-x<40000});if(w.length>=5&&played)tell()});
+ v.addEventListener('waiting',function(){var n=Date.now();if(!ws&&played){ws=n;sid++}w.push(n);w=w.filter(function(x){return n-x<40000})});
  v.addEventListener('timeupdate',function(){if(ws&&!v.paused&&v.readyState>=3)ws=0});
  v.addEventListener('playing',function(){played=1;ws=0;setTimeout(function(){if(!document.contains(v)||v.paused)return;
   if(v.videoWidth===0)info('warn','Está saindo só o áudio: o codec de vídeo não é suportado pelo celular (ex.: HEVC/H.265).');
@@ -4139,7 +4144,7 @@ window.dgWire=function(v){var t0=Date.now(),w=[],played=0,key=K(),sid=0,ws=0;S.s
  function tell(){var tk=key+':'+(played?'s'+sid:'init');if(S.slwClosed===tk)return;var b=box();if(b)slow(b,tk);info('warn','Conexão lenta ou servidor lento: o vídeo está travando para carregar.')}
  var iv=setInterval(function(){if(!document.contains(v)){clearInterval(iv);return}
   var sn=navigator.connection&&/(^|-)2g$/.test(navigator.connection.effectiveType||'');
-  var n=Date.now();if(!played&&v._busy&&(n-t0>10000||sn&&n-t0>5000))tell();else if(played&&ws&&n-ws>8000)tell()},1000)};
+  var n=Date.now();if(!played&&v._busy&&n-t0>16000)tell();else if(played&&ws&&n-ws>16000)tell()},1000)};
 setInterval(function(){try{var m=S.admMsg,b=document.getElementById('pw');if(!m||!b||S.tab!='play'||!admV())return;
  if(m.key!=K()){S.admMsg=null;return}
  var d=document.getElementById('dgx');if(!d||d.dataset.s!=m.t)put(b,m.k,m.t)}catch(e){}},600);
@@ -4224,5 +4229,28 @@ window.cnBack=function(){
   go(t);return true;
  }catch(e){return null}
 };
+</script>
+<style id="cnball-css">
+/* gaveta minimizada = bolinha que se arrasta para qualquer lugar; toque abre */
+#fw.mn{width:58px!important;min-width:58px!important;max-width:58px!important;height:58px!important;border-radius:50%!important;overflow:hidden;background:linear-gradient(#ff1a0f,#b00500)!important;border:2px solid rgba(255,255,255,.35)!important;box-shadow:0 6px 18px rgba(0,0,0,.75)}
+#fw.mn .fwh{width:58px;height:58px;padding:0;gap:0;justify-content:center;background:transparent;border-radius:50%}
+#fw.mn .fwh b,#fw.mn .fwh span{display:none}
+#fw.mn .fwh::after{content:"\FF0B";font-size:32px;line-height:1;color:#fff;pointer-events:none}
+</style>
+<script id="cnball-js">
+(function(){
+let d0=null;
+document.addEventListener('pointerdown',e=>{const h=e.target.closest&&e.target.closest('#fw.mn #fwh');d0=h?{x:e.clientX,y:e.clientY}:null},true);
+document.addEventListener('pointerup',e=>{
+ if(!d0)return;const o=d0;d0=null;
+ if(Math.abs(e.clientX-o.x)+Math.abs(e.clientY-o.y)>8)return;
+ const f=document.getElementById('fw');if(!f||!f.classList.contains('mn'))return;
+ try{
+  const r=f.getBoundingClientRect(),W=innerWidth,H=innerHeight,w=Math.min(W*.98,780);
+  fwSave();fwSet({x:Math.max(W*.01,Math.min(r.left,W-w-W*.01)),y:Math.max(0,Math.min(r.top,H*.28))});
+  fwMin();
+ }catch(x){}
+},true);
+})();
 </script>
 </body></html>
