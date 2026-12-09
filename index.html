@@ -1669,7 +1669,7 @@ function tmSetW(k,el){$('#fw_'+k).value=el.dataset.u;el.parentNode.querySelector
 
 function pvW(){['cover'].forEach(k=>{const i=$('#fw_pv'),f=$('#fw_'+k);if(!i||!f)return;const v=f.value.trim();i.style.backgroundImage=v?"url('"+gd(v).replace(/'/g,'%27')+"')":'';i.textContent=v?'':'Capa'});fwSave()}
 // ===== Janela flutuante (filmes e séries) =====
-const FWK='cn_fw',FWF=['cover','banner','name','url','synopsis','year','genres','country','audio','rating','section','season','ep','label'];
+const FWK0='cn_fw',FWK=/[?&]pop=1/.test(location.search)?FWK0+'_pop':FWK0,FWF=['cover','banner','name','url','synopsis','year','genres','country','audio','rating','section','season','ep','label'];
 const fwEl=()=>document.getElementById('fw')||(window._pipw&&!_pipw.closed?_pipw.document.getElementById('fw'):null);
 function fwG(){try{return JSON.parse(localStorage[FWK]||'{}')}catch(x){return{}}}
 function fwSave(){const d=S.fwd=S.fwd||fwG();FWF.forEach(k=>{const e=$('#fw_'+k);if(e)d[k]=e.value});try{localStorage[FWK]=JSON.stringify(d)}catch(x){}}
@@ -1683,7 +1683,7 @@ function fwOpen(){
  const d=S.fwd||fwG(),ty=d.ty||'f',old=fwEl();if(old)old.remove();
  const x=document.createElement('div');x.id='fw';if(d.min)x.classList.add('mn');const pipOn=!!(window._pipw&&!_pipw.closed);if(d.full&&!d.min&&!pipOn)x.classList.add('fl');
  const v=k=>esc(d[k]||''),so=secOrd(),sec=d.section||(ty=='f'?'movies':'series');
- x.innerHTML=`<div class="fwh" id="fwh"><b>＋ Novo ${ty=='f'?'filme':'série'}</b><span>${window.documentPictureInPicture&&!pipOn?'<button onclick="fwPop()" title="Levar para fora do app">⧉</button>':''}${pipOn?'':`<button onclick="fwFull()" aria-label="${d.full?'Voltar ao tamanho normal':'Tela cheia'}" title="${d.full?'Tamanho normal':'Tela cheia'}">${d.full?`<svg viewBox='0 0 24 24'><path d='M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5'/></svg>`:`<svg viewBox='0 0 24 24'><path d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/></svg>`}</button>`}<button onclick="fwMin()">${d.min?'▢':'—'}</button><button onclick="fwTog()">✕</button></span></div><div class="fwb">
+ x.innerHTML=`<div class="fwh" id="fwh"><b>＋ Novo ${ty=='f'?'filme':'série'}</b><span>${(window.documentPictureInPicture||window.CineApp)&&!pipOn?'<button onclick="fwPop()" title="Levar para fora do app">⧉</button>':''}${pipOn?'':`<button onclick="fwFull()" aria-label="${d.full?'Voltar ao tamanho normal':'Tela cheia'}" title="${d.full?'Tamanho normal':'Tela cheia'}">${d.full?`<svg viewBox='0 0 24 24'><path d='M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5'/></svg>`:`<svg viewBox='0 0 24 24'><path d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/></svg>`}</button>`}<button onclick="fwMin()">${d.min?'▢':'—'}</button><button onclick="fwTog()">✕</button></span></div><div class="fwb">
 ${d.tid?`<div class="mu fwuse">➕ Adicionando em: <b>${esc(d.name||"")}</b> — toque em Limpar para criar um novo.</div>`:""}
 <div class="fwcols"><div class="fwcol"><div class="seg"><button class="${ty=='f'?'on':''}" onclick="fwTy('f')">Filme</button><button class="${ty=='s'?'on':''}" onclick="fwTy('s')">Série</button></div>
 <div class="nmw"><input id="fw_name" placeholder="Nome (digite para buscar a capa)" value="${v('name')}" oninput="fwSave();fwAuto()" onkeydown="if(event.key=='Enter')fwGo()"><button type="button" id="fw_lupa" onclick="fwGo()" aria-label="Buscar informações automaticamente">🔍</button></div>
@@ -4251,6 +4251,32 @@ document.addEventListener('pointerup',e=>{
   fwMin();
  }catch(x){}
 },true);
+})();
+</script>
+<style id="cnpop-css">
+html.cnpop #fwb,html.cnpop #fw .fwh button[onclick="fwFull()"],html.cnpop #fw .fwh button[onclick="fwPop()"]{display:none!important}
+</style>
+<script id="cnpop-js">
+/* gaveta flutuante por cima de outros apps (so no app Android) */
+(function(){
+const POP=/[?&]pop=1/.test(location.search);
+if(POP){
+ /* janela flutuante: so a gaveta, em tela cheia dentro da janelinha; — vira bolinha e ✕ fecha (feito pelo app) */
+ document.documentElement.classList.add('cnpop');
+ try{const o=JSON.parse(localStorage[FWK]||'{}');o.open=1;o.full=1;o.min=0;localStorage[FWK]=JSON.stringify(o)}catch(e){}
+ window.fwTog=function(){try{fwSave()}catch(e){}try{NB.fechar()}catch(e){}};
+ window.fwMin=function(){try{fwSave()}catch(e){}try{NB.minimizar()}catch(e){}};
+ window.fwFull=function(){};
+ return;
+}
+const orig=window.fwPop;
+window.fwPop=function(){
+ if(window.CineApp){
+  try{fwSave();localStorage[FWK0+'_pop']=JSON.stringify(Object.assign({},S.fwd||{}))}catch(e){}
+  try{fwSet({open:0});const e=document.getElementById('fw');if(e)e.remove()}catch(e){}
+  CineApp.flutuar();return;
+ }
+ return orig.apply(this,arguments)};
 })();
 </script>
 </body></html>
