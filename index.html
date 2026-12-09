@@ -4292,8 +4292,12 @@ if(POP){
  },{capture:true,passive:true});
  document.addEventListener('touchmove',e=>{
   if(!st)return;const p=e.touches[0];
-  if(!st.d&&Math.abs(p.clientX-st.x)+Math.abs(p.clientY-st.y)>10){clearTimeout(tm);st=null}
- },{capture:true,passive:true});
+  if(!st.d){if(Math.abs(p.clientX-st.x)+Math.abs(p.clientY-st.y)>10){clearTimeout(tm);st=null}return}
+  /* app novo: o Java move a janela sozinho. app antigo (sem arrastar): usa o mover */
+  if(typeof NB.arrastar==='function')return;
+  e.preventDefault();const k=window.devicePixelRatio||1;
+  try{NB.mover(Math.round((p.clientX-st.x)*k),Math.round((p.clientY-st.y)*k))}catch(x){}
+ },{capture:true,passive:false});
  ['touchend','touchcancel'].forEach(n=>document.addEventListener(n,()=>{clearTimeout(tm);st=null},true));
  /* avisa o app quando a gaveta ficou pronta e qual o tamanho dela */
  let pr=0,lh=0;
