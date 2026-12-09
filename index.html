@@ -1801,7 +1801,7 @@ async function svT(){
  if(o.featured){const fe=(S.TA||[]).filter(x=>x.featured&&(!S.ed||x.id!=S.ed.id)).sort((a,b)=>a.id-b.id),rm=fe.slice(0,Math.max(0,fe.length-2)).map(x=>x.id);if(rm.length)await sb.from('titles').update({featured:false}).in('id',rm)}
  if(ok(S.ed?await sb.from('titles').update(o).eq('id',S.ed.id):await sb.from('titles').insert(o))){S.ed=null;await load();draw()}
 }
-async function dT(id){if(confirm('Apagar este título e seus episódios?')){await sb.from('titles').delete().eq('id',id);await load();draw()}}
+async function dT(id){const _t=(S.TA||S.T||[]).find(x=>x.id==id);if(confirm('Tem certeza que quer apagar "'+((_t&&_t.name)||'este título')+'" e seus episódios?')){await sb.from('titles').delete().eq('id',id);await load();draw()}}
 async function svE(){
  const u=$('#e_u').value.trim();if(!u)return alert('Informe o link do vídeo.');
  const{data:s,error}=await sb.from('seasons').upsert({title_id:S.et,number:+$('#e_s').value||1},{onConflict:'title_id,number'}).select().single();
@@ -1819,15 +1819,15 @@ async function svM(){
  if(ok(await sb.from('episodes').insert(ls.map((u,i)=>({season_id:s.id,number:n0+i,name:null,url:u}))))){await load();ad();alert(ls.length+' episódio(s) adicionados!')}
 }
 async function svL(){const u=$('#l_u').value.trim();if(!u)return alert('Informe o link.');if(ok(await sb.from('links').insert({title_id:S.et,label:$('#l_l').value.trim()||null,url:u}))){await load();ad()}}
-async function dE(id){if(confirm('Apagar episódio?')){await sb.from('episodes').delete().eq('id',id);await load();ad()}}
+async function dE(id){const _e=(S.E||[]).find(x=>x.id==id);if(confirm('Tem certeza que quer apagar o episódio'+(_e?' T'+_e.season+' • E'+_e.num+(_e.name?' — '+_e.name:''):'')+'?')){await sb.from('episodes').delete().eq('id',id);await load();ad()}}
 async function lRen(id){const v=($('#ln_'+id).value||'').trim();const r=await sb.from('links').update({label:v||null}).eq('id',id).select();if(ok(r)){if(!r.data||!r.data.length)return alert('Não consegui renomear: o banco não aceitou a alteração (permissão?).');await load();ad();alert('Nome salvo.')}}
 async function lMov(id,d){const x=S.L.find(l=>l.id==id),t=x&&T(x.title_id);if(!t||t.section!='movies')return;const ids=vids(t).map(l=>l.id),i=ids.indexOf(id),j=i+d;if(i<0||j<0||j>=ids.length)return;[ids[i],ids[j]]=[ids[j],ids[i]];const k='lord_'+t.id,v=JSON.stringify(ids);if(ok(await sb.from('settings').upsert([{key:k,value:v}]))){S.set[k]=v;ad()}}
-async function dL(id){if(confirm('Apagar link?')){await sb.from('links').delete().eq('id',id);await load();ad()}}
+async function dL(id){const _l=(S.L||[]).find(x=>x.id==id);if(confirm('Tem certeza que quer apagar o link'+(_l&&(_l.label||_l.url)?' "'+String(_l.label||_l.url).slice(0,60)+'"':'')+'?')){await sb.from('links').delete().eq('id',id);await load();ad()}}
 const secBox=()=>`<div class="box"><b>Seções (abas)</b><div class="mu" style="padding:4px 0">Marque para mostrar. Mude o nome e toque em Salvar. Use ▲ ▼ para a ordem. Só dá para apagar uma seção sem títulos.</div>${S.secs.map(x=>`<div class="row" style="align-items:center;flex-wrap:nowrap;gap:6px"><input type="checkbox" ${x.enabled?'checked':''} onchange="tSec('${x.key}',this.checked)" style="width:auto;margin:0;flex:none"><input id="sn_${x.key}" value="${esc(x.label)}" style="flex:1;min-width:0;margin:0"><button class="btn o s" onclick="secRen('${x.key}')">Salvar</button><button class="btn o s" onclick="secMv('${x.key}',-1)">▲</button><button class="btn o s" onclick="secMv('${x.key}',1)">▼</button><button class="btn o s" onclick="secDel('${x.key}')">🗑</button></div>`).join('')}<div class="row" style="margin-top:8px"><input id="sn_new" placeholder="Nome da nova seção (ex.: Documentários)" style="flex:1"><button class="btn s" onclick="secAdd()">Adicionar</button></div></div>`;
 async function secRen(k){const v=$('#sn_'+k).value.trim();if(!v)return alert('Informe o nome.');if(ok(await sb.from('sections').update({label:v}).eq('key',k))){await load();ad();alert('Nome salvo.')}}
 async function secAdd(){const n=$('#sn_new').value.trim();if(!n)return alert('Informe o nome da seção.');let k=n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'secao',b=k,i=2;while(S.secs.some(x=>x.key==k))k=b+'-'+i++;const pos=Math.max(0,...S.secs.map(x=>+x.pos||0))+1;if(ok(await sb.from('sections').insert({key:k,label:n,enabled:true,pos}))){await load();ad()}}
 async function secMv(k,d){const a=S.secs.slice(),i=a.findIndex(x=>x.key==k),j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];for(let n=0;n<a.length;n++)if(!ok(await sb.from('sections').update({pos:n+1}).eq('key',a[n].key)))return;await load();ad()}
-async function secDel(k){if(S.T.some(t=>t.section==k))return alert('Esta seção tem títulos. Mude os títulos para outra seção (Editar) antes de apagar.');if(confirm('Apagar esta seção?')&&ok(await sb.from('sections').delete().eq('key',k))){await load();ad()}}
+async function secDel(k){if(S.T.some(t=>t.section==k))return alert('Esta seção tem títulos. Mude os títulos para outra seção (Editar) antes de apagar.');if(confirm('Tem certeza que quer apagar a seção "'+((((S.secs||[]).find(x=>x.key==k))||{}).name||k)+'"?')&&ok(await sb.from('sections').delete().eq('key',k))){await load();ad()}}
 async function tSec(k,v){if(ok(await sb.from('sections').update({enabled:v}).eq('key',k)))S.secs.find(s=>s.key==k).enabled=v}
 
 /* ---------- olhinho: ocultar títulos (lista guardada em settings.hid_titles; admin continua vendo, esmaecido) ---------- */
@@ -4254,21 +4254,61 @@ document.addEventListener('pointerup',e=>{
 })();
 </script>
 <style id="cnpop-css">
+html.cnpop,html.cnpop body{background:transparent!important}
+html.cnpop body::before,html.cnpop body::after{display:none!important}
+html.cnpop body>*:not(#fw){display:none!important}
 html.cnpop #fwb,html.cnpop #fw .fwh button[onclick="fwFull()"],html.cnpop #fw .fwh button[onclick="fwPop()"]{display:none!important}
+html.cnpop #fw{position:fixed!important;left:0!important;top:0!important;right:auto!important;bottom:auto!important;width:100%!important;max-width:none!important;max-height:100vh!important;height:auto!important;margin:0}
+html.cnpop,html.cnpop *{-webkit-user-select:none;user-select:none}
+html.cnpop input,html.cnpop textarea{-webkit-user-select:text;user-select:text}
+#cnptr{position:fixed;left:50%;top:-60px;transform:translateX(-50%);z-index:99998;background:#1b0a0a;color:#fff;border:1px solid #ff1a0f;border-radius:20px;padding:8px 16px;font:600 14px sans-serif;pointer-events:none;opacity:0}
 </style>
 <script id="cnpop-js">
-/* gaveta flutuante por cima de outros apps (so no app Android) */
+/* gaveta flutuante por cima de outros apps (so no app Android) + puxar para atualizar */
 (function(){
 const POP=/[?&]pop=1/.test(location.search);
 if(POP){
- /* janela flutuante: so a gaveta, em tela cheia dentro da janelinha; — vira bolinha e ✕ fecha (feito pelo app) */
  document.documentElement.classList.add('cnpop');
- try{const o=JSON.parse(localStorage[FWK]||'{}');o.open=1;o.full=1;o.min=0;localStorage[FWK]=JSON.stringify(o)}catch(e){}
+ const ini=()=>{try{const o=JSON.parse(localStorage[FWK]||'{}');o.open=1;o.full=0;o.min=0;localStorage[FWK]=JSON.stringify(o);return o}catch(e){return null}};
+ ini();
  window.fwTog=function(){try{fwSave()}catch(e){}try{NB.fechar()}catch(e){}};
  window.fwMin=function(){try{fwSave()}catch(e){}try{NB.minimizar()}catch(e){}};
  window.fwFull=function(){};
+ window.cnPopShow=function(){const o=ini();if(!o)return;S.fwd=o;try{fwOpen()}catch(e){}};
+ /* o titulo nao arrasta a gaveta por dentro da pagina: quem move e a janela */
+ ['pointerdown','pointermove','pointerup','pointercancel'].forEach(n=>document.addEventListener(n,e=>{if(e.target.closest&&e.target.closest('#fwh')&&!e.target.closest('button'))e.stopPropagation()},true));
+ /* arrastar a janela: pelo titulo, ou segurando em qualquer espaco vazio */
+ let st=null,tm=0;
+ const inter=t=>t.closest&&t.closest('input,textarea,select,button,a,summary,label,.fwpi,[onclick]');
+ document.addEventListener('touchstart',e=>{
+  st=null;clearTimeout(tm);
+  if(e.touches.length!==1)return;const t=e.target;if(!t.closest||!t.closest('#fw'))return;
+  const hd=t.closest('#fwh')&&!t.closest('button');
+  if(!hd&&inter(t))return;
+  const p=e.touches[0];st={x:p.clientX,y:p.clientY,d:!!hd};
+  if(!hd)tm=setTimeout(()=>{if(st){st.d=true;try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}}},350);
+ },{capture:true,passive:true});
+ document.addEventListener('touchmove',e=>{
+  if(!st)return;const p=e.touches[0];
+  if(!st.d){if(Math.abs(p.clientX-st.x)+Math.abs(p.clientY-st.y)>10){clearTimeout(tm);st=null}return}
+  e.preventDefault();const k=window.devicePixelRatio||1;
+  try{NB.mover(Math.round((p.clientX-st.x)*k),Math.round((p.clientY-st.y)*k))}catch(x){}
+ },{capture:true,passive:false});
+ ['touchend','touchcancel'].forEach(n=>document.addEventListener(n,()=>{clearTimeout(tm);st=null},true));
+ /* avisa o app quando a gaveta ficou pronta e qual o tamanho dela */
+ let pr=0,lh=0;
+ setInterval(()=>{
+  const f=document.getElementById('fw');if(!f)return;
+  try{
+   if(!pr){pr=1;NB.pronto()}
+   const h=f.querySelector('.fwh'),b=f.querySelector('.fwb');if(!h||!b)return;
+   const k=window.devicePixelRatio||1,H=Math.round((h.offsetHeight+b.scrollHeight+4)*k);
+   if(Math.abs(H-lh)>3){lh=H;NB.tamanho(H)}
+  }catch(e){}
+ },400);
  return;
 }
+/* --- app principal --- */
 const orig=window.fwPop;
 window.fwPop=function(){
  if(window.CineApp){
@@ -4277,6 +4317,35 @@ window.fwPop=function(){
   CineApp.flutuar();return;
  }
  return orig.apply(this,arguments)};
+/* prepara a janela flutuante em segundo plano (so para o admin), para abrir mais rapido */
+setInterval(()=>{try{if(window.CineApp&&CineApp.preparar&&!window._cnPrep&&typeof admV=='function'&&admV()){window._cnPrep=1;CineApp.preparar()}}catch(e){}},2500);
+
+/* puxar de cima para baixo para atualizar (opcao no Perfil, vem desligada) */
+const on=()=>{try{return localStorage.cn_ptr==='1'}catch(e){return false}};
+window.cnPtr=v=>{try{if(v)localStorage.cn_ptr='1';else localStorage.removeItem('cn_ptr')}catch(e){}};
+const o2=pMe,mk='Botão do topo do player invisível</label>';
+pMe=function(){return o2().replace(mk,mk+'<label class="k"><input type="checkbox" '+(on()?'checked':'')+' onchange="cnPtr(this.checked)"> Puxar a tela para baixo para atualizar</label>')};
+const pill=document.createElement('div');pill.id='cnptr';document.body.appendChild(pill);
+const topo=t=>{const se=document.scrollingElement||document.documentElement;if(se.scrollTop>0||window.scrollY>0)return false;
+ for(let e=t;e&&e!==document.body&&e!==document.documentElement;e=e.parentElement){if(e.scrollTop>0)return false}return true};
+let ps=null;
+const mostra=(y,txt)=>{pill.textContent=txt;pill.style.opacity=y>8?'1':'0';pill.style.top=(Math.min(y,140)*.6-50)+'px'};
+document.addEventListener('touchstart',e=>{
+ ps=null;if(!on()||e.touches.length!==1)return;const t=e.target;
+ if(t.closest&&t.closest('#fw,#pw,#cnpn,#cm,input,textarea,select,video,iframe'))return;
+ try{if(S.ff)return}catch(x){}
+ if(!topo(t))return;
+ ps={x:e.touches[0].clientX,y:e.touches[0].clientY,d:0};
+},{capture:true,passive:true});
+document.addEventListener('touchmove',e=>{
+ if(!ps)return;const p=e.touches[0],dy=p.clientY-ps.y,dx=p.clientX-ps.x;
+ if(dy<0||Math.abs(dx)>dy+12||!topo(e.target)){ps=null;mostra(0,'');return}
+ ps.d=dy;mostra(dy,dy>110?'Solte para atualizar':'Puxe para atualizar');
+},{capture:true,passive:true});
+['touchend','touchcancel'].forEach(n=>document.addEventListener(n,()=>{
+ if(ps&&ps.d>110){mostra(140,'Atualizando…');setTimeout(()=>location.reload(),60)}else mostra(0,'');
+ ps=null;
+},true));
 })();
 </script>
 </body></html>
