@@ -4144,7 +4144,7 @@ window.dgWire=function(v){var t0=Date.now(),w=[],played=0,key=K(),sid=0,ws=0;S.s
  function tell(){var tk=key+':'+(played?'s'+sid:'init');if(S.slwClosed===tk)return;var b=box();if(b)slow(b,tk);info('warn','Conexão lenta ou servidor lento: o vídeo está travando para carregar.')}
  var iv=setInterval(function(){if(!document.contains(v)){clearInterval(iv);return}
   var sn=navigator.connection&&/(^|-)2g$/.test(navigator.connection.effectiveType||'');
-  var n=Date.now();if(!played&&v._busy&&n-t0>16000)tell();else if(played&&ws&&n-ws>16000)tell()},1000)};
+  var n=Date.now();if(!played&&v._busy&&n-t0>19000)tell();else if(played&&ws&&n-ws>19000)tell()},1000)};
 setInterval(function(){try{var m=S.admMsg,b=document.getElementById('pw');if(!m||!b||S.tab!='play'||!admV())return;
  if(m.key!=K()){S.admMsg=null;return}
  var d=document.getElementById('dgx');if(!d||d.dataset.s!=m.t)put(b,m.k,m.t)}catch(e){}},600);
@@ -4261,6 +4261,12 @@ html.cnpop #fwb,html.cnpop #fw .fwh button[onclick="fwFull()"],html.cnpop #fw .f
 html.cnpop #fw{position:fixed!important;left:0!important;top:0!important;right:auto!important;bottom:auto!important;width:100%!important;max-width:none!important;max-height:100vh!important;height:auto!important;margin:0}
 html.cnpop,html.cnpop *{-webkit-user-select:none;user-select:none}
 html.cnpop input,html.cnpop textarea{-webkit-user-select:text;user-select:text}
+/* gaveta de fora do app: so o essencial (os campos continuam existindo e sao salvos normalmente) */
+html.cnpop #fw .fwyc,html.cnpop #fw #fw_synopsis,html.cnpop #fw #fw_rating{display:none!important}
+html.cnpop #fw .fwg2:has(#fw_rating){grid-template-columns:1fr}
+html.cnpop #fw .fwb{padding:8px}
+html.cnpop #fw .fwcols{gap:8px}
+html.cnpop #fw input,html.cnpop #fw select{font-size:13px;padding:8px}
 #cnptr{position:fixed;left:50%;top:0;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:#fff;box-shadow:0 3px 12px rgba(0,0,0,.55);z-index:99998;pointer-events:none;opacity:0;transform:translateY(-70px)}
 #cnptr::after{content:"";position:absolute;inset:9px;border-radius:50%;border:3px solid rgba(225,6,0,.18);border-top-color:#e10600;transform:rotate(var(--rot,0deg))}
 #cnptr.sp::after{animation:cnptrs .75s linear infinite}
