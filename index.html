@@ -4286,14 +4286,14 @@ if(POP){
   const hd=t.closest('#fwh')&&!t.closest('button');
   if(!hd&&inter(t))return;
   const p=e.touches[0];st={x:p.clientX,y:p.clientY,d:!!hd};
-  if(!hd)tm=setTimeout(()=>{if(st){st.d=true;try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}}},350);
+  /* quem move a janela e o app (usa a posicao real na tela, sem tremer) */
+  if(hd){try{NB.arrastar()}catch(x){}}
+  else tm=setTimeout(()=>{if(st){st.d=true;try{NB.arrastar()}catch(x){}try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}}},350);
  },{capture:true,passive:true});
  document.addEventListener('touchmove',e=>{
   if(!st)return;const p=e.touches[0];
-  if(!st.d){if(Math.abs(p.clientX-st.x)+Math.abs(p.clientY-st.y)>10){clearTimeout(tm);st=null}return}
-  e.preventDefault();const k=window.devicePixelRatio||1;
-  try{NB.mover(Math.round((p.clientX-st.x)*k),Math.round((p.clientY-st.y)*k))}catch(x){}
- },{capture:true,passive:false});
+  if(!st.d&&Math.abs(p.clientX-st.x)+Math.abs(p.clientY-st.y)>10){clearTimeout(tm);st=null}
+ },{capture:true,passive:true});
  ['touchend','touchcancel'].forEach(n=>document.addEventListener(n,()=>{clearTimeout(tm);st=null},true));
  /* avisa o app quando a gaveta ficou pronta e qual o tamanho dela */
  let pr=0,lh=0;
