@@ -1689,7 +1689,7 @@ ${d.tid?`<div class="mu fwuse">➕ Adicionando em: <b>${esc(d.name||"")}</b> —
 <div class="nmw"><input id="fw_name" placeholder="Nome (digite para buscar a capa)" value="${v('name')}" oninput="fwSave();fwAuto()" onkeydown="if(event.key=='Enter')fwGo()"><button type="button" id="fw_lupa" onclick="fwGo()" aria-label="Buscar informações automaticamente">🔍</button></div>
 <input id="fw_cover" placeholder="Link da capa" value="${v('cover')}" oninput="pvW();fwSave()">
 <input id="fw_banner" placeholder="Link do banner (opcional)" value="${v('banner')}" oninput="fwSave()">
-<input id="fw_url" placeholder="🎬 Link do vídeo" value="${v('url')}" oninput="fwSave()">
+<input id="fw_url" placeholder="🎬 Link do vídeo" value="${v('url')}" oninput="fwSave();fmSug(this)">
 ${ty=='s'?`<div class="fwg2"><input id="fw_season" type="number" placeholder="Temporada" value="${esc(d.season||1)}" oninput="fwSave()"><input id="fw_ep" type="number" placeholder="Episódio" value="${esc(d.ep||1)}" oninput="fwSave()"><input id="fw_label" style="display:none"></div>`:`<input id="fw_label" placeholder="Nome do link (ex.: Link 1)" value="${v('label')}" oninput="fwSave()">`}</div>
 <div class="fwcol"><div class="fwtop"><div class="fwc"><div id="fw_pv" onclick="$('#fw_cover').focus()" style="${d.cover?"background-image:url('"+esc(gd(d.cover))+"')":''}">${d.cover?'':'Capa'}</div></div><div class="fwyc"><input id="fw_year" placeholder="Ano" value="${v('year')}" oninput="fwSave()"><input id="fw_country" placeholder="País" value="${v('country')}" oninput="fwSave()"></div></div>
 <textarea id="fw_synopsis" placeholder="Sinopse" oninput="fwSave()">${v('synopsis')}</textarea>
@@ -4463,6 +4463,16 @@ const cnAskPlan=it=>cnAsk('Adicionar '+it.length+' episódio(s)?\n\n'+cnSeas(it)
 async function cnSave(tid,it){const id={};for(const s of cnSeas(it)){const{data,error}=await sb.from('seasons').upsert({title_id:tid,number:s},{onConflict:'title_id,number'}).select().single();if(error)return{error};id[s]=data.id}
  return sb.from('episodes').insert(it.map(x=>({season_id:id[x.s],number:x.n,name:null,url:x.u})))}
 /* ===== vários filmes de uma vez (tela cheia) ===== */
+/* nome do filme tirado do link */
+function fmNome(u){let f=String(u).trim().replace(/[,;]+$/,'').split(/[?#]/)[0].split('/').pop();try{f=decodeURIComponent(f)}catch(e){}
+ f=f.replace(/\.(mp4|mkv|avi|mov|webm|m4v|ts|m3u8)$/i,'').replace(/\.ia$/i,'').replace(/[._+]+/g,' ').replace(/[(\[{]\s*(19|20)\d\d\s*[)\]}]/g,' ').replace(/\[[^\]]*\]/g,' ');
+ const t=f.search(/[\s\-(](2160p|1080p|720p|480p|360p|4k|web[ -]?dl|web[ -]?rip|blu[ -]?ray|br[ -]?rip|bd[ -]?rip|hd[ -]?rip|dvd[ -]?rip|hdtv|[xh] ?26[45]|hevc|pt[ -]?br|dublado|legendado|dual)(?![a-zà-ú0-9])/i);
+ if(t>0){f=f.slice(0,t);const a=f.match(/^(.*\S)[\s\-]+((?:19|20)\d\d)\s*$/);if(a&&+a[2]<=new Date().getFullYear())f=a[1]}
+ f=f.replace(/\(\s*\)/g,' ').replace(/\s+/g,' ').replace(/^[\s\-]+|[\s\-(]+$/g,'');
+ return f.charAt(0).toUpperCase()+f.slice(1)}
+function fmAuto(){const n=$('#fm_n');if(!n.value.trim()||n.dataset.auto){const l=$('#fm_l').value.split('\n').map(x=>x.trim()).filter(Boolean);
+ if(l.some(x=>x.includes('|'))){n.value='';delete n.dataset.auto}else{n.value=l.map(x=>/^https?:\/\//i.test(x)?fmNome(x):'').join('\n');n.dataset.auto=1}}fmVer()}
+function fmSug(el){const n=$('#fw_name');if($('#fw_season')||!n||(n.value.trim()&&!n.dataset.auto)||!/^https?:\/\/.+\.(mp4|mkv|avi|mov|webm|m4v|ts|m3u8)$/i.test(el.value.trim()))return;n.value=fmNome(el.value);n.dataset.auto=1;fwSave();fwAuto()}
 const FMK='cn_filmes_lote';
 function fmPares(nomes,links){const L=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);let a=L(nomes),b=L(links);
  if(!b.length&&a.some(x=>x.includes('|'))){b=a;a=[]}else if(!a.length&&!b.some(x=>x.includes('|')))return{p:[],erro:b.length?'Falta colar os nomes.':''};
@@ -4479,9 +4489,9 @@ function fmAbrir(){if(!admV())return;const old=document.getElementById('fmlote')
  const d=document.createElement('div');d.id='fmlote';d.style.cssText='position:fixed;inset:0;z-index:2147483500;background:#0e0e0e;color:#fff;overflow:auto;padding:calc(10px + env(safe-area-inset-top)) 8px calc(24px + env(safe-area-inset-bottom));box-sizing:border-box;text-align:left';
  const cx='display:block;width:100%;box-sizing:border-box;height:32vh;margin:4px 0 10px;padding:8px;font:13px/1.6 monospace;white-space:pre;overflow:auto;background:#1b1b1b;color:#fff;border:1px solid #444;border-radius:8px';
  d.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Vários filmes de uma vez</b><button type="button" class="btn o s" onclick="$(\'#fmlote\').remove()">✕ Fechar</button></div>'
- +'<div style="font-size:12px;opacity:.7;padding:6px 0">Um por linha, na mesma ordem. Ou deixe os nomes vazios e cole na caixa dos links: nome | link</div>'
- +'<label>Nomes</label><textarea id="fm_n" wrap="off" style="'+cx+'" placeholder="Nome do filme 1&#10;Nome do filme 2" oninput="fmVer()"></textarea>'
- +'<label>Links</label><textarea id="fm_l" wrap="off" style="'+cx+'" placeholder="https://...&#10;https://..." oninput="fmVer()"></textarea>'
+ +'<div style="font-size:12px;opacity:.7;padding:6px 0">Cole os links e os nomes são sugeridos sozinhos (confira e corrija). Um por linha. Também aceita: nome | link</div>'
+ +'<label>Nomes</label><textarea id="fm_n" wrap="off" style="'+cx+'" placeholder="Nome do filme 1&#10;Nome do filme 2" oninput="delete this.dataset.auto;fmVer()"></textarea>'
+ +'<label>Links</label><textarea id="fm_l" wrap="off" style="'+cx+'" placeholder="https://...&#10;https://..." oninput="fmAuto()"></textarea>'
  +'<select id="fm_a" style="width:100%"><option value="dublado">dublado</option><option value="legendado">legendado</option></select>'
  +'<div id="fm_m" style="padding:8px 0;font-weight:bold"></div><button type="button" id="fm_ok" class="btn" style="width:100%" onclick="fmSalvar()">Adicionar todos os filmes</button><div id="fm_pv" style="padding-top:8px"></div>';
  document.body.appendChild(d);$('#fm_n').value=s.n||'';$('#fm_l').value=s.l||'';fmVer()}
