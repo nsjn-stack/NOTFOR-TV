@@ -1475,7 +1475,7 @@ async function ad(f){
 <div class="mfg2"><select id="f_section">${secOrd().map(s=>`<option value="${s.key}" ${e.section==s.key?'selected':''}>${esc(s.label)}</option>`).join('')}</select><select id="f_rating">${['Livre','10+','12+','14+','16+','18+'].map(x=>`<option ${e.rating==x?'selected':''}>${x}</option>`).join('')}</select></div>
 <select id="f_audio"><option value="">Áudio</option>${['dublado','legendado'].map(x=>`<option ${(e.audio||(S.ed?'':'dublado'))==x?'selected':''}>${x}</option>`).join('')}</select>
 <div class="mfk"><label class="k"><input type="checkbox" id="f_featured" ${e.featured?'checked':''}> Destaque (até 3 no topo)</label><label class="k"><input type="checkbox" id="f_coff" ${e.comments_off?'checked':''}> Sem comentários</label></div>
-<div class="row" style="margin-top:6px;flex-wrap:nowrap"><button class="btn" style="flex:1" onclick="svT()">${S.ed?'Salvar alterações':'Adicionar título'}</button><button class="btn o" onclick="tmG()" title="Google Imagens">🖼</button><button class="btn o" onclick="tmKey()" title="Chave do TMDB">🔑</button></div></div>`+`<div class="box sbx"><span>🔎</span><input id="t_q" placeholder="Pesquisar títulos…" oninput="tF()"></div><div class="tmw"><button type="button" class="btn o s" id="t_more" onclick="S.tAll=!S.tAll;tF()"></button></div>`+S.T.map(t=>`<div class="box tbx trw${isHid(t)?' hid':''}"><div class="trn"><b>${esc(t.name)}</b><small class="mu">${esc(lab(t.section))}${isHid(t)?' • oculto':''}</small></div>${eyeBtn(t)}<button class="btn o s" title="Travar capa e banner: o TMDB nunca troca a capa e o banner deste título" onclick="tbLock(${t.id},this)">${tbIco(tbLocked(t.id))}</button><button class="btn o s" onclick="S.ed=T(${t.id});ad();scrollTo(0,0)">Editar</button><button class="btn o s" onclick="dT(${t.id})">Apagar</button></div>`).join('');tF();
+<div class="row" style="margin-top:6px;flex-wrap:nowrap"><button class="btn" style="flex:1" onclick="svT()">${S.ed?'Salvar alterações':'Adicionar título'}</button><button class="btn o" onclick="tmG()" title="Google Imagens">🖼</button><button class="btn o" onclick="tmKey()" title="Chave do TMDB">🔑</button></div><button type="button" class="btn o" style="width:100%;margin-top:6px" onclick="fmAbrir()">＋ Vários filmes de uma vez</button></div>`+`<div class="box sbx"><span>🔎</span><input id="t_q" placeholder="Pesquisar títulos…" oninput="tF()"></div><div class="tmw"><button type="button" class="btn o s" id="t_more" onclick="S.tAll=!S.tAll;tF()"></button></div>`+S.T.map(t=>`<div class="box tbx trw${isHid(t)?' hid':''}"><div class="trn"><b>${esc(t.name)}</b><small class="mu">${esc(lab(t.section))}${isHid(t)?' • oculto':''}</small></div>${eyeBtn(t)}<button class="btn o s" title="Travar capa e banner: o TMDB nunca troca a capa e o banner deste título" onclick="tbLock(${t.id},this)">${tbIco(tbLocked(t.id))}</button><button class="btn o s" onclick="S.ed=T(${t.id});ad();scrollTo(0,0)">Editar</button><button class="btn o s" onclick="dT(${t.id})">Apagar</button></div>`).join('');tF();
  }
  if(a=='v'){const et=S.et&&T(S.et)?S.et:S.T[0]?.id;S.et=et;
   const vq0=nzs(S.vq||''),tl=vq0?S.T.filter(t=>nzs(t.name).includes(vq0)):S.T;if(tl.length&&!tl.some(t=>t.id==S.et)){S.et=tl[0].id}const et2=S.et,qm=!vq0||(T(et2)&&nzs(T(et2).name).includes(vq0));
@@ -1698,7 +1698,7 @@ ${ty=='s'?`<div class="fwg2"><input id="fw_season" type="number" placeholder="Te
 <select id="fw_audio" onchange="fwSave()">${['dublado','legendado'].map(a=>`<option ${(d.audio||'dublado')==a?'selected':''}>${a}</option>`).join('')}</select>
 <div class="row" style="margin-top:6px"><button class="btn" style="flex:1" onclick="svW()">${d.tid?(ty=='s'?'Adicionar episódio':'Adicionar link'):'Salvar'}</button><button class="btn o" onclick="fwNew()">Limpar</button></div><div id="fw_m" class="mu" style="padding:6px 0 0"></div></div></div>
 <div id="fw_r"></div>
-<div class="fwtools">${ty=='s'?`<details class="fwdt"><summary>＋ Vários episódios de uma vez</summary><div class="mu" style="padding:2px 0 4px">Um link por linha, em ordem. Começa na Temporada e no Episódio da coluna da esquerda. Se o nome do arquivo tiver S02E03 ou 2x03, a temporada e o episódio são separados sozinhos.</div><textarea id="fw_bulk" placeholder="Cole os links, um por linha" style="min-height:90px"></textarea><button class="btn" style="width:100%" onclick="svWB()">Salvar todos os episódios</button></details>`:''}
+<div class="fwtools">${ty=='s'?`<details class="fwdt"><summary>＋ Vários episódios de uma vez</summary><div class="mu" style="padding:2px 0 4px">Um link por linha, em ordem. Começa na Temporada e no Episódio da coluna da esquerda. Se o nome do arquivo tiver S02E03 ou 2x03, a temporada e o episódio são separados sozinhos.</div><textarea id="fw_bulk" placeholder="Cole os links, um por linha" style="min-height:90px"></textarea><button class="btn" style="width:100%" onclick="svWB()">Salvar todos os episódios</button></details>`:`<button type="button" class="btn o" style="width:100%;margin-top:6px" onclick="fmAbrir()">＋ Vários filmes de uma vez</button>`}
 <details class="fwdt"><summary>🔎 Vídeos já postados (editar nome e link)</summary><input id="fw_ps" placeholder="Pesquisar título…" oninput="fwPs()" autocomplete="off"><div id="fw_psr"></div></details></div></div>`;
  (pipOn?_pipw.document.body:document.body).appendChild(x);if(!pipOn)fwPos(x);else x.classList.add('pip');
  const h=x.querySelector('#fwh');let dr=null;
@@ -4462,6 +4462,43 @@ async function cnDup(tid,it){for(const s of cnSeas(it)){const ex=it.filter(x=>x.
 const cnAskPlan=it=>cnAsk('Adicionar '+it.length+' episódio(s)?\n\n'+cnSeas(it).map(s=>{const a=it.filter(x=>x.s==s);return 'Temporada '+s+': '+a.length+' episódio(s), do E'+a[0].n+' ao E'+a[a.length-1].n}).join('\n'),'Adicionar','Cancelar');
 async function cnSave(tid,it){const id={};for(const s of cnSeas(it)){const{data,error}=await sb.from('seasons').upsert({title_id:tid,number:s},{onConflict:'title_id,number'}).select().single();if(error)return{error};id[s]=data.id}
  return sb.from('episodes').insert(it.map(x=>({season_id:id[x.s],number:x.n,name:null,url:x.u})))}
+/* ===== vários filmes de uma vez (tela cheia) ===== */
+const FMK='cn_filmes_lote';
+function fmPares(nomes,links){const L=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);let a=L(nomes),b=L(links);
+ if(!b.length&&a.some(x=>x.includes('|'))){b=a;a=[]}else if(!a.length&&!b.some(x=>x.includes('|')))return{p:[],erro:b.length?'Falta colar os nomes.':''};
+ const url=x=>x.replace(/[,;]+$/,'').trim().replace(/ /g,'%20');
+ if(!a.length&&b.length){const p=[];for(let i=0;i<b.length;i++){const m=b[i].match(/^(.+?)\s*\|\s*(https?:\/\/.+)$/i);if(!m)return{p,erro:'Linha '+(i+1)+' precisa ser: nome | link'};p.push({name:m[1].trim(),url:url(m[2])})}return{p,erro:''}}
+ const p=a.slice(0,b.length).map((n,i)=>({name:n.replace(/\s*\|$/,''),url:url(b[i])}));
+ const ruim=p.findIndex(x=>!/^https?:\/\//i.test(x.url));
+ if(a.length!=b.length)return{p,erro:'Há '+a.length+' nome(s) e '+b.length+' link(s). As quantidades precisam ser iguais.'};
+ return{p,erro:ruim<0?'':'O link '+(ruim+1)+' não começa com http.'}}
+function fmVer(){const n=$('#fm_n').value,l=$('#fm_l').value,r=fmPares(n,l);try{localStorage[FMK]=JSON.stringify({n,l})}catch(e){}
+ $('#fm_m').textContent=r.erro||(r.p.length?r.p.length+' filme(s) prontos para adicionar.':'');
+ $('#fm_pv').innerHTML=r.p.map((x,i)=>'<div style="padding:8px 0;border-bottom:1px solid #333"><b>'+(i+1)+'. '+esc(x.name)+'</b><div style="font-size:12px;opacity:.7;word-break:break-all">'+esc(x.url)+'</div></div>').join('')}
+function fmAbrir(){if(!admV())return;const old=document.getElementById('fmlote');if(old)old.remove();let s={};try{s=JSON.parse(localStorage[FMK]||'{}')}catch(e){}
+ const d=document.createElement('div');d.id='fmlote';d.style.cssText='position:fixed;inset:0;z-index:2147483500;background:#0e0e0e;color:#fff;overflow:auto;padding:calc(10px + env(safe-area-inset-top)) 8px calc(24px + env(safe-area-inset-bottom));box-sizing:border-box;text-align:left';
+ const cx='display:block;width:100%;box-sizing:border-box;height:32vh;margin:4px 0 10px;padding:8px;font:13px/1.6 monospace;white-space:pre;overflow:auto;background:#1b1b1b;color:#fff;border:1px solid #444;border-radius:8px';
+ d.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Vários filmes de uma vez</b><button type="button" class="btn o s" onclick="$(\'#fmlote\').remove()">✕ Fechar</button></div>'
+ +'<div style="font-size:12px;opacity:.7;padding:6px 0">Um por linha, na mesma ordem. Ou deixe os nomes vazios e cole na caixa dos links: nome | link</div>'
+ +'<label>Nomes</label><textarea id="fm_n" wrap="off" style="'+cx+'" placeholder="Nome do filme 1&#10;Nome do filme 2" oninput="fmVer()"></textarea>'
+ +'<label>Links</label><textarea id="fm_l" wrap="off" style="'+cx+'" placeholder="https://...&#10;https://..." oninput="fmVer()"></textarea>'
+ +'<select id="fm_a" style="width:100%"><option value="dublado">dublado</option><option value="legendado">legendado</option></select>'
+ +'<div id="fm_m" style="padding:8px 0;font-weight:bold"></div><button type="button" id="fm_ok" class="btn" style="width:100%" onclick="fmSalvar()">Adicionar todos os filmes</button><div id="fm_pv" style="padding-top:8px"></div>';
+ document.body.appendChild(d);$('#fm_n').value=s.n||'';$('#fm_l').value=s.l||'';fmVer()}
+async function fmSalvar(){if(!admV())return;const r=fmPares($('#fm_n').value,$('#fm_l').value),m=$('#fm_m'),bt=$('#fm_ok'),au=$('#fm_a').value;
+ if(r.erro||!r.p.length){alert(r.erro||'Cole os nomes e os links.');return}
+ const vistos=new Set(),novos=[],rep=[];r.p.forEach(x=>{const k=nzs(x.name);if(vistos.has(k)||dupT(x.name))rep.push(x.name);else novos.push(x);vistos.add(k)});
+ if(!novos.length){alert('Todos esses nomes já existem. Nada foi adicionado.');return}
+ if(!await cnAsk('Adicionar '+novos.length+' filme(s)?'+(rep.length?'\n\n'+rep.length+' nome(s) repetido(s) serão pulados: '+rep.slice(0,6).join(', ')+(rep.length>6?'…':''):''),'Adicionar','Cancelar'))return;
+ bt.disabled=true;let ok_=0,erro='';
+ /* grava do último para o primeiro: como os mais novos aparecem antes, o 1º da lista fica no topo */
+ for(let i=novos.length-1;i>=0;i--){m.textContent='Salvando '+(ok_+1)+' de '+novos.length+'…';
+  try{const t=await sb.from('titles').insert({name:novos[i].name,section:'movies',rating:'Livre',audio:au,featured:false}).select().single();if(t.error){erro=t.error.message;break}
+   const l=await sb.from('links').insert({title_id:t.data.id,label:null,url:novos[i].url});if(l.error){erro=l.error.message;await sb.from('titles').delete().eq('id',t.data.id);break}ok_++}catch(e){erro=e.message||'sem conexão';break}}
+ try{await load();draw()}catch(e){}
+ bt.disabled=false;
+ if(erro){m.textContent='Parou: '+erro+'. '+ok_+' salvo(s). Toque em adicionar de novo para continuar.';return}
+ try{delete localStorage[FMK]}catch(e){}$('#fm_n').value='';$('#fm_l').value='';$('#fm_pv').innerHTML='';m.textContent='✓ '+ok_+' filme(s) adicionados!'}
 /* ===== excluir temporada inteira e titulo completo ===== */
 async function dTemp(tid,sn,from){
  if(!admV())return;
