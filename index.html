@@ -3634,7 +3634,7 @@ async function tbLock(id,b){id=+id;let a=tbLockList();const on=!a.includes(id);a
 const tbNorm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const tbSleep=ms=>new Promise(r=>setTimeout(r,ms));
 function tbBox(){const d=$('#ad');if(!d||$('#tmbulk'))return;
- d.insertAdjacentHTML('afterbegin',`<div class="box" id="tmbulk"><b>🪄 Preencher tudo pelo TMDB</b><div class="mu" style="padding:4px 0">Busca sinopse, gêneros, classificação, ano, país, capa, banner e elenco (com fotos) de todos os títulos, um por um. Por padrão só preenche o que está vazio. O botão 🎭 <b>Só elenco que falta</b> preenche apenas o elenco dos títulos que estão sem, sem tocar em capa, banner ou qualquer outro campo. Mantenha o app aberto e a tela ligada; se parar, é só tocar em Começar de novo que ele continua de onde faltava.</div><label class="k"><input type="checkbox" id="tb_ow"> Sobrescrever também o que já está preenchido</label><div class="mu" style="padding:4px 0">🔒 Com capa e banner travados (o TMDB nunca troca): <b id="tb_lk">${tbLockList().length}</b>. Toque no cadeado ao lado de cada título, na lista abaixo, para travar ou destravar. O resto (sinopse, gêneros, elenco…) continua sendo preenchido normalmente.</div><div class="row" style="margin-top:6px"><button class="btn s" id="tb_go" onclick="tbStart()">Começar</button><button class="btn o s" id="tb_cast" onclick="tbCast()" title="Preenche só o elenco dos títulos que estão sem elenco. Não mexe em capa, banner nem nada mais.">🎭 Só elenco que falta</button><button class="btn o s" onclick="tbRate()" title="Busca a nota (ex.: 8.4) no TMDB dos títulos que ainda não têm nota.">⭐ Buscar notas</button><button class="btn o s" id="tb_st" onclick="TB.stop=1" style="display:none">Parar</button></div><div id="tb_p" class="mu" style="padding:6px 0"></div></div>`)}
+ d.insertAdjacentHTML('afterbegin',`<div class="box" id="tmbulk"><b>🪄 Preencher tudo pelo TMDB</b><div class="mu" style="padding:4px 0">Busca sinopse, gêneros, classificação, ano, país, capa, banner e elenco (com fotos) de todos os títulos, um por um. Por padrão só preenche o que está vazio. O botão 🎭 <b>Só elenco que falta</b> preenche apenas o elenco dos títulos que estão sem, sem tocar em capa, banner ou qualquer outro campo. Mantenha o app aberto e a tela ligada; se parar, é só tocar em Começar de novo que ele continua de onde faltava.</div><label class="k"><input type="checkbox" id="tb_ow"> Sobrescrever também o que já está preenchido</label><div class="mu" style="padding:4px 0">🔒 Com capa e banner travados (o TMDB nunca troca): <b id="tb_lk">${tbLockList().length}</b>. Toque no cadeado ao lado de cada título, na lista abaixo, para travar ou destravar. O resto (sinopse, gêneros, elenco…) continua sendo preenchido normalmente.</div><div class="row" style="margin-top:6px"><button class="btn s" id="tb_go" onclick="tbStart()">Começar</button><button class="btn o s" id="tb_cast" onclick="tbCast()" title="Preenche só o elenco dos títulos que estão sem elenco. Não mexe em capa, banner nem nada mais.">🎭 Só elenco que falta</button><button class="btn o s" id="tb_img" onclick="tbImg()" title="Preenche só a capa e o banner que estão vazios.">🖼 Só capas e banners que faltam</button><button class="btn o s" onclick="tbRate()" title="Busca a nota (ex.: 8.4) no TMDB dos títulos que ainda não têm nota.">⭐ Buscar notas</button><button class="btn o s" id="tb_st" onclick="TB.stop=1" style="display:none">Parar</button></div><div id="tb_p" class="mu" style="padding:6px 0"></div></div>`)}
 (()=>{const _a=ad;ad=async function(){await _a.apply(this,arguments);if(S.at=='t')tbBox()}})();
 async function tbStart(){
  if(TB.run)return;if(!TMK()){tmKey();if(!TMK())return}
@@ -3680,6 +3680,29 @@ async function tbStart(){
  const msg=`${TB.stop?'Parado.':'Terminou!'} Preenchidos: ${upd} · já completos: ${skip} · não achados: ${nf.length} · erros: ${err}`+(nf.length?'\n\nNão achei com certeza (preencha na mão):\n'+nf.slice(0,40).join('\n')+(nf.length>40?'\n…':''):'');
  try{await load()}catch(e){}
  alert(msg);ad()}
+
+/* ===== SÓ capas e banners que faltam ===== */
+async function tbImg(){
+ if(TB.run)return;if(!TMK()){tmKey();if(!TMK())return}
+ const L=(S.T||[]).filter(t=>(!t.cover||!t.banner)&&!tbLocked(t.id));
+ if(!L.length)return alert('Nenhum título destravado está sem capa ou banner.');
+ if(!confirm('Buscar capa e banner de '+L.length+' título(s)? Só preenche o que está vazio. O resto NÃO será alterado.'))return;
+ TB.run=1;TB.stop=0;['tb_go','tb_cast','tb_img'].forEach(k=>{const e=$('#'+k);if(e)e.style.display='none'});if($('#tb_st'))$('#tb_st').style.display='';
+ let i=0,upd=0,err=0;const nf=[];
+ for(const t of L){
+  if(TB.stop)break;i++;const P=$('#tb_p');if(P)P.textContent=i+'/'+L.length+' · '+t.name+'  (preenchidos '+upd+' · não achados '+nf.length+')';
+  try{
+   const pref=t.section=='movies'?'movie':'tv',d0=await tmF('/search/multi','&include_adult=false&query='+encodeURIComponent(t.name)),nt=tbNorm(t.name);
+   const l=(d0.results||[]).filter(x=>{if(x.media_type!='movie'&&x.media_type!='tv')return false;const a=tbNorm(x.title||x.name),b=tbNorm(x.original_title||x.original_name);return a==nt||b==nt||(nt.length>3&&(a.includes(nt)||nt.includes(a)||b.includes(nt)))});
+   const yr=x=>+(x.release_date||x.first_air_date||'').slice(0,4);
+   const r=l.find(x=>x.media_type==pref&&t.year&&yr(x)==+t.year)||l.find(x=>t.year&&yr(x)==+t.year)||l.find(x=>x.media_type==pref)||l[0];
+   const o={};if(r){if(!t.cover&&r.poster_path)o.cover=TMI+'w500'+r.poster_path;if(!t.banner&&r.backdrop_path)o.banner=TMI+'w780'+r.backdrop_path}
+   if(!Object.keys(o).length){nf.push(t.name);continue}
+   const{error}=await sb.from('titles').update(o).eq('id',t.id);if(error)err++;else{Object.assign(t,o);upd++}
+  }catch(e){if(/inválida/i.test(e.message)){alert(e.message);break}err++}
+  await tbSleep(250)}
+ TB.run=0;try{await load()}catch(e){}
+ alert((TB.stop?'Parado.':'Terminou!')+' Preenchidos: '+upd+' · não achados: '+nf.length+' · erros: '+err+(nf.length?'\n\nNão achei (coloque na mão):\n'+nf.slice(0,40).join('\n')+(nf.length>40?'\n…':''):''));ad()}
 
 /* ===== Preencher SÓ o elenco que falta (todos de uma vez) ===== */
 async function tbCast(){
@@ -4480,6 +4503,29 @@ function fmNome(u){let f=String(u).trim().replace(/[,;]+$/,'').split(/[?#]/)[0].
 function fmAuto(){const n=$('#fm_n');if(!n.value.trim()||n.dataset.auto){const l=$('#fm_l').value.split('\n').map(x=>x.trim()).filter(Boolean);
  if(l.some(x=>x.includes('|'))){n.value='';delete n.dataset.auto}else{n.value=l.map(x=>/^https?:\/\//i.test(x)?fmNome(x):'').join('\n');n.dataset.auto=1}}fmVer()}
 function fmSug(el){const n=$('#fw_name');if($('#fw_season')||!n||(n.value.trim()&&!n.dataset.auto)||!/^https?:\/\/.+\.(mp4|mkv|avi|mov|webm|m4v|ts|m3u8)$/i.test(el.value.trim()))return;n.value=fmNome(el.value);n.dataset.auto=1;fwSave();fwAuto()}
+/* capa, banner, sinopse, ano e gêneros pelo TMDB */
+async function fmCapa(nome,url){let f=String(url||'').split(/[?#]/)[0].split('/').pop();try{f=decodeURIComponent(f)}catch(e){}
+ const anos=(f.match(/(?:^|[^0-9a-z])(?:19|20)\d\d(?![0-9a-z])/gi)||[]).map(x=>x.slice(-4)).filter(y=>!nome.includes(y)),y=anos[anos.length-1],q='&include_adult=false&query='+encodeURIComponent(nome);
+ let l=y?(await tmF('/search/movie',q+'&primary_release_year='+y)).results||[]:[];
+ if(!l.length)l=(await tmF('/search/movie',q)).results||[];
+ const x=l.find(z=>nzs(z.title||'')==nzs(nome))||l[0];if(!x)return null;
+ const d=await tmF('/movie/'+x.id),o={};
+ if(d.poster_path)o.cover=TMI+'w500'+d.poster_path;if(d.backdrop_path)o.banner=TMI+'w780'+d.backdrop_path;
+ if(d.overview)o.synopsis=d.overview;if(d.release_date)o.year=+d.release_date.slice(0,4);
+ if((d.genres||[]).length)o.genres=d.genres.map(g=>g.name.toLowerCase()).join(', ');
+ return o}
+async function fmFaltam(){if(!admV())return;if(!TMK())tmKey();if(!TMK())return;
+ const m=$('#fm_m'),bt=$('#fm_cp'),l=(S.TA||S.T||[]).filter(t=>t.section=='movies'&&!t.cover);
+ if(!l.length){m.textContent='Todos os filmes já têm capa.';return}
+ if(!await cnAsk('Buscar a capa de '+l.length+' filme(s)?','Buscar','Cancelar'))return;
+ bt.disabled=true;let n=0,erro='';const sem=[];
+ for(let i=0;i<l.length;i++){const t=l[i];m.textContent='Buscando '+(i+1)+' de '+l.length+'…';
+  try{const c=await fmCapa(t.name,((S.L||[]).find(x=>x.title_id==t.id)||{}).url);if(!c||!c.cover){sem.push(t.name);continue}
+   const o={};Object.keys(c).forEach(k=>{if(!t[k])o[k]=c[k]});const r=await sb.from('titles').update(o).eq('id',t.id).select();
+   if(r.error||!(r.data||[]).length){erro=r.error?r.error.message:'o banco não deixou alterar';break}n++}catch(e){erro=e.message||'sem conexão';break}}
+ try{await load();draw()}catch(e){}
+ bt.disabled=false;
+ m.textContent=(erro?'Parou: '+erro+'. ':'✓ ')+n+' capa(s) colocada(s).'+(sem.length?' Não achei: '+sem.slice(0,10).join(', ')+(sem.length>10?'…':''):'')}
 const FMK='cn_filmes_lote';
 function fmPares(nomes,links){const L=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);let a=L(nomes),b=L(links);
  if(!b.length&&a.some(x=>x.includes('|'))){b=a;a=[]}else if(!a.length&&!b.some(x=>x.includes('|')))return{p:[],erro:b.length?'Falta colar os nomes.':''};
@@ -4500,23 +4546,37 @@ function fmAbrir(){if(!admV())return;const old=document.getElementById('fmlote')
  +'<label>Nomes</label><textarea id="fm_n" wrap="off" style="'+cx+'" placeholder="Nome do filme 1&#10;Nome do filme 2" oninput="delete this.dataset.auto;fmVer()"></textarea>'
  +'<label>Links</label><textarea id="fm_l" wrap="off" style="'+cx+'" placeholder="https://...&#10;https://..." oninput="fmAuto()"></textarea>'
  +'<select id="fm_a" style="width:100%"><option value="dublado">dublado</option><option value="legendado">legendado</option></select>'
- +'<label style="display:block;padding-top:8px">Se o filme já existir:</label><select id="fm_d" style="width:100%"><option value="pular">Pular</option><option value="add">Adicionar mesmo assim</option></select>'
- +'<div id="fm_m" style="padding:8px 0;font-weight:bold"></div><button type="button" id="fm_ok" class="btn" style="width:100%" onclick="fmSalvar()">Adicionar todos os filmes</button><div id="fm_pv" style="padding-top:8px"></div>';
+ +'<label style="display:block;padding-top:8px">Se o filme já existir:</label><select id="fm_d" style="width:100%"><option value="pular">Pular</option><option value="add">Adicionar mesmo assim</option><option value="link">Colocar o link no filme que já existe</option></select>'
+ +'<div id="fm_m" style="padding:8px 0;font-weight:bold"></div><button type="button" id="fm_ok" class="btn" style="width:100%" onclick="fmSalvar()">Adicionar todos os filmes</button><div style="display:flex;gap:6px;margin-top:6px"><button type="button" id="fm_cp" class="btn o" style="flex:1" onclick="fmFaltam()">Buscar capas que faltam</button><button type="button" class="btn o" onclick="tmKey()">🔑</button></div><div id="fm_pv" style="padding-top:8px"></div>';
  document.body.appendChild(d);$('#fm_n').value=s.n||'';$('#fm_l').value=s.l||'';fmVer()}
-async function fmSalvar(){if(!admV())return;const r=fmPares($('#fm_n').value,$('#fm_l').value),m=$('#fm_m'),bt=$('#fm_ok'),au=$('#fm_a').value;
+async function fmSalvar(){if(!admV())return;const r=fmPares($('#fm_n').value,$('#fm_l').value),m=$('#fm_m'),bt=$('#fm_ok'),au=$('#fm_a').value,modo=$('#fm_d').value;
  if(r.erro||!r.p.length){alert(r.erro||'Cole os nomes e os links.');return}
- const pular=$('#fm_d').value!='add',vistos=new Set(),novos=[],rep=[];r.p.forEach(x=>{const k=nzs(x.name),ja=vistos.has(k)||dupT(x.name);if(ja)rep.push(x.name);if(!ja||!pular)novos.push(x);vistos.add(k)});
- if(!novos.length){alert('Todos esses nomes já existem. Para salvar assim mesmo, escolha "Adicionar mesmo assim".');return}
- if(!await cnAsk('Adicionar '+novos.length+' filme(s)?'+(rep.length?'\n\n'+rep.length+' nome(s) repetido(s) '+(pular?'serão pulados: ':'serão adicionados mesmo assim: ')+rep.slice(0,6).join(', ')+(rep.length>6?'…':''):''),'Adicionar','Cancelar'))return;
- bt.disabled=true;let ok_=0,erro='';
+ const filmes=(S.TA||S.T||[]).filter(t=>t.section=='movies'),por=new Map(),jobs=[],rep=[];let iguais=0;
+ r.p.forEach(x=>{const k=nzs(x.name);
+  if(modo=='link'){let j=por.get(k);
+   if(!j){const t=filmes.find(f=>nzs(f.name)==k);j={name:t?t.name:x.name,tid:t?t.id:0,tem:t?(S.L||[]).filter(l=>l.title_id==t.id).map(l=>l.url):[],urls:[]};por.set(k,j);jobs.push(j);if(t)rep.push(x.name)}else rep.push(x.name);
+   if(j.tem.includes(x.url)||j.urls.includes(x.url))iguais++;else j.urls.push(x.url)}
+  else{const ja=por.has(k)||dupT(x.name);if(ja)rep.push(x.name);if(!ja||modo=='add')jobs.push({name:x.name,tid:0,tem:[],urls:[x.url]});por.set(k,1)}});
+ const l=jobs.filter(j=>j.urls.length),novos=l.filter(j=>!j.tid).length,exist=l.filter(j=>j.tid).reduce((s,j)=>s+j.urls.length,0);
+ if(!l.length){alert(modo=='link'?'Esses links já estão salvos. Nada foi adicionado.':'Todos esses nomes já existem. Escolha outra opção em "Se o filme já existir".');return}
+ const como={pular:'serão pulados',add:'serão adicionados mesmo assim',link:'terão o link juntado no mesmo filme'}[modo];
+ if(!await cnAsk('Filmes novos: '+novos+(exist?'\nLinks em filmes que já existem: '+exist:'')+(rep.length?'\n\n'+rep.length+' nome(s) repetido(s) '+como+': '+rep.slice(0,6).join(', ')+(rep.length>6?'…':''):'')+(iguais?'\n\n'+iguais+' link(s) já salvo(s) serão pulados.':''),'Adicionar','Cancelar'))return;
+ if(novos&&!TMK())tmKey();
+ bt.disabled=true;let feitos=0,nl=0,erro='',semCapa=0,tmErro='';
  /* grava do último para o primeiro: como os mais novos aparecem antes, o 1º da lista fica no topo */
- for(let i=novos.length-1;i>=0;i--){m.textContent='Salvando '+(ok_+1)+' de '+novos.length+'…';
-  try{const t=await sb.from('titles').insert({name:novos[i].name,section:'movies',rating:'Livre',audio:au,featured:false}).select().single();if(t.error){erro=t.error.message;break}
-   const l=await sb.from('links').insert({title_id:t.data.id,label:null,url:novos[i].url});if(l.error){erro=l.error.message;await sb.from('titles').delete().eq('id',t.data.id);break}ok_++}catch(e){erro=e.message||'sem conexão';break}}
+ for(let i=l.length-1;i>=0;i--){const j=l[i];m.textContent='Salvando '+(l.length-i)+' de '+l.length+'…';
+  try{let tid=j.tid;
+   if(!tid){let c=null;if(TMK()){if(!tmErro)try{c=await fmCapa(j.name,j.urls[0])}catch(e){tmErro=e.message||'erro no TMDB'}}
+    const t=await sb.from('titles').insert({...c,name:j.name,section:'movies',rating:'Livre',audio:au,featured:false}).select().single();if(t.error){erro=t.error.message;break}tid=t.data.id;if(!c||!c.cover)semCapa++}
+   const n0=j.tem.length,varios=n0+j.urls.length>1;
+   const res=await sb.from('links').insert(j.urls.map((u,x)=>({title_id:tid,label:varios?'Link '+(n0+x+1):null,url:u})));
+   if(res.error){erro=res.error.message;if(!j.tid)await sb.from('titles').delete().eq('id',tid);break}
+   if(!j.tid)feitos++;nl+=j.urls.length}catch(e){erro=e.message||'sem conexão';break}}
  try{await load();draw()}catch(e){}
  bt.disabled=false;
- if(erro){m.textContent='Parou: '+erro+'. '+ok_+' salvo(s). Escolha Pular e toque em adicionar de novo para continuar.';$('#fm_d').value='pular';return}
- try{delete localStorage[FMK]}catch(e){}$('#fm_n').value='';$('#fm_l').value='';$('#fm_pv').innerHTML='';m.textContent='✓ '+ok_+' filme(s) adicionados!'}
+ if(erro){m.textContent='Parou: '+erro+'. '+nl+' link(s) salvo(s). Escolha Pular e toque em adicionar de novo para continuar.';$('#fm_d').value='pular';return}
+ try{delete localStorage[FMK]}catch(e){}$('#fm_n').value='';$('#fm_l').value='';$('#fm_pv').innerHTML='';
+ m.textContent='✓ '+feitos+' filme(s) novo(s), '+nl+' link(s) salvo(s).'+(semCapa?' '+semCapa+' sem capa'+(tmErro?' ('+tmErro+')':'')+'.':'')}
 /* ===== excluir temporada inteira e titulo completo ===== */
 async function dTemp(tid,sn,from){
  if(!admV())return;
