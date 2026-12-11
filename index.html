@@ -4491,7 +4491,7 @@ function fmPares(nomes,links){const L=t=>String(t||'').split('\n').map(x=>x.trim
  return{p,erro:ruim<0?'':'O link '+(ruim+1)+' não começa com http.'}}
 function fmVer(){const n=$('#fm_n').value,l=$('#fm_l').value,r=fmPares(n,l);try{localStorage[FMK]=JSON.stringify({n,l})}catch(e){}
  $('#fm_m').textContent=r.erro||(r.p.length?r.p.length+' filme(s) prontos para adicionar.':'');
- $('#fm_pv').innerHTML=r.p.map((x,i)=>'<div style="padding:8px 0;border-bottom:1px solid #333"><b>'+(i+1)+'. '+esc(x.name)+'</b><div style="font-size:12px;opacity:.7;word-break:break-all">'+esc(x.url)+'</div></div>').join('')}
+ $('#fm_pv').innerHTML=r.p.map((x,i)=>'<div style="padding:8px 0;border-bottom:1px solid #333"><b>'+(i+1)+'. '+esc(x.name)+'</b>'+(dupT(x.name)?' <small style="color:#fc4">⚠ já existe</small>':'')+'<div style="font-size:12px;opacity:.7;word-break:break-all">'+esc(x.url)+'</div></div>').join('')}
 function fmAbrir(){if(!admV())return;const old=document.getElementById('fmlote');if(old)old.remove();let s={};try{s=JSON.parse(localStorage[FMK]||'{}')}catch(e){}
  const d=document.createElement('div');d.id='fmlote';d.style.cssText='position:fixed;inset:0;z-index:2147483500;background:#0e0e0e;color:#fff;overflow:auto;padding:calc(10px + env(safe-area-inset-top)) 8px calc(24px + env(safe-area-inset-bottom));box-sizing:border-box;text-align:left';
  const cx='display:block;width:100%;box-sizing:border-box;height:32vh;margin:4px 0 10px;padding:8px;font:13px/1.6 monospace;white-space:pre;overflow:auto;background:#1b1b1b;color:#fff;border:1px solid #444;border-radius:8px';
@@ -4500,13 +4500,14 @@ function fmAbrir(){if(!admV())return;const old=document.getElementById('fmlote')
  +'<label>Nomes</label><textarea id="fm_n" wrap="off" style="'+cx+'" placeholder="Nome do filme 1&#10;Nome do filme 2" oninput="delete this.dataset.auto;fmVer()"></textarea>'
  +'<label>Links</label><textarea id="fm_l" wrap="off" style="'+cx+'" placeholder="https://...&#10;https://..." oninput="fmAuto()"></textarea>'
  +'<select id="fm_a" style="width:100%"><option value="dublado">dublado</option><option value="legendado">legendado</option></select>'
+ +'<label style="display:block;padding-top:8px">Se o filme já existir:</label><select id="fm_d" style="width:100%"><option value="pular">Pular</option><option value="add">Adicionar mesmo assim</option></select>'
  +'<div id="fm_m" style="padding:8px 0;font-weight:bold"></div><button type="button" id="fm_ok" class="btn" style="width:100%" onclick="fmSalvar()">Adicionar todos os filmes</button><div id="fm_pv" style="padding-top:8px"></div>';
  document.body.appendChild(d);$('#fm_n').value=s.n||'';$('#fm_l').value=s.l||'';fmVer()}
 async function fmSalvar(){if(!admV())return;const r=fmPares($('#fm_n').value,$('#fm_l').value),m=$('#fm_m'),bt=$('#fm_ok'),au=$('#fm_a').value;
  if(r.erro||!r.p.length){alert(r.erro||'Cole os nomes e os links.');return}
- const vistos=new Set(),novos=[],rep=[];r.p.forEach(x=>{const k=nzs(x.name);if(vistos.has(k)||dupT(x.name))rep.push(x.name);else novos.push(x);vistos.add(k)});
- if(!novos.length){alert('Todos esses nomes já existem. Nada foi adicionado.');return}
- if(!await cnAsk('Adicionar '+novos.length+' filme(s)?'+(rep.length?'\n\n'+rep.length+' nome(s) repetido(s) serão pulados: '+rep.slice(0,6).join(', ')+(rep.length>6?'…':''):''),'Adicionar','Cancelar'))return;
+ const pular=$('#fm_d').value!='add',vistos=new Set(),novos=[],rep=[];r.p.forEach(x=>{const k=nzs(x.name),ja=vistos.has(k)||dupT(x.name);if(ja)rep.push(x.name);if(!ja||!pular)novos.push(x);vistos.add(k)});
+ if(!novos.length){alert('Todos esses nomes já existem. Para salvar assim mesmo, escolha "Adicionar mesmo assim".');return}
+ if(!await cnAsk('Adicionar '+novos.length+' filme(s)?'+(rep.length?'\n\n'+rep.length+' nome(s) repetido(s) '+(pular?'serão pulados: ':'serão adicionados mesmo assim: ')+rep.slice(0,6).join(', ')+(rep.length>6?'…':''):''),'Adicionar','Cancelar'))return;
  bt.disabled=true;let ok_=0,erro='';
  /* grava do último para o primeiro: como os mais novos aparecem antes, o 1º da lista fica no topo */
  for(let i=novos.length-1;i>=0;i--){m.textContent='Salvando '+(ok_+1)+' de '+novos.length+'…';
@@ -4514,7 +4515,7 @@ async function fmSalvar(){if(!admV())return;const r=fmPares($('#fm_n').value,$('
    const l=await sb.from('links').insert({title_id:t.data.id,label:null,url:novos[i].url});if(l.error){erro=l.error.message;await sb.from('titles').delete().eq('id',t.data.id);break}ok_++}catch(e){erro=e.message||'sem conexão';break}}
  try{await load();draw()}catch(e){}
  bt.disabled=false;
- if(erro){m.textContent='Parou: '+erro+'. '+ok_+' salvo(s). Toque em adicionar de novo para continuar.';return}
+ if(erro){m.textContent='Parou: '+erro+'. '+ok_+' salvo(s). Escolha Pular e toque em adicionar de novo para continuar.';$('#fm_d').value='pular';return}
  try{delete localStorage[FMK]}catch(e){}$('#fm_n').value='';$('#fm_l').value='';$('#fm_pv').innerHTML='';m.textContent='✓ '+ok_+' filme(s) adicionados!'}
 /* ===== excluir temporada inteira e titulo completo ===== */
 async function dTemp(tid,sn,from){
