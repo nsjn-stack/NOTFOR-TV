@@ -4463,12 +4463,19 @@ const cnAskPlan=it=>cnAsk('Adicionar '+it.length+' episódio(s)?\n\n'+cnSeas(it)
 async function cnSave(tid,it){const id={};for(const s of cnSeas(it)){const{data,error}=await sb.from('seasons').upsert({title_id:tid,number:s},{onConflict:'title_id,number'}).select().single();if(error)return{error};id[s]=data.id}
  return sb.from('episodes').insert(it.map(x=>({season_id:id[x.s],number:x.n,name:null,url:x.u})))}
 /* ===== vários filmes de uma vez (tela cheia) ===== */
+/* números no lugar de letras (C41nd0 = Caindo) */
+function fmLetras(f){const mix=w=>/[a-zà-ú]/i.test(w)&&/[013457]/.test(w)&&!/^(\d+(d|k|a|o|º|ª)|(mp|s|t|e)\d+)$/i.test(w);
+ const q=f.split(' ').filter(mix).join('').replace(/[^013457]/g,'').length;if(q<2)return f;
+ return f.split(' ').map(w=>{if(!mix(w))return w;let r=w.replace(/[013457]/g,d=>({0:'o',1:'i',3:'e',4:'a',5:'s',7:'t'})[d]);
+  if(r.length>3&&/ao$/i.test(r))r=r.slice(0,-2)+'ão';return r}).join(' ')}
 /* nome do filme tirado do link */
 function fmNome(u){let f=String(u).trim().replace(/[,;]+$/,'').split(/[?#]/)[0].split('/').pop();try{f=decodeURIComponent(f)}catch(e){}
  f=f.replace(/\.(mp4|mkv|avi|mov|webm|m4v|ts|m3u8)$/i,'').replace(/\.ia$/i,'').replace(/[._+]+/g,' ').replace(/[(\[{]\s*(19|20)\d\d\s*[)\]}]/g,' ').replace(/\[[^\]]*\]/g,' ');
  const t=f.search(/[\s\-(](2160p|1080p|720p|480p|360p|4k|web[ -]?dl|web[ -]?rip|blu[ -]?ray|br[ -]?rip|bd[ -]?rip|hd[ -]?rip|dvd[ -]?rip|hdtv|[xh] ?26[45]|hevc|pt[ -]?br|dublado|legendado|dual)(?![a-zà-ú0-9])/i);
  if(t>0){f=f.slice(0,t);const a=f.match(/^(.*\S)[\s\-]+((?:19|20)\d\d)\s*$/);if(a&&+a[2]<=new Date().getFullYear())f=a[1]}
  f=f.replace(/\(\s*\)/g,' ').replace(/\s+/g,' ').replace(/^[\s\-]+|[\s\-(]+$/g,'');
+ f=f.replace(/(^|[^a-zà-ú0-9])dr[a4]x(?![a-zà-ú0-9])/gi,'$1').replace(/\(\s*\)|\[\s*\]/g,' ').replace(/(\s-)+\s-\s/g,' - ').replace(/\s+/g,' ').replace(/^[\s\-]+|[\s\-]+$/g,'');
+ f=fmLetras(f);
  return f.charAt(0).toUpperCase()+f.slice(1)}
 function fmAuto(){const n=$('#fm_n');if(!n.value.trim()||n.dataset.auto){const l=$('#fm_l').value.split('\n').map(x=>x.trim()).filter(Boolean);
  if(l.some(x=>x.includes('|'))){n.value='';delete n.dataset.auto}else{n.value=l.map(x=>/^https?:\/\//i.test(x)?fmNome(x):'').join('\n');n.dataset.auto=1}}fmVer()}
