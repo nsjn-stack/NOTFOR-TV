@@ -4532,6 +4532,7 @@ function fmLetras(f){const mix=w=>/[a-zà-ú]/i.test(w)&&/[013457]/.test(w)&&!/^
   if(r.length>3&&/ao$/i.test(r))r=r.slice(0,-2)+'ão';return r}).join(' ')}
 /* nome do filme tirado do link */
 function fmNome(u){let f=String(u).trim().replace(/[,;]+$/,'').split(/[?#]/)[0].split('/').pop();try{f=decodeURIComponent(f)}catch(e){}
+ f=f.normalize('NFC').replace(/^\d{1,4}[\s._-]*(?=[^\p{L}\p{N}\s\-:',.!?&()’"])/u,'').replace(/[^\p{L}\p{N}\s\-:',.!?&()’"\[\]{}._+]+/gu,' ');
  f=f.replace(/\.(mp4|mkv|avi|mov|webm|m4v|ts|m3u8)$/i,'').replace(/\.ia$/i,'').replace(/[._+]+/g,' ').replace(/[(\[{]\s*(19|20)\d\d\s*[)\]}]/g,' ').replace(/\[[^\]]*\]/g,' ');
  const t=f.search(/[\s\-(](2160p|1080p|720p|480p|360p|4k|web[ -]?dl|web[ -]?rip|blu[ -]?ray|br[ -]?rip|bd[ -]?rip|hd[ -]?rip|dvd[ -]?rip|hdtv|[xh] ?26[45]|hevc|pt[ -]?br|dublado|legendado|dual)(?![a-zà-ú0-9])/i);
  if(t>0){f=f.slice(0,t);const a=f.match(/^(.*\S)[\s\-]+((?:19|20)\d\d)\s*$/);if(a&&+a[2]<=new Date().getFullYear())f=a[1]}
