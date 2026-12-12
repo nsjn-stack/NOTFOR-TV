@@ -4603,11 +4603,13 @@ function txRender(){const o=$('#tx_cards');if(!o)return;const fil=$('#tx_t').val
  ?'<div id="tx_c'+i+'" style="display:flex;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid #333"><span style="flex:1;word-break:break-all"><b>'+(i+1)+'.</b> '+esc(c.fn)+' <small style="opacity:.7">— '+c.ls.length+' link(s)</small></span><button type="button" class="btn o s" onclick="txOff('+i+')">✕</button></div>'
  :'<div id="tx_c'+i+'" style="margin:8px 0;padding:10px;border:1px solid #333;border-radius:10px"><div style="display:flex;gap:6px;align-items:center"><b>'+(i+1)+'.</b><input id="tx_n'+i+'" value="'+esc(c.name)+'" style="flex:1;min-width:0" oninput="txUp('+i+')"><button type="button" class="btn o s" onclick="txOff('+i+')">✕</button></div><div style="font-size:12px;opacity:.7;padding:4px 0;word-break:break-all">Arquivo: '+esc(c.fn)+'</div><div id="tx_p'+i+'" style="font-size:13px;padding:2px 0"></div><details style="padding-top:4px"><summary style="cursor:pointer;font-size:13px">▸ Ver todos os episódios</summary><div id="tx_l'+i+'" style="font-size:12px;opacity:.8;padding:6px 0;word-break:break-all;max-height:30vh;overflow:auto"></div></details><label style="font-size:12px;display:block;padding-top:6px">Temporada (só vale se os links não tiverem S01E01 ou 1x01)</label><input id="tx_s'+i+'" type="number" min="1" value="'+c.sn+'" style="width:100%" oninput="txUp('+i+')"></div>').join('');
  if(!fil)TXS.forEach((c,i)=>txUp(i));txBtn()}
+function txGrupos(fn,t){const g=[{fn,l:[]}];String(t||'').replace(/^﻿/,'').split(/\r?\n/).forEach(l=>{const m=l.match(/^\s*#{3,}\s*(.*?)\s*#*\s*$/);if(m&&m[1])g.push({fn:m[1]+'.txt',l:[]});else g[g.length-1].l.push(l)});
+ return g.filter(x=>x.l.some(z=>/https?:\/\//i.test(z))).map(x=>({fn:x.fn,ls:txLinhas(x.l.join('\n'))}))}
 async function txLer(inp){const fs=[...(inp.files||[])];inp.value='';if(!fs.length)return;const m=$('#tx_m');let ign=0,rep=0,lidos=0;
  for(const f of fs){if(!/\.txt$/i.test(f.name)){ign++;continue}
-  let ls;try{ls=txLinhas(await f.text())}catch(e){m.textContent='Não consegui ler '+f.name;continue}
-  const k=f.name+'|'+ls.length+'|'+((ls[0]||{}).u||'');if(TXS.some(c=>c.k==k)){rep++;continue}
-  TXS.push({k,fn:f.name,name:txNome(f.name),ls,sn:1,off:0});lidos++}
+  let gr;try{gr=txGrupos(f.name,await f.text())}catch(e){m.textContent='Não consegui ler '+f.name;continue}
+  for(const g of gr){const k=g.fn+'|'+g.ls.length+'|'+((g.ls[0]||{}).u||'');if(TXS.some(c=>c.k==k)){rep++;continue}
+   TXS.push({k,fn:g.fn,name:txNome(g.fn),ls:g.ls,sn:1,off:0});lidos++}}
  txRender();const tot=TXS.filter(c=>!c.off).length;
  m.textContent=lidos+' arquivo(s) novo(s). Total: '+tot+'.'+(rep?' '+rep+' repetido(s) ignorado(s).':'')+(ign?' '+ign+' que não eram .txt foram ignorados.':'')+(tot?' Pode escolher mais, ou confira e toque no botão de baixo.':'')}
 function txFilmes(){const L=TXS.filter(c=>!c.off),all=[].concat(...L.map(c=>c.ls)),nomes=all.some(x=>x.n);
@@ -4621,7 +4623,7 @@ async function txCapa(nome){const l=(await tmF('/search/tv','&include_adult=fals
  if((d.genres||[]).length)o.genres=d.genres.map(g=>g.name.toLowerCase()).join(', ');return o}
 function txAbrir(){if(!admV())return;const old=document.getElementById('txlote');if(old)old.remove();TXS.length=0;
  const d=document.createElement('div');d.id='txlote';d.style.cssText='position:fixed;inset:0;z-index:2147483500;background:#0e0e0e;color:#fff;overflow:auto;padding:calc(10px + env(safe-area-inset-top)) 8px calc(24px + env(safe-area-inset-bottom));box-sizing:border-box;text-align:left';
- d.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Importar arquivos TXT</b><button type="button" class="btn o s" onclick="$(\'#txlote\').remove()">✕ Fechar</button></div>'
+ d.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Importar arquivos TXT <small style="opacity:.6;font-weight:normal">(v3 · separa ### Nome)</small></b><button type="button" class="btn o s" onclick="$(\'#txlote\').remove()">✕ Fechar</button></div>'
  +'<div style="font-size:12px;opacity:.7;padding:6px 0">Um link por linha em cada TXT. Para escolher vários de uma vez, segure o dedo em um arquivo e toque nos outros. Você também pode tocar no botão de novo para juntar mais. Séries: cada TXT vira uma série, com o nome do arquivo (casa_grande.txt → Casa grande). Filmes: todos os links vão para a tela "Vários filmes".</div>'
  +'<label>O que são os arquivos?</label><select id="tx_t" style="width:100%" onchange="txRender()"><option value="movies">Filmes</option><option value="series">Séries (novelas, desenhos)</option><option value="anime">Animes</option></select>'
  +'<label style="display:block;padding-top:8px">Áudio (séries)</label><select id="tx_a" style="width:100%"><option value="dublado">dublado</option><option value="legendado">legendado</option></select>'
