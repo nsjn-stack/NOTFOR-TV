@@ -1475,7 +1475,7 @@ async function ad(f){
 <div class="mfg2"><select id="f_section">${secOrd().map(s=>`<option value="${s.key}" ${e.section==s.key?'selected':''}>${esc(s.label)}</option>`).join('')}</select><select id="f_rating">${['Livre','10+','12+','14+','16+','18+'].map(x=>`<option ${e.rating==x?'selected':''}>${x}</option>`).join('')}</select></div>
 <select id="f_audio"><option value="">Áudio</option>${['dublado','legendado'].map(x=>`<option ${(e.audio||(S.ed?'':'dublado'))==x?'selected':''}>${x}</option>`).join('')}</select>
 <div class="mfk"><label class="k"><input type="checkbox" id="f_featured" ${e.featured?'checked':''}> Destaque (até 3 no topo)</label><label class="k"><input type="checkbox" id="f_coff" ${e.comments_off?'checked':''}> Sem comentários</label></div>
-<div class="row" style="margin-top:6px;flex-wrap:nowrap"><button class="btn" style="flex:1" onclick="svT()">${S.ed?'Salvar alterações':'Adicionar título'}</button><button class="btn o" onclick="tmG()" title="Google Imagens">🖼</button><button class="btn o" onclick="tmKey()" title="Chave do TMDB">🔑</button></div><button type="button" class="btn o" style="width:100%;margin-top:6px" onclick="fmAbrir()">＋ Vários filmes de uma vez</button></div>`+`<div class="box sbx"><span>🔎</span><input id="t_q" placeholder="Pesquisar títulos…" oninput="tF()"></div><div class="tmw"><button type="button" class="btn o s" id="t_more" onclick="S.tAll=!S.tAll;tF()"></button></div>`+S.T.map(t=>`<div class="box tbx trw${isHid(t)?' hid':''}"><div class="trn"><b>${esc(t.name)}</b><small class="mu">${esc(lab(t.section))}${isHid(t)?' • oculto':''}</small></div>${eyeBtn(t)}<button class="btn o s" title="Travar capa e banner: o TMDB nunca troca a capa e o banner deste título" onclick="tbLock(${t.id},this)">${tbIco(tbLocked(t.id))}</button><button class="btn o s" onclick="S.ed=T(${t.id});ad();scrollTo(0,0)">Editar</button><button class="btn o s" onclick="dT(${t.id})">Apagar</button></div>`).join('');tF();
+<div class="row" style="margin-top:6px;flex-wrap:nowrap"><button class="btn" style="flex:1" onclick="svT()">${S.ed?'Salvar alterações':'Adicionar título'}</button><button class="btn o" onclick="tmG()" title="Google Imagens">🖼</button><button class="btn o" onclick="tmKey()" title="Chave do TMDB">🔑</button></div><button type="button" class="btn o" style="width:100%;margin-top:6px" onclick="fmAbrir()">＋ Vários filmes de uma vez</button><button type="button" class="btn o" style="width:100%;margin-top:6px" onclick="txAbrir()">📄 Importar arquivos TXT</button></div>`+`<div class="box sbx"><span>🔎</span><input id="t_q" placeholder="Pesquisar títulos…" oninput="tF()"></div><div class="tmw"><button type="button" class="btn o s" id="t_more" onclick="S.tAll=!S.tAll;tF()"></button></div>`+S.T.map(t=>`<div class="box tbx trw${isHid(t)?' hid':''}"><div class="trn"><b>${esc(t.name)}</b><small class="mu">${esc(lab(t.section))}${isHid(t)?' • oculto':''}</small></div>${eyeBtn(t)}<button class="btn o s" title="Travar capa e banner: o TMDB nunca troca a capa e o banner deste título" onclick="tbLock(${t.id},this)">${tbIco(tbLocked(t.id))}</button><button class="btn o s" onclick="S.ed=T(${t.id});ad();scrollTo(0,0)">Editar</button><button class="btn o s" onclick="dT(${t.id})">Apagar</button></div>`).join('');tF();
  }
  if(a=='v'){const et=S.et&&T(S.et)?S.et:S.T[0]?.id;S.et=et;
   const vq0=nzs(S.vq||''),tl=vq0?S.T.filter(t=>nzs(t.name).includes(vq0)):S.T;if(tl.length&&!tl.some(t=>t.id==S.et)){S.et=tl[0].id}const et2=S.et,qm=!vq0||(T(et2)&&nzs(T(et2).name).includes(vq0));
@@ -1698,7 +1698,7 @@ ${ty=='s'?`<div class="fwg2"><input id="fw_season" type="number" placeholder="Te
 <select id="fw_audio" onchange="fwSave()">${['dublado','legendado'].map(a=>`<option ${(d.audio||'dublado')==a?'selected':''}>${a}</option>`).join('')}</select>
 <div class="row" style="margin-top:6px"><button class="btn" style="flex:1" onclick="svW()">${d.tid?(ty=='s'?'Adicionar episódio':'Adicionar link'):'Salvar'}</button><button class="btn o" onclick="fwNew()">Limpar</button></div><div id="fw_m" class="mu" style="padding:6px 0 0"></div></div></div>
 <div id="fw_r"></div>
-<div class="fwtools">${ty=='s'?`<details class="fwdt"><summary>＋ Vários episódios de uma vez</summary><div class="mu" style="padding:2px 0 4px">Um link por linha, em ordem. Começa na Temporada e no Episódio da coluna da esquerda. Se o nome do arquivo tiver S02E03 ou 2x03, a temporada e o episódio são separados sozinhos.</div><textarea id="fw_bulk" placeholder="Cole os links, um por linha" style="min-height:90px"></textarea><button class="btn" style="width:100%" onclick="svWB()">Salvar todos os episódios</button></details>`:`<button type="button" class="btn o" style="width:100%;margin-top:6px" onclick="fmAbrir()">＋ Vários filmes de uma vez</button>`}
+<div class="fwtools">${ty=='s'?`<details class="fwdt"><summary>＋ Vários episódios de uma vez</summary><div class="mu" style="padding:2px 0 4px">Um link por linha, em ordem. Começa na Temporada e no Episódio da coluna da esquerda. Se o nome do arquivo tiver S02E03 ou 2x03, a temporada e o episódio são separados sozinhos.</div><textarea id="fw_bulk" placeholder="Cole os links, um por linha" style="min-height:90px"></textarea><button class="btn" style="width:100%" onclick="svWB()">Salvar todos os episódios</button></details>`:`<button type="button" class="btn o" style="width:100%;margin-top:6px" onclick="fmAbrir()">＋ Vários filmes de uma vez</button><button type="button" class="btn o" style="width:100%;margin-top:6px" onclick="txAbrir()">📄 Importar arquivos TXT</button>`}
 <details class="fwdt"><summary>🔎 Vídeos já postados (editar nome e link)</summary><input id="fw_ps" placeholder="Pesquisar título…" oninput="fwPs()" autocomplete="off"><div id="fw_psr"></div></details></div></div>`;
  (pipOn?_pipw.document.body:document.body).appendChild(x);if(!pipOn)fwPos(x);else x.classList.add('pip');
  const h=x.querySelector('#fwh');let dr=null;
@@ -4577,6 +4577,74 @@ async function fmSalvar(){if(!admV())return;const r=fmPares($('#fm_n').value,$('
  if(erro){m.textContent='Parou: '+erro+'. '+nl+' link(s) salvo(s). Escolha Pular e toque em adicionar de novo para continuar.';$('#fm_d').value='pular';return}
  try{delete localStorage[FMK]}catch(e){}$('#fm_n').value='';$('#fm_l').value='';$('#fm_pv').innerHTML='';
  m.textContent='✓ '+feitos+' filme(s) novo(s), '+nl+' link(s) salvo(s).'+(semCapa?' '+semCapa+' sem capa'+(tmErro?' ('+tmErro+')':'')+'.':'')}
+/* ===== importar arquivos TXT (filmes e séries) ===== */
+const TXS=[];
+function txLinhas(t){return String(t||'').replace(/^﻿/,'').split(/\r?\n/).map(x=>x.trim()).filter(x=>/https?:\/\//i.test(x)).map(x=>{const i=x.search(/https?:\/\//i);return{n:x.slice(0,i).replace(/[\s|]+$/,''),u:x.slice(i).replace(/[,;\s]+$/,'').replace(/ /g,'%20')}})}
+function txNome(fn){const f=String(fn||'').replace(/\.txt$/i,'').replace(/\b(mp4|links?|lista)\b/gi,' ').replace(/\//g,' ');return fmNome('x/'+f)}
+function txPlan(c){const cs=c.ls.map(cnEpCode),com=cs.filter(Boolean).length;
+ if(!c.ls.length)return{erro:'Nenhum link encontrado no arquivo.'};
+ if(com&&com<c.ls.length)return{erro:(c.ls.length-com)+' link(s) sem S01E01 ou 1x01 no nome. Corrija o TXT.'};
+ const it=c.ls.map((u,i)=>com?{s:cs[i].s,n:cs[i].n,u}:{s:c.sn,n:i+1,u}).sort((a,b)=>a.s-b.s||a.n-b.n);
+ const rep=it.find((x,i)=>i&&x.s==it[i-1].s&&x.n==it[i-1].n);
+ if(rep)return{erro:'Episódio T'+rep.s+' E'+rep.n+' repetido (talvez MKV e MP4). Deixe um link por episódio.'};
+ return{it,auto:!!com}}
+function txResumo(p){return p.it.length+' ep. · '+cnSeas(p.it).map(s=>{const a=p.it.filter(x=>x.s==s);return 'T'+s+' E'+a[0].n+'–E'+a[a.length-1].n}).join(' · ')+(p.auto?'':' (sem código no nome: numerado na ordem do TXT)')}
+function txUp(i){const c=TXS[i];if(!c||c.off)return;const n=$('#tx_n'+i),s=$('#tx_s'+i);if(n)c.name=n.value;if(s)c.sn=Math.max(1,+s.value||1);
+ c.p=txPlan(c);const e=$('#tx_p'+i);if(e)e.innerHTML=c.p.erro?'<span style="color:#f66">⚠ '+esc(c.p.erro)+'</span>':esc(txResumo(c.p))+(c.name.trim()&&dupT(c.name)?' <span style="color:#fc4">⚠ já existe</span>':'')}
+function txOff(i){if(!TXS[i])return;TXS[i].off=1;const e=$('#tx_c'+i);if(e)e.style.display='none'}
+function txRender(){const o=$('#tx_cards');if(!o)return;
+ o.innerHTML=TXS.map((c,i)=>'<div id="tx_c'+i+'" style="margin:8px 0;padding:10px;border:1px solid #333;border-radius:10px"><div style="display:flex;gap:6px;align-items:center"><b>'+(i+1)+'.</b><input id="tx_n'+i+'" value="'+esc(c.name)+'" style="flex:1;min-width:0" oninput="txUp('+i+')"><button type="button" class="btn o s" onclick="txOff('+i+')">✕</button></div><div style="font-size:12px;opacity:.7;padding:4px 0;word-break:break-all">Arquivo: '+esc(c.fn)+'</div><label style="font-size:12px">Temporada (só vale se os links não tiverem S01E01 ou 1x01)</label><input id="tx_s'+i+'" type="number" min="1" value="'+c.sn+'" style="width:100%" oninput="txUp('+i+')"><div id="tx_p'+i+'" style="font-size:13px;padding-top:6px"></div></div>').join('');
+ TXS.forEach((c,i)=>txUp(i))}
+async function txLer(inp){const fs=[...(inp.files||[])];inp.value='';if(!fs.length)return;const tipo=$('#tx_t').value,m=$('#tx_m');
+ const dados=[];for(const f of fs){try{dados.push({fn:f.name,ls:txLinhas(await f.text())})}catch(e){m.textContent='Não consegui ler '+f.name}}
+ if(tipo=='movies'){const all=[].concat(...dados.map(d=>d.ls)),nomes=all.some(x=>x.n);
+  if(!all.length){m.textContent='Nenhum link encontrado nos arquivos.';return}
+  $('#txlote').remove();fmAbrir();$('#fm_n').value='';delete $('#fm_n').dataset.auto;
+  $('#fm_l').value=all.map(x=>nomes?(x.n||fmNome(x.u))+' | '+x.u:x.u).join('\n');fmAuto();return}
+ TXS.length=0;dados.forEach(d=>TXS.push({fn:d.fn,name:txNome(d.fn),ls:d.ls.map(x=>x.u),sn:1,off:0}));txRender();
+ m.textContent=TXS.length+' arquivo(s) lidos. Confira os nomes e toque em adicionar.'}
+async function txCapa(nome){const l=(await tmF('/search/tv','&include_adult=false&query='+encodeURIComponent(nome))).results||[];
+ const x=l.find(z=>nzs(z.name||'')==nzs(nome))||l[0];if(!x)return null;const d=await tmF('/tv/'+x.id),o={};
+ if(d.poster_path)o.cover=TMI+'w500'+d.poster_path;if(d.backdrop_path)o.banner=TMI+'w780'+d.backdrop_path;
+ if(d.overview)o.synopsis=d.overview;if(d.first_air_date)o.year=+d.first_air_date.slice(0,4);
+ if((d.genres||[]).length)o.genres=d.genres.map(g=>g.name.toLowerCase()).join(', ');return o}
+function txAbrir(){if(!admV())return;const old=document.getElementById('txlote');if(old)old.remove();TXS.length=0;
+ const d=document.createElement('div');d.id='txlote';d.style.cssText='position:fixed;inset:0;z-index:2147483500;background:#0e0e0e;color:#fff;overflow:auto;padding:calc(10px + env(safe-area-inset-top)) 8px calc(24px + env(safe-area-inset-bottom));box-sizing:border-box;text-align:left';
+ d.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Importar arquivos TXT</b><button type="button" class="btn o s" onclick="$(\'#txlote\').remove()">✕ Fechar</button></div>'
+ +'<div style="font-size:12px;opacity:.7;padding:6px 0">Escolha um ou vários TXT com um link por linha. Filmes: todos os links vão para a tela "Vários filmes". Séries: cada TXT vira uma série, e o nome do arquivo sugere o nome.</div>'
+ +'<label>O que são os arquivos?</label><select id="tx_t" style="width:100%"><option value="movies">Filmes</option><option value="series">Séries</option><option value="anime">Animes</option></select>'
+ +'<label style="display:block;padding-top:8px">Áudio (séries)</label><select id="tx_a" style="width:100%"><option value="dublado">dublado</option><option value="legendado">legendado</option></select>'
+ +'<label style="display:block;padding-top:8px">Se a série já existir:</label><select id="tx_d" style="width:100%"><option value="pular">Pular</option><option value="add">Adicionar mesmo assim</option><option value="link">Colocar os episódios na série que já existe</option></select>'
+ +'<input type="file" id="tx_f" accept=".txt,text/plain" multiple style="display:none" onchange="txLer(this)"><button type="button" class="btn" style="width:100%;margin-top:10px" onclick="$(\'#tx_f\').click()">📄 Escolher arquivos TXT</button>'
+ +'<div id="tx_m" style="padding:8px 0;font-weight:bold"></div><div id="tx_cards"></div><button type="button" id="tx_ok" class="btn" style="width:100%;margin-top:6px" onclick="txSalvar()">Adicionar séries</button>';
+ document.body.appendChild(d)}
+async function txSalvar(){if(!admV())return;const m=$('#tx_m'),bt=$('#tx_ok'),au=$('#tx_a').value,modo=$('#tx_d').value,sec=$('#tx_t').value;
+ if(sec=='movies')return alert('Para filmes, escolha os arquivos TXT: eles abrem a tela "Vários filmes de uma vez".');
+ TXS.forEach((c,i)=>txUp(i));const L=TXS.filter(c=>!c.off);if(!L.length)return alert('Escolha os arquivos TXT primeiro.');
+ const ruins=L.filter(c=>c.p.erro||!c.name.trim());
+ if(ruins.length)return alert('Corrija antes de salvar:\n\n'+ruins.slice(0,6).map(c=>(c.name||c.fn)+': '+(c.p.erro||'falta o nome')).join('\n'));
+ const exist=k=>(S.TA||S.T||[]).find(t=>t.section!='movies'&&nzs(t.name)==k),por=new Map(),jobs=[],rep=[];let pul=0;
+ L.forEach(c=>{const k=nzs(c.name),t=exist(k);
+  if(modo=='link'){let j=por.get(k);if(!j){j={name:c.name.trim(),tid:t?t.id:0,it:[]};por.set(k,j);jobs.push(j);if(t)rep.push(c.name)}
+   c.p.it.forEach(x=>{if(!j.it.some(y=>y.s==x.s&&y.n==x.n)&&!(j.tid&&dupEps(j.tid,x.s,x.n,1).length))j.it.push(x)})}
+  else{const ja=!!t||por.has(k);if(ja)rep.push(c.name);if(ja&&modo=='pular'){pul++;return}por.set(k,1);jobs.push({name:c.name.trim(),tid:0,it:c.p.it})}});
+ const l=jobs.filter(j=>j.it.length);if(!l.length)return alert('Nada novo para adicionar. Escolha outra opção em "Se a série já existir" ou confira os arquivos.');
+ const novas=l.filter(j=>!j.tid).length,eps=l.reduce((s,j)=>s+j.it.length,0);
+ if(!await cnAsk('Séries novas: '+novas+(l.length-novas?'\nSéries que já existem (só episódios novos): '+(l.length-novas):'')+'\nEpisódios: '+eps+(rep.length?'\n\nNome repetido: '+rep.slice(0,6).join(', ')+(rep.length>6?'…':''):'')+(pul?'\n\n'+pul+' série(s) repetida(s) serão puladas.':''),'Adicionar','Cancelar'))return;
+ if(novas&&!TMK())tmKey();
+ bt.disabled=true;let feitas=0,neps=0,erro='',semCapa=0,tmErro='';
+ for(let i=l.length-1;i>=0;i--){const j=l[i];m.textContent='Salvando '+(l.length-i)+' de '+l.length+': '+j.name+'…';
+  try{let tid=j.tid;
+   if(!tid){let c=null;if(TMK()&&!tmErro)try{c=await txCapa(j.name)}catch(e){tmErro=e.message||'erro no TMDB'}
+    const t=await sb.from('titles').insert({...c,name:j.name,section:sec,rating:'Livre',audio:au,featured:false}).select().single();if(t.error){erro=t.error.message;break}tid=t.data.id;if(!c||!c.cover)semCapa++}
+   const r=await cnSave(tid,j.it);
+   if(r.error){erro=r.error.message;if(!j.tid)await sb.from('titles').delete().eq('id',tid);break}
+   if(!j.tid)feitas++;neps+=j.it.length}catch(e){erro=e.message||'sem conexão';break}}
+ try{await load();draw()}catch(e){}
+ bt.disabled=false;
+ if(erro){m.textContent='Parou: '+erro+'. '+neps+' episódio(s) salvos. Escolha Pular e adicione de novo para continuar.';$('#tx_d').value='pular';return}
+ TXS.length=0;$('#tx_cards').innerHTML='';
+ m.textContent='✓ '+feitas+' série(s) nova(s), '+neps+' episódio(s) salvos.'+(semCapa?' '+semCapa+' sem capa'+(tmErro?' ('+tmErro+')':'')+'.':'')}
 /* ===== excluir temporada inteira e titulo completo ===== */
 async function dTemp(tid,sn,from){
  if(!admV())return;
