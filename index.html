@@ -809,7 +809,19 @@ html:not(.tv) body.insearch .top .tsb{display:none}
 .pcb img{width:150px;aspect-ratio:16/9;object-fit:cover}
 .pcg.pcon{border-color:var(--nc,#ff2a1a);box-shadow:0 0 8px var(--nc,#ff2a1a)}
 </style>
-</head><body><div id="sp"><div class="w"><div class="r"></div><img src="icon-512.png" alt=""></div></div><script>setTimeout(function(){var e=document.getElementById("sp");if(e&&!e.querySelector(".spn")){var d=document.createElement("div");d.className="spn";d.innerHTML="<b>CINE NOTFOR</b><small>Carregando…</small>";e.appendChild(d)}},2500)</script><div id="app"></div>
+<style id="cn-edit-css">
+/* ===== gaveta: edição completa, por site, segurar capa ===== */
+#fw .fwhl{display:flex;gap:6px;align-items:center;font-size:12px;color:#bbb;margin-top:6px}
+#fw .fwhb{font-style:normal;font-size:10px;font-weight:700;padding:2px 8px;border-radius:99em;border:1px solid #555;background:#151515;color:#ddd}
+#fw .fwhb.ok{border-color:#ff9a00;color:#ffb84d}
+#fw .fwchs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+#fw .fwch{padding:6px 10px;border-radius:99em;border:1px solid #555;background:#151515;font-size:12px;font-weight:700}
+#fw .fwch.on{background:linear-gradient(#ff1a0f,#b00500);border-color:#ff1a0f}
+#fw .fwch.dg{border-color:#ff3b30}
+#fw .fwe .fwx{border-color:#ff3b30}
+#fw .fwhs{max-height:230px;overflow-y:auto;overscroll-behavior:contain}
+.cd,.ci{-webkit-touch-callout:none}.cd img,.ci img,.pcv{-webkit-touch-callout:none;-webkit-user-drag:none}
+</style><style id="cn-names-css">#fw .fwtr{padding:8px;margin:4px 0;border:1px solid #333;border-radius:10px;background:#151515}#fw .fwtr b{display:block;font-size:16px;margin:4px 0;word-break:break-word}#fw .fwtr .row{gap:6px;margin-top:6px}</style></head><body><div id="sp"><div class="w"><div class="r"></div><img src="icon-512.png" alt=""></div></div><script>setTimeout(function(){var e=document.getElementById("sp");if(e&&!e.querySelector(".spn")){var d=document.createElement("div");d.className="spn";d.innerHTML="<b>CINE NOTFOR</b><small>Carregando…</small>";e.appendChild(d)}},2500)</script><div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -1726,22 +1738,22 @@ function fwOpen(){
  const x=document.createElement('div');x.id='fw';if(d.min)x.classList.add('mn');const pipOn=!!(window._pipw&&!_pipw.closed);if(d.full&&!d.min&&!pipOn)x.classList.add('fl');
  const v=k=>esc(d[k]||''),so=secOrd(),sec=d.section||(ty=='f'?'movies':'series');
  x.innerHTML=`<div class="fwh" id="fwh"><b>＋ Novo ${ty=='f'?'filme':'série'}</b><span>${(window.documentPictureInPicture||window.CineApp)&&!pipOn?'<button onclick="fwPop()" title="Levar para fora do app">⧉</button>':''}${pipOn?'':`<button onclick="fwFull()" aria-label="${d.full?'Voltar ao tamanho normal':'Tela cheia'}" title="${d.full?'Tamanho normal':'Tela cheia'}">${d.full?`<svg viewBox='0 0 24 24'><path d='M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5'/></svg>`:`<svg viewBox='0 0 24 24'><path d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/></svg>`}</button>`}<button onclick="fwMin()">${d.min?'▢':'—'}</button><button onclick="fwTog()">✕</button></span></div><div class="fwb">
-${d.tid?`<div class="mu fwuse">➕ Adicionando em: <b>${esc(d.name||"")}</b> — toque em Limpar para criar um novo.</div>`:""}
+${d.tid?(d.edit?`<div class="mu fwuse">✏️ Editando: <b>${esc(d.name||"")}</b> — toque em Limpar para criar um novo.</div>`:`<div class="mu fwuse">➕ Adicionando em: <b>${esc(d.name||"")}</b> — toque em Limpar para criar um novo.</div>`):""}
 <div class="fwcols"><div class="fwcol"><div class="seg"><button class="${ty=='f'?'on':''}" onclick="fwTy('f')">Filme</button><button class="${ty=='s'?'on':''}" onclick="fwTy('s')">Série</button></div>
-<div class="nmw"><input id="fw_name" placeholder="Nome (digite para buscar a capa)" value="${v('name')}" oninput="fwSave();fwAuto()" onkeydown="if(event.key=='Enter')fwGo()"><button type="button" id="fw_lupa" onclick="fwGo()" aria-label="Buscar informações automaticamente">🔍</button></div>
+<div class="nmw"><input id="fw_name" placeholder="Nome (digite para buscar a capa)" value="${v('name')}" oninput="fwSave();fwAuto()" onkeydown="if(event.key=='Enter')fwGo()"><button type="button" id="fw_lupa" onclick="fwGo()" aria-label="Buscar informações automaticamente">🔍</button><button type="button" id="fw_trb" onclick="fwTr()" aria-label="Traduzir o nome (português e inglês)">🌐</button></div><div id="fw_tr"></div>
 <input id="fw_cover" placeholder="Link da capa" value="${v('cover')}" oninput="pvW();fwSave()">
 <input id="fw_banner" placeholder="Link do banner (opcional)" value="${v('banner')}" oninput="fwSave()">
-<input id="fw_url" placeholder="🎬 Link do vídeo" value="${v('url')}" oninput="fwSave();fmSug(this)">
+<input id="fw_url" placeholder="${d.edit?'🎬 Adicionar / trocar link (opcional)':'🎬 Link do vídeo'}" value="${v('url')}" oninput="fwSave();fmSug(this)">
 ${ty=='s'?`<div class="fwg2"><input id="fw_season" type="number" placeholder="Temporada" value="${esc(d.season||1)}" oninput="fwSave()"><input id="fw_ep" type="number" placeholder="Episódio" value="${esc(d.ep||1)}" oninput="fwSave()"><input id="fw_label" style="display:none"></div>`:`<input id="fw_label" placeholder="Nome do link (ex.: Link 1)" value="${v('label')}" oninput="fwSave()">`}</div>
 <div class="fwcol"><div class="fwtop"><div class="fwc"><div id="fw_pv" onclick="$('#fw_cover').focus()" style="${d.cover?"background-image:url('"+esc(gd(d.cover))+"')":''}">${d.cover?'':'Capa'}</div></div><div class="fwyc"><input id="fw_year" placeholder="Ano" value="${v('year')}" oninput="fwSave()"><input id="fw_country" placeholder="País" value="${v('country')}" oninput="fwSave()"></div></div>
 <textarea id="fw_synopsis" placeholder="Sinopse" oninput="fwSave()">${v('synopsis')}</textarea>
 <input id="fw_genres" placeholder="Gêneros" value="${v('genres')}" oninput="fwSave()">
 <div class="fwg2"><select id="fw_section" onchange="fwSave()">${so.map(s=>`<option value="${s.key}" ${sec==s.key?'selected':''}>${esc(s.label)}</option>`).join('')}</select><select id="fw_rating" onchange="fwSave()">${['Livre','10+','12+','14+','16+','18+'].map(r=>`<option ${(d.rating||'Livre')==r?'selected':''}>${r}</option>`).join('')}</select></div>
 <select id="fw_audio" onchange="fwSave()">${['dublado','legendado'].map(a=>`<option ${(d.audio||'dublado')==a?'selected':''}>${a}</option>`).join('')}</select>
-<div class="row" style="margin-top:6px"><button class="btn" style="flex:1" onclick="svW()">${d.tid?(ty=='s'?'Adicionar episódio':'Adicionar link'):'Salvar'}</button><button class="btn o" onclick="fwNew()">Limpar</button></div><div id="fw_m" class="mu" style="padding:6px 0 0"></div></div></div>
+<div class="row" style="margin-top:6px"><button class="btn" style="flex:1" onclick="svW()">${d.edit?'Salvar alterações':(d.tid?(ty=='s'?'Adicionar episódio':'Adicionar link'):'Salvar')}</button><button class="btn o" onclick="fwNew()">Limpar</button></div>${d.edit?'<div class="row" style="margin-top:6px"><button class="btn o dg" style="flex:1" onclick="fwDel()">🗑 Excluir título</button></div>':''}<div id="fw_m" class="mu" style="padding:6px 0 0"></div></div></div>
 <div id="fw_r"></div>
 <div class="fwtools">${ty=='s'?`<details class="fwdt"><summary>＋ Vários episódios de uma vez</summary><div class="mu" style="padding:2px 0 4px">Um link por linha, em ordem. Começa na Temporada e no Episódio da coluna da esquerda. Se o nome do arquivo tiver S02E03 ou 2x03, a temporada e o episódio são separados sozinhos.</div><textarea id="fw_bulk" placeholder="Cole os links, um por linha" style="min-height:90px"></textarea><button class="btn" style="width:100%" onclick="svWB()">Salvar todos os episódios</button></details>`:`<button type="button" class="btn o" style="width:100%;margin-top:6px" onclick="fmAbrir()">＋ Vários filmes de uma vez</button><button type="button" class="btn o" style="width:100%;margin-top:6px" onclick="txAbrir()">📄 Importar arquivos TXT</button>`}
-<details class="fwdt"><summary>🔎 Vídeos já postados (editar nome e link)</summary><input id="fw_ps" placeholder="Pesquisar título…" oninput="fwPs()" autocomplete="off"><div id="fw_psr"></div></details></div></div>`;
+<details class="fwdt"${d.edit?' open':''}><summary>🔎 Vídeos já postados (editar nome e link)</summary><input id="fw_ps" placeholder="Pesquisar título…" oninput="fwPs()" autocomplete="off"><div id="fw_psr"></div></details><details class="fwdt" ontoggle="fwHosts(this)"><summary>🌐 Vídeos por site / player (só você vê)</summary><div id="fw_hosts"></div></details><details class="fwdt"><summary>🧰 Nomes em lote</summary><div class="mu" style="padding:2px 0 4px">Tira um texto do início do nome de todos os títulos (ex.: Teleteatro).</div><input id="fw_pre" value="Teleteatro" placeholder="Texto para tirar do início" autocomplete="off"><button type="button" class="btn o" style="width:100%;margin-top:6px" onclick="fwPreCut()">✂️ Tirar do início de todos os títulos</button></details></div></div>`;
  (pipOn?_pipw.document.body:document.body).appendChild(x);if(!pipOn)fwPos(x);else x.classList.add('pip');
  const h=x.querySelector('#fwh');let dr=null;
  h.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=x.getBoundingClientRect();dr={dx:e.clientX-r.left,dy:e.clientY-r.top};h.setPointerCapture(e.pointerId)});
@@ -1752,7 +1764,7 @@ const fwMsg=t=>{const z=$('#fw_m');if(z)z.textContent=t};
 function fwPs(){const q=nzs(($('#fw_ps')||{}).value||''),o=$('#fw_psr');if(!o)return;
  if(!q){o.innerHTML='';return}
  const l=(S.TA||S.T||[]).filter(t=>nzs(t.name).includes(q)).slice(0,8);
- o.innerHTML=l.length?l.map(t=>`<div class="fwpi" onclick="fwPsOpen(${t.id})"><b>${esc(t.name)}</b><small>${t.year||''} • ${t.section=='movies'?'Filme':'Série'}</small></div>`).join(''):'<p class="mu" style="padding:0">Nada encontrado.</p>'}
+ o.innerHTML=l.length?l.map(t=>`<div class="fwpi" onclick="fwEdit(${t.id})"><b>${esc(t.name)}</b><small>${t.year||''} • ${t.section=='movies'?'Filme':'Série'}</small></div>`).join(''):'<p class="mu" style="padding:0">Nada encontrado.</p>'}
 function fwPsOpen(id){const t=(S.TA||[]).find(x=>x.id==id),o=$('#fw_psr');if(!t||!o)return;
  const mv=t.section=='movies';
  const rows=mv?S.L.filter(l=>l.title_id==id).map(l=>`<div class="fwe"><input id="pll_${l.id}" value="${esc(l.label||'')}" placeholder="Nome do link"><input id="pul_${l.id}" value="${esc(l.url||'')}" placeholder="Link"><button onclick="fwPsSave('l',${l.id})" aria-label="Salvar">💾</button></div>`)
@@ -4777,6 +4789,254 @@ async function pAdmDelT(tid){
  ['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>{clearTimeout(tm);tm=0},true));
  document.addEventListener('click',e=>{if(Date.now()-tf<900&&!(e.target.closest&&e.target.closest('#cnzoom'))){e.preventDefault();e.stopPropagation()}},true);
  document.addEventListener('contextmenu',e=>{if(isI(e))e.preventDefault()},true);
+})();
+</script>
+
+<script id="cn-edit-js">
+(function(){
+const OKRE=/(?:^|\/\/|\.)ok\.ru\//i,isOk=u=>OKRE.test(String(u||''));
+const HN={yt:'YouTube',dr:'Google Drive',ar:'Internet Archive',vm:'Vimeo',rt:'Rutube',mr:'Mail.ru',rb:'Rumble',dm:'Dailymotion',vk:'VK Video',tg:'Telegram',mp:'Vídeo .mp4',ok:'ok.ru',tk:'Tokyvideo',ot:'Outros'};
+const hostK=u=>{if(isOk(u))return'ok';try{return embed(u).k||'ot'}catch(e){return'ot'}};
+const hostB=u=>{const k=hostK(u);return `<em class="fwhb${k=='ok'?' ok':''}">${HN[k]||'Outros'}</em>`};
+const tOf=id=>(S.TA||[]).find(x=>x.id==id);
+const msg=t=>{const z=$('#fw_m');if(z)z.textContent=t};
+
+/* ---------- abrir a gaveta com TUDO do título preenchido ---------- */
+window.fwEdit=function(id){
+ const t=tOf(id);if(!t||!admV())return;
+ try{if(fwEl())fwSave()}catch(e){}
+ const mv=t.section=='movies',es=(S.E||[]).filter(e=>e.title_id==id),le=es.length?es[es.length-1]:null,k=S.fwd||{};
+ S.fwd={ty:mv?'f':'s',open:1,min:0,full:k.full||0,x:k.x,y:k.y,tid:id,edit:1,name:t.name||'',cover:t.cover||'',banner:t.banner||'',url:'',label:'',synopsis:t.synopsis||'',year:t.year||'',genres:t.genres||'',country:t.country||'',audio:t.audio||'dublado',rating:t.rating||'Livre',section:t.section||(mv?'movies':'series'),season:le?le.season:1,ep:le?le.num+1:1};
+ try{localStorage[FWK]=JSON.stringify(S.fwd)}catch(e){}
+ fwOpen()};
+/* depois de abrir em modo edição, já mostra a lista de links/episódios */
+const _fwOpen=fwOpen;
+window.fwOpen=function(){const r=_fwOpen.apply(this,arguments);try{const d=S.fwd||{};if(d.edit&&d.tid&&$('#fw_psr'))fwPsOpen(d.tid)}catch(e){}return r};
+/* em modo edição não troca Filme/Série */
+const _fwTy=fwTy;window.fwTy=function(t){if(S.fwd&&S.fwd.edit)return;return _fwTy.apply(this,arguments)};
+/* fechar a gaveta em modo edição sai do modo edição (o + volta a abrir "novo") */
+const _fwTog=fwTog;
+window.fwTog=function(){const d=S.fwd=S.fwd||fwG();
+ if(fwEl()&&d.edit){fwSave();const k=S.fwd;S.fwd={ty:k.ty,open:0,x:k.x,y:k.y,full:k.full};try{localStorage[FWK]=JSON.stringify(S.fwd)}catch(e){}fwEl().remove();return}
+ return _fwTog.apply(this,arguments)};
+
+/* ---------- lista de links / episódios (com site, apagar) ---------- */
+window.fwPsOpen=function(id){
+ const t=tOf(id),o=$('#fw_psr');if(!t||!o)return;
+ const mv=t.section=='movies',ed=!!(S.fwd&&S.fwd.edit&&S.fwd.tid==id);
+ const ls=mv?(S.L||[]).filter(l=>l.title_id==id):[],es=mv?[]:(S.E||[]).filter(e=>e.title_id==id),all=mv?ls:es;
+ const rows=mv?ls.map(l=>`<div class="fwhl">${hostB(l.url)}</div><div class="fwe"><input id="pll_${l.id}" value="${esc(l.label||'')}" placeholder="Nome do link"><input id="pul_${l.id}" value="${esc(l.url||'')}" placeholder="Link"><button onclick="fwPsSave('l',${l.id})" aria-label="Salvar">💾</button><button class="fwx" onclick="fwRowDel('l',${l.id})" aria-label="Apagar">🗑</button></div>`)
+  :es.map(e=>`<div class="fwhl">T${e.season}·E${e.num} ${hostB(e.url)}</div><div class="fwe"><input id="pue_${e.id}" value="${esc(e.url||'')}" placeholder="Link"><button onclick="fwPsSave('e',${e.id})" aria-label="Salvar">💾</button><button class="fwx" onclick="fwRowDel('e',${e.id})" aria-label="Apagar">🗑</button></div>`);
+ const dup=all.some(x=>isOk(x.url))&&all.some(x=>!isOk(x.url));
+ o.innerHTML=(ed?'':`<div class="fwpb"><button class="btn o s" onclick="fwPs()">← Voltar</button><button class="btn o s" onclick="fwUse(${id})">➕ Adicionar ${mv?'link':'episódios'} aqui</button></div><div class="nmw"><input id="psn" value="${esc(t.name)}" placeholder="Nome do título"><button type="button" onclick="fwPsName(${id})" aria-label="Salvar nome">💾</button></div>`)
+  +(dup?`<div class="fwpb"><button class="btn o s dg" onclick="fwOkClean(${id})">🧹 Remover o link do ok.ru (já tem outro site)</button></div>`:'')
+  +`<div class="fwel">${rows.join('')||'<p class="mu" style="padding:0">Sem links ainda.</p>'}</div>`};
+
+/* apagar um link / episódio */
+window.fwRowDel=async function(k,id){
+ if(!admV())return;const tb=k=='l'?'links':'episodes',x=(k=='l'?S.L:S.E).find(z=>z.id==id);
+ if(!await cnAsk('Apagar '+(k=='l'?'este link':'este episódio'+(x?' (T'+x.season+' • E'+x.num+')':''))+'?\n\n'+((x&&x.url)||'').slice(0,80)+'\n\nNão dá para desfazer.','Apagar','Cancelar'))return;
+ const r=await sb.from(tb).delete().eq('id',id).select();if(!ok(r))return;
+ if(!r.data||!r.data.length)return alert('O banco não apagou (permissão?).');
+ await load();const d=S.fwd||{};if(d.tid)fwPsOpen(d.tid);msg('✓ Apagado.')};
+
+/* ---------- excluir o título inteiro (pela gaveta) ---------- */
+window.fwDel=async function(){
+ const d=S.fwd||{};if(!admV()||!d.tid)return;const tid=d.tid,t=tOf(tid)||{};
+ if(!await cnAsk('Apagar "'+(t.name||d.name||'este título')+'" por completo, com todos os episódios e links?\n\nNão dá para desfazer.','Apagar título','Cancelar'))return;
+ if(!ok(await sb.from('titles').delete().eq('id',tid)))return;
+ await load();
+ if((S.TA||[]).some(x=>x.id==tid))return alert('O banco não apagou o título (permissão?).');
+ fwNew();
+ if(S.tab=='play')go('home');else draw();
+ setTimeout(()=>msg('✓ Título apagado.'),80)};
+
+/* ---------- trocar link do ok.ru ao adicionar outro site ---------- */
+const afterSave=tid=>{if(S.tab=='play'){const c=S.cur;if(c&&c.t&&c.t.id==tid)play(tid,c.e?c.e.id:0)}else draw()};
+window.svW=async function(){
+ const g=k=>(($('#fw_'+k)||{}).value||'').trim(),m=$('#fw_m'),d=S.fwd||{},url=g('url');
+ fwSave();m.textContent='Salvando…';
+ try{let tid=d.tid,note='',ty=d.ty||'f';
+  if(d.edit&&tid){
+   const o={section:g('section'),rating:g('rating'),audio:g('audio')||null};
+   FL.forEach(k=>o[k]=g(k)||null);o.year=+o.year||null;o.cover=gd(o.cover);o.banner=gd(o.banner);
+   if(!o.name){m.textContent='Informe o nome.';return}
+   if(dupT(o.name,tid)&&!await askDupT(o.name)){m.textContent='';return}
+   const r=await sb.from('titles').update(o).eq('id',tid).select();
+   if(r.error){m.textContent=r.error.message;return}
+   if(!r.data||!r.data.length){m.textContent='O banco não aceitou a alteração (permissão?).';return}
+   ty=o.section=='movies'?'f':'s';
+  }else if(!tid){
+   const name=g('name');if(!name){m.textContent='Informe o nome.';return}
+   if(dupT(name)&&!await askDupT(name)){m.textContent='';return}
+   const o={section:g('section'),rating:g('rating'),audio:g('audio')||null,featured:false};
+   FL.forEach(k=>o[k]=g(k)||null);o.year=+o.year||null;o.cover=gd(o.cover);o.banner=gd(o.banner);
+   const r=await sb.from('titles').insert(o).select().single();if(r.error){m.textContent=r.error.message;return}tid=r.data.id;fwSet({tid})}
+  try{const dd=S.fwd||{};if(tid&&Array.isArray(dd.cast)&&dd.cast.length&&!castGet(tid).length&&tbNorm(dd.castName)==tbNorm(g('name'))){const v=JSON.stringify(dd.cast),{error:ce}=await sb.from('settings').upsert({key:'cast_'+tid,value:v});if(!ce)S.set['cast_'+tid]=v}}catch(e){}
+  if(url){
+   if(ty=='f'){
+    const okl=!isOk(url)?(S.L||[]).find(l=>l.title_id==tid&&isOk(l.url)):null,lb=g('label')||null;
+    const r=okl?await sb.from('links').update({url,label:lb||okl.label||null}).eq('id',okl.id).select():await sb.from('links').insert({title_id:tid,label:lb,url});
+    if(r.error){m.textContent=r.error.message;return}
+    if(okl){if(!r.data||!r.data.length){m.textContent='O banco não aceitou a troca (permissão?).';return}note=' O link do ok.ru foi substituído pelo novo.'}}
+   else{
+    const sn=+g('season')||1,en=+g('ep')||1;
+    const oke=!isOk(url)?(S.E||[]).find(e=>e.title_id==tid&&e.season==sn&&e.num==en&&isOk(e.url)):null;
+    if(oke){const r=await sb.from('episodes').update({url}).eq('id',oke.id).select();if(r.error){m.textContent=r.error.message;return}
+     if(!r.data||!r.data.length){m.textContent='O banco não aceitou a troca (permissão?).';return}
+     note=' O link do ok.ru do episódio foi substituído.';fwSet({ep:en+1,url:''})}
+    else{
+     if(!await askDupEps(dupEps(tid,sn,en,1),sn)){m.textContent='';return}
+     const{data:se,error}=await sb.from('seasons').upsert({title_id:tid,number:sn},{onConflict:'title_id,number'}).select().single();if(error){m.textContent=error.message;return}
+     const r=await sb.from('episodes').insert({season_id:se.id,number:en,name:null,url});if(r.error){m.textContent=r.error.message;return}
+     fwSet({ep:en+1,url:''})}}}
+  await load();
+  if(d.edit&&tid){afterSave(tid);fwEdit(tid);setTimeout(()=>msg('✓ Salvo.'+note),60);return}
+  if(S.tab=='admin'||S.tab=='home')draw();
+  if(ty=='f'||!url){fwNew();setTimeout(()=>msg('✓ Adicionado!'+note),50)}
+  else{fwOpen();setTimeout(()=>msg('✓ Episódio salvo.'+note+' Cole o link do próximo.'),50)}
+ }catch(e){m.textContent=e.message||'Erro ao salvar.'}};
+
+/* mesma regra nos outros lugares que adicionam link/episódio */
+window.svL=async function(){const u=$('#l_u').value.trim();if(!u)return alert('Informe o link.');
+ const lb=$('#l_l').value.trim()||null,okl=!isOk(u)?(S.L||[]).find(l=>l.title_id==S.et&&isOk(l.url)):null;
+ const r=okl?await sb.from('links').update({url:u,label:lb||okl.label||null}).eq('id',okl.id):await sb.from('links').insert({title_id:S.et,label:lb,url:u});
+ if(ok(r)){await load();ad()}};
+const _svE=svE;
+window.svE=async function(){
+ const u=(($('#e_u')||{}).value||'').trim();
+ if(u&&!isOk(u)){const sn=+$('#e_s').value||1,en=+$('#e_n').value||1,au=($('#e_au')||{}).value||'';
+  const oke=(S.E||[]).find(e=>e.title_id==S.et&&e.season==sn&&e.num==en&&isOk(e.url)&&(!au||eAud(e)==au));
+  if(oke){const r=await sb.from('episodes').update({url:u,name:(($('#e_m')||{}).value||'').trim()||oke.name||null}).eq('id',oke.id).select();
+   if(ok(r)){if(!r.data||!r.data.length)return alert('O banco não aceitou a troca (permissão?).');await load();ad()}return}}
+ return _svE.apply(this,arguments)};
+/* vários episódios (gaveta, aba Admin e página do vídeo): troca o do ok.ru em vez de duplicar */
+const okRepl=(tid,x,au)=>!isOk(x.u)?(S.E||[]).find(e=>e.title_id==tid&&e.season==x.s&&e.num==x.n&&isOk(e.url)&&(!au||eAud(e)==au)):null;
+const _cnDup=cnDup,_cnSave=cnSave;
+window.cnDup=async function(tid,it){const au=window.CN_AU||'';
+ for(const s of cnSeas(it)){const ex=it.filter(x=>x.s==s&&dupEps(tid,s,x.n,1).length&&!okRepl(tid,x,au)).map(x=>x.n);if(!await askDupEps(ex,s))return false}return true};
+window.cnSave=async function(tid,it,au){
+ const rep=[],ins=[];it.forEach(x=>{const e=okRepl(tid,x,au);if(e)rep.push({id:e.id,u:x.u});else ins.push(x)});
+ for(const r of rep){const q=await sb.from('episodes').update({url:r.u}).eq('id',r.id).select();if(q.error)return{error:q.error};if(!q.data||!q.data.length)return{error:{message:'O banco não aceitou a troca do link do ok.ru (permissão?).'}}}
+ if(rep.length)setTimeout(()=>{const z=$('#fw_m');if(z)z.textContent+=' ('+rep.length+' link(s) do ok.ru substituído(s))'},400);
+ if(!ins.length)return{data:[],error:null};
+ return _cnSave.call(this,tid,ins,au)};
+
+/* ---------- limpar ok.ru quando já existe outro site ---------- */
+function okPlan(only){const lk=[],ep=[],tt=new Set(),gl=new Map(),ge=new Map();
+ (S.L||[]).forEach(l=>{if(only&&l.title_id!=only)return;if(!gl.has(l.title_id))gl.set(l.title_id,[]);gl.get(l.title_id).push(l)});
+ gl.forEach((a,tid)=>{if(a.some(x=>isOk(x.url))&&a.some(x=>!isOk(x.url))){a.filter(x=>isOk(x.url)).forEach(x=>lk.push(x.id));tt.add(+tid)}});
+ (S.E||[]).forEach(e=>{if(only&&e.title_id!=only)return;const k=e.title_id+'|'+e.season+'|'+e.num+'|'+eAud(e);if(!ge.has(k))ge.set(k,[]);ge.get(k).push(e)});
+ ge.forEach(a=>{if(a.some(x=>isOk(x.url))&&a.some(x=>!isOk(x.url))){a.filter(x=>isOk(x.url)).forEach(x=>ep.push(x.id));tt.add(a[0].title_id)}});
+ return{lk,ep,tt}}
+async function okRun(p){
+ for(const[tb,ids]of[['links',p.lk],['episodes',p.ep]])for(let i=0;i<ids.length;i+=100){
+  const r=await sb.from(tb).delete().in('id',ids.slice(i,i+100)).select();if(!ok(r))return false;
+  if(!r.data||r.data.length<ids.slice(i,i+100).length){alert('O banco não apagou tudo (permissão?).');await load();return false}}
+ await load();return true}
+window.fwOkClean=async function(id){
+ if(!admV())return;const p=okPlan(id),n=p.lk.length+p.ep.length;
+ if(!n)return alert('Este título não tem link do ok.ru junto com outro site.');
+ if(!await cnAsk('Apagar '+n+' link(s) do ok.ru deste título? Ele já tem o mesmo vídeo em outro site.\n\nNão dá para desfazer.','Apagar ok.ru','Cancelar'))return;
+ if(await okRun(p)){fwPsOpen(id);msg('✓ ok.ru removido.');afterSaveSoft(id)}};
+window.fwOkAll=async function(){
+ if(!admV())return;const p=okPlan(),n=p.lk.length+p.ep.length;
+ if(!n)return alert('Nenhum título tem ok.ru junto com outro site.');
+ const nm=[...p.tt].slice(0,6).map(i=>(tOf(i)||{}).name).filter(Boolean);
+ if(!await cnAsk('Achei '+p.tt.size+' título(s) com ok.ru e outro site ao mesmo tempo.\nVou apagar '+n+' link(s) do ok.ru e deixar o outro.\n\n'+nm.join('\n')+(p.tt.size>6?'\n…':'')+'\n\nNão dá para desfazer.','Apagar ok.ru','Cancelar'))return;
+ if(await okRun(p)){fwxHR();msg('✓ '+n+' link(s) do ok.ru removido(s).');if(S.tab!='play')draw()}};
+function afterSaveSoft(){if(S.tab!='play')draw()}
+
+/* ---------- ver os vídeos por site / player (só admin) ---------- */
+function hostStats(){const m=new Map(),add=(tid,u)=>{const k=hostK(u);if(!m.has(k))m.set(k,new Map());const mm=m.get(k);mm.set(tid,(mm.get(tid)||0)+1)};
+ (S.L||[]).forEach(l=>add(l.title_id,l.url));(S.E||[]).forEach(e=>add(e.title_id,e.url));return m}
+function fwxHR(){const o=$('#fw_hosts');if(!o)return;
+ if(!admV()){o.innerHTML='';return}
+ const st=hostStats(),sel=S.fwxh||'',p=okPlan(),ks=[...st.keys()].sort((a,b)=>st.get(b).size-st.get(a).size);
+ let h='<div class="fwchs">'+ks.map(k=>`<button type="button" class="fwch${sel==k?' on':''}" onclick="fwHostSel('${k}')">${esc(HN[k]||k)} · ${st.get(k).size}</button>`).join('')+(p.tt.size?`<button type="button" class="fwch dg${sel=='_dup'?' on':''}" onclick="fwHostSel('_dup')">⚠ ok.ru + outro · ${p.tt.size}</button>`:'')+'</div>';
+ if(!ks.length)h+='<p class="mu" style="padding:0">Sem vídeos ainda.</p>';
+ if(sel){const ids=sel=='_dup'?[...p.tt]:[...((st.get(sel)||new Map()).keys())],ts=ids.map(tOf).filter(Boolean).sort((a,b)=>String(a.name).localeCompare(String(b.name),'pt-BR'));
+  h+=`<div class="fwhs">${ts.slice(0,80).map(t=>{const n=sel=='_dup'?'':(st.get(sel).get(t.id)||0);return `<div class="fwpi" onclick="fwEdit(${t.id})"><b>${esc(t.name)}</b><small>${t.section=='movies'?'Filme':'Série'}${n?' • '+n+' vídeo(s)':''}</small></div>`}).join('')||'<p class="mu" style="padding:0">Nenhum título.</p>'}${ts.length>80?`<p class="mu" style="padding:4px 0">Mostrando 80 de ${ts.length}.</p>`:''}</div>`}
+ if(p.tt.size)h+=`<div class="fwpb"><button class="btn o s dg" onclick="fwOkAll()">🧹 Tirar o ok.ru de ${p.tt.size} título(s) que já têm outro site</button></div>`;
+ o.innerHTML=h}
+window.fwHosts=function(d){if(d&&!d.open)return;fwxHR()};
+window.fwHostSel=function(k){S.fwxh=S.fwxh==k?'':k;fwxHR()};
+
+/* ---------- segurar na capa abre a gaveta preenchida ---------- */
+let tm=0,sx=0,sy=0,fired=0;
+const idOf=e=>{const t=e.target;if(!t||!t.closest||!admV())return 0;
+ if(t.closest('input,textarea,select,#fw,#cnzoom,.eye,#cnask'))return 0;
+ const c=t.closest('.cd,.ci');
+ if(c){let id=c.dataset&&c.dataset.tid;if(!id){const m=(c.getAttribute('onclick')||'').match(/play\((\d+)/);id=m&&m[1]}return id?+id:0}
+ if(t.closest('.hd2 .pcv,.hd2 .pcn')&&S.cur&&S.cur.t)return S.cur.t.id;
+ return 0};
+document.addEventListener('pointerdown',e=>{clearTimeout(tm);tm=0;if(e.pointerType=='mouse'&&e.button!==0)return;const id=idOf(e);if(!id)return;sx=e.clientX;sy=e.clientY;
+ tm=setTimeout(()=>{tm=0;fired=Date.now();try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}fwEdit(id)},500)},true);
+document.addEventListener('pointermove',e=>{if(tm&&Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>10){clearTimeout(tm);tm=0}},true);
+['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>{clearTimeout(tm);tm=0},true));
+document.addEventListener('click',e=>{if(Date.now()-fired<900){e.preventDefault();e.stopPropagation()}},true);
+document.addEventListener('contextmenu',e=>{if(idOf(e))e.preventDefault()},true);
+})();
+</script>
+
+<script id="cn-names-js">
+(function(){
+const msg=m=>{const z=$('#fw_m');if(z)z.textContent=m};
+/* ===== tirar um texto do início do nome (Teleteatro) em todos os títulos ===== */
+window.fwPreCut=async function(){
+ if(!admV())return;
+ const raw=((($('#fw_pre')||{}).value)||'').trim();if(!raw)return alert('Escreva o texto que quer tirar do início (ex.: Teleteatro).');
+ const re=new RegExp('^\\s*'+raw.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\p{N}])\\s*[-\u2013\u2014:|.]*\\s*','iu');
+ const all=S.TA||[],ch=[];
+ all.forEach(t=>{const n=String(t.name||'');if(!re.test(n))return;let v=n.replace(re,'').trim();if(!v)return;v=v.charAt(0).toUpperCase()+v.slice(1);if(v!==n)ch.push({id:t.id,from:n,to:v})});
+ if(!ch.length)return alert('Nenhum título começa com "'+raw+'".');
+ const ids=new Set(ch.map(c=>c.id)),have=new Set(all.filter(t=>!ids.has(t.id)).map(t=>nzs(t.name))),seen=new Set();let igual=0;
+ ch.forEach(c=>{const k=nzs(c.to);if(have.has(k)||seen.has(k))igual++;seen.add(k)});
+ if(!await cnAsk('Tirar "'+raw+'" do início de '+ch.length+' título(s)?\n\n'+ch.slice(0,5).map(c=>c.from+'  →  '+c.to).join('\n')+(ch.length>5?'\n…':'')+(igual?'\n\nAtenção: '+igual+' ficarão com nome igual ao de outro título.':'')+'\n\nNão dá para desfazer.','Tirar do início','Cancelar'))return;
+ let okN=0,bad=0;
+ for(let i=0;i<ch.length;i+=8){const part=ch.slice(i,i+8);msg('Renomeando '+Math.min(i+8,ch.length)+' de '+ch.length+'…');
+  const rs=await Promise.all(part.map(c=>sb.from('titles').update({name:c.to}).eq('id',c.id).select().then(r=>r,e=>({error:e}))));
+  rs.forEach(r=>{if(!r.error&&r.data&&r.data.length)okN++;else bad++})}
+ await load();
+ if(S.tab=='play'){}else draw();
+ try{const d=S.fwd||{};if(d.edit&&d.tid&&fwEl())fwEdit(d.tid)}catch(e){}
+ setTimeout(()=>msg('✓ '+okN+' título(s) renomeado(s).'+(bad?' '+bad+' não aceito(s) pelo banco (permissão?).':'')),80)};
+
+/* ===== traduzir o nome (português ⇄ inglês) ===== */
+const PTW=new Set('o a os as um uma uns umas de do da dos das em no na nos nas e que com para por pra meu minha seu sua eu te voce você amo nao não mais muito ele ela nós eles elas está são foi quando onde como sem sobre entre depois antes sempre nunca vida amor noite dia casa homem mulher menina menino filho filha pai mae mãe ao aos'.split(' '));
+const ENW=new Set("the of and to in is my you your i me we he she it they love with for on at be are was were not from by his her our their who what when where how night day house man woman life girl boy son daughter father mother it's i'm".split(' '));
+const trLang=s=>{let p=/[ãõçáéíóúâêôà]/i.test(s)?3:0,e=0;s.toLowerCase().split(/[^a-zà-ú']+/).filter(Boolean).forEach(w=>{if(PTW.has(w))p++;if(ENW.has(w))e++});return e>p?'en':'pt'};
+const SM=new Set('a o as os um uma uns umas de do da dos das e em no na nos nas por para com ao aos à às the of and in on at to an for or but'.split(' '));
+const trCase=s=>(s===s.toUpperCase()?s.toLowerCase():s).trim().split(/\s+/).map((w,i)=>{const l=w.toLowerCase();if(i>0&&SM.has(l))return l;return w.charAt(0).toUpperCase()+(w.length>3&&w===w.toUpperCase()?w.slice(1).toLowerCase():w.slice(1))}).join(' ');
+async function trTmdb(q,to){
+ const k=localStorage.cn_tmdb||'';if(!k)return null;
+ const get=async(p,l,x)=>{const h={};let u='https://api.themoviedb.org/3'+p+'?language='+l+(x||'');if(k.length>40)h.Authorization='Bearer '+k;else u+='&api_key='+encodeURIComponent(k);const r=await fetch(u,{headers:h});if(!r.ok)throw new Error('tmdb '+r.status);return r.json()};
+ try{const key=nzs(q),d=await get('/search/multi','pt-BR','&include_adult=false&query='+encodeURIComponent(q));
+  const x=(d.results||[]).filter(z=>z.media_type=='movie'||z.media_type=='tv').find(z=>[z.title,z.name,z.original_title,z.original_name].some(v=>v&&nzs(v)==key));
+  if(!x)return null;
+  const det=await get('/'+x.media_type+'/'+x.id,to=='en'?'en-US':'pt-BR'),r=(det.title||det.name||'').trim();
+  if(!r||nzs(r)==key||/[^\u0000-\u024F\s]/.test(r))return null;return r}catch(e){return null}}
+async function trMT(q,from,to){
+ const L={pt:'pt-BR',en:'en'},r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(q)+'&langpair='+encodeURIComponent(L[from]+'|'+L[to]));
+ if(!r.ok)throw new Error('Tradutor indisponível ('+r.status+').');
+ const j=await r.json();let s=j&&j.responseData&&j.responseData.translatedText;
+ if(!s||/MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(s)||(j.responseStatus&&j.responseStatus!=200))throw new Error('O tradutor grátis atingiu o limite de hoje. Tente mais tarde.');
+ return s.replace(/&#39;|&apos;/g,"'").replace(/&quot;/g,'"').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>')}
+window.fwTr=async function(mode){
+ const n=$('#fw_name'),o=$('#fw_tr');if(!n||!o)return;
+ let q=n.value.trim(),from;
+ if(mode=='flip'&&S.fwtr){q=S.fwtr.q;from=S.fwtr.to}else{if(!q)return alert('Digite o nome primeiro.');from=trLang(q)}
+ const to=from=='pt'?'en':'pt',nm={pt:'Português',en:'Inglês'};
+ o.innerHTML='<p class="mu" style="padding:0">🌐 Traduzindo…</p>';
+ try{let res=await trTmdb(q,to),src='título oficial do TMDB';
+  if(!res){res=trCase(await trMT(q,from,to));src='tradução automática'}
+  S.fwtr={q,from,to,res};
+  const fl=`<button type="button" class="btn o s" onclick="fwTr('flip')">⇄ Inverter</button><button type="button" class="btn o s" onclick="fwTrX()">✕</button>`;
+  if(nzs(res)==nzs(q)){o.innerHTML=`<div class="fwtr"><div class="mu" style="padding:0">Não achei uma tradução diferente de "${esc(q)}".</div><div class="row">${fl}</div></div>`;return}
+  o.innerHTML=`<div class="fwtr"><div class="mu" style="padding:0">🌐 ${nm[from]} → ${nm[to]} (${src})</div><b>${esc(res)}</b><div class="row"><button type="button" class="btn s" onclick="fwTrUse()">Usar este nome</button>${fl}</div></div>`
+ }catch(e){o.innerHTML='<p class="mu" style="padding:0">'+esc(e.message||'Não consegui traduzir.')+'</p>'}};
+window.fwTrX=function(){const o=$('#fw_tr');if(o)o.innerHTML=''};
+window.fwTrUse=function(){const n=$('#fw_name'),r=S.fwtr&&S.fwtr.res;if(!n||!r)return;n.value=r;fwSave();fwTrX();msg('Nome trocado no campo. Toque em '+((S.fwd||{}).edit?'Salvar alterações':'Salvar')+' para gravar.')};
 })();
 </script>
 </body></html>
