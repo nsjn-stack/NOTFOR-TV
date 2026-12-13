@@ -797,6 +797,17 @@ html:not(.tv) body.insearch .top .tsb{display:none}
 .cgs{padding:0 14px 8px}
 .cgf{display:flex;flex-wrap:wrap;gap:8px;padding:4px 14px 12px}
 .cgf select{width:auto;flex:1 1 42%;min-width:0;margin:0;border-radius:99em;background:#050000;border:1.5px solid var(--nc,#ff2a1a);padding:9px 12px;font-size:13px;box-shadow:0 0 calc(6px*var(--ni,1)) rgba(var(--nr,255,42,26),.6)}
+
+.pcrow{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;-webkit-overflow-scrolling:touch}
+.pcit{flex:none;width:92px;background:none;border:0;padding:0;color:#fff;text-align:left}
+.pcit img{width:92px;aspect-ratio:2/3;object-fit:cover;border-radius:8px;display:block}
+.pcit small{display:block;font-size:11px;line-height:1.25;margin-top:3px;opacity:.85}
+.pcno{display:flex;width:92px;aspect-ratio:2/3;align-items:center;justify-content:center;background:#111;border-radius:8px;font-size:11px;opacity:.7}
+.pcg{flex:none;padding:0;border:2px solid transparent;border-radius:9px;background:none}
+.pcg img{display:block;border-radius:7px}
+.pcp img{width:84px;aspect-ratio:2/3;object-fit:cover}
+.pcb img{width:150px;aspect-ratio:16/9;object-fit:cover}
+.pcg.pcon{border-color:var(--nc,#ff2a1a);box-shadow:0 0 8px var(--nc,#ff2a1a)}
 </style>
 </head><body><div id="sp"><div class="w"><div class="r"></div><img src="icon-512.png" alt=""></div></div><script>setTimeout(function(){var e=document.getElementById("sp");if(e&&!e.querySelector(".spn")){var d=document.createElement("div");d.className="spn";d.innerHTML="<b>CINE NOTFOR</b><small>Carregando…</small>";e.appendChild(d)}},2500)</script><div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -3569,6 +3580,7 @@ function cnInput(msg,val,okT){return new Promise(res=>{const old=document.getEle
 async function rnTitle(tid){if(!admV())return;const t=T(tid);if(!t)return;const v=await cnInput('Novo nome do vídeo:',t.name,'Salvar');if(v===null)return;const n=v.trim();if(!n||n==t.name)return;if(ok(await sb.from('titles').update({name:n}).eq('id',tid))){await load();const c=S.cur;play(tid,c&&c.e?c.e.id:0)}}
 function pAdmEd(){const c=S.cur;if(!c||!admV())return'';const{t,e,es}=c,cs=e?e.season:(es[0]?es[0].season:1),list=es.filter(x=>x.season==cs),nx=list.length?Math.max(...list.map(x=>x.num))+1:1;
  return `<details class="box" id="padm" style="margin:10px 14px"><summary><b>⚙ Editar aqui (só ADM)</b></summary>
+ ${pcH(t)}
  <div class="mu" style="padding:6px 0">Tipo e áudio do título</div>
  <div class="row" style="gap:6px;flex-wrap:wrap"><select id="pa_sec" style="flex:1;min-width:120px">${S.secs.map(s=>`<option value="${esc(s.key)}"${s.key==t.section?' selected':''}>${esc(s.label)}</option>`).join('')}</select><select id="pa_aud" style="flex:1;min-width:120px"><option value="">Áudio</option>${['dublado','legendado'].map(a=>`<option${(t.audio||'')==a?' selected':''}>${a}</option>`).join('')}</select><button class="btn s" onclick="pAdmT(${t.id})">Salvar tipo</button></div>
  ${list.length?`<div class="mu" style="padding:10px 0 4px">Episódios da temporada ${cs}: nome e link</div>${list.map(x=>`<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px"><b style="flex:none">E${x.num}</b><input id="pe_n${x.id}" placeholder="Nome (opcional)" value="${esc(x.name||'')}" style="flex:1;min-width:110px;margin:0"><input id="pe_u${x.id}" placeholder="Link do vídeo" value="${esc(x.url||'')}" style="flex:2;min-width:150px;margin:0"><button class="btn o s" onclick="pAdmEp(${x.id})">Salvar</button><button class="btn o s" onclick="cpEp(${x.id})">Copiar</button></div>`).join('')}`:`<div class="mu" style="padding:10px 0 4px">Link do vídeo</div>${vids(t).map((x,i)=>`<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px"><b style="flex:none">${esc(x.label||'Link '+(i+1))}</b><input id="pl_u${x.id}" placeholder="Link do vídeo" value="${esc(x.url||'')}" style="flex:1;min-width:150px;margin:0"><button class="btn o s" onclick="pAdmLk(${x.id})">Salvar</button><button class="btn o s" onclick="cpLk(${x.id})">Copiar</button></div>`).join('')||'<div class="mu">Este título ainda não tem link.</div>'}`}
@@ -3578,6 +3590,32 @@ function pAdmEd(){const c=S.cur;if(!c||!admV())return'';const{t,e,es}=c,cs=e?e.s
  <button class="btn s" style="margin-top:6px" onclick="pAdmBulk(${t.id})">Adicionar episódios</button>
  <div class="mu" style="padding:14px 0 4px">Apagar</div>
  <div class="row" style="gap:6px">${list.length?`<button class="btn o s dg" onclick="dTemp(${t.id},${cs},'p')">🗑 Excluir temporada ${cs}</button>`:''}<button class="btn o s dg" onclick="pAdmDelT(${t.id})">🗑 Apagar título completo</button></div></details>`}
+/* ===== capa e banner: ajustar no player (links, TMDB ou Google) ===== */
+const pcH=t=>`<div class="mu" style="padding:6px 0">Capa e banner</div>
+ <div class="row" style="gap:8px;align-items:flex-start;flex-wrap:nowrap"><div id="pc_pc" style="width:74px;flex:none;aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:#111;border:1px solid #333">${im(t.cover,'S')}</div><div id="pc_pb" style="flex:1;min-width:0;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#111;border:1px solid #333">${im(t.banner,'M')}</div></div>
+ <input id="pc_c" placeholder="Link da capa" value="${esc(t.cover||'')}" oninput="pcPv()" style="margin:8px 0 0">
+ <input id="pc_b" placeholder="Link do banner" value="${esc(t.banner||'')}" oninput="pcPv()" style="margin:6px 0 0">
+ <div class="row" style="gap:6px;margin-top:6px"><button class="btn s" onclick="pcSave(${t.id})">Salvar capa e banner</button><button class="btn o s" onclick="pcClear()">Limpar</button></div>
+ <div class="mu" style="padding:10px 0 4px">Procurar outra imagem</div>
+ <div class="row" style="gap:6px;flex-wrap:wrap"><input id="pc_q" value="${esc(t.name)}" style="flex:1;min-width:140px;margin:0"><button class="btn o s" onclick="pcBusca()">🔍 TMDB</button><button class="btn o s" onclick="pcGoogle()">Google</button></div>
+ <div id="pc_r"></div>`;
+function pcPv(){const c=$('#pc_c'),b=$('#pc_b');if(!c||!b)return;const a=$('#pc_pc'),d=$('#pc_pb'),cv=c.value.trim(),bv=b.value.trim();if(a)a.innerHTML=/^https?:\/\//i.test(cv)?im(cv,'S'):'';if(d)d.innerHTML=/^https?:\/\//i.test(bv)?im(bv,'M'):''}
+function pcClear(){$('#pc_c').value='';$('#pc_b').value='';pcPv()}
+function pcSet(k,path){$(k=='c'?'#pc_c':'#pc_b').value=TMI+(k=='c'?'w500':'w780')+path;pcPv();document.querySelectorAll('#pc_r [data-k="'+k+'"]').forEach(x=>x.classList.toggle('pcon',x.dataset.p==path))}
+function pcGoogle(){const q=($('#pc_q').value||'').trim();if(!q)return alert('Digite o nome primeiro.');window.open('https://www.google.com/search?tbm=isch&q='+encodeURIComponent(q+' poster'),'_blank');alert('No Google: segure o dedo na imagem escolhida > Copiar endereço da imagem. Depois cole em "Link da capa" ou "Link do banner".')}
+async function pcSave(tid){if(!admV())return;const c=$('#pc_c').value.trim(),b=$('#pc_b').value.trim();
+ if((c&&!/^https?:\/\//i.test(c))||(b&&!/^https?:\/\//i.test(b)))return alert('Os links precisam começar com http.');
+ if(ok(await sb.from('titles').update({cover:c||null,banner:b||null}).eq('id',tid))){await load();const k=S.cur;play(tid,k&&k.e?k.e.id:0);setTimeout(()=>{const d=$('#padm');if(d){d.open=true;d.scrollIntoView({block:'start'})}},80);setTimeout(()=>alert('Capa e banner salvos.'),150)}}
+async function pcBusca(){const q=($('#pc_q').value||'').trim(),r=$('#pc_r');if(!q)return alert('Digite o nome primeiro.');r.innerHTML='<div class="mu">Buscando…</div>';
+ try{const d=await tmF('/search/multi','&include_adult=false&query='+encodeURIComponent(q)),l=(d.results||[]).filter(x=>(x.media_type=='movie'||x.media_type=='tv')&&(x.poster_path||x.backdrop_path)).slice(0,10);
+  if(!l.length){r.innerHTML='<div class="mu">Nada encontrado. Tente outro nome (por exemplo, o título original em inglês).</div>';return}
+  r.innerHTML='<div class="mu" style="padding:6px 0">Toque no resultado certo:</div><div class="pcrow">'+l.map(x=>`<button type="button" class="pcit" onclick="pcPick('${x.media_type}',${x.id},'${x.poster_path||''}','${x.backdrop_path||''}')">${x.poster_path?`<img loading="lazy" alt="" src="${TMI}w185${x.poster_path}">`:'<span class="pcno">sem capa</span>'}<small>${esc(x.title||x.name||'')}${(x.release_date||x.first_air_date)?' ('+(x.release_date||x.first_air_date).slice(0,4)+')':''}</small></button>`).join('')+'</div><div id="pc_g"></div>'}
+ catch(e){r.innerHTML='<div class="mu">'+esc(e.message||'Erro na busca.')+'</div>'}}
+async function pcPick(mt,id,po,bd){if(po)pcSet('c',po);if(bd)pcSet('b',bd);const g=$('#pc_g');if(!g)return;g.innerHTML='<div class="mu" style="padding:8px 0">Carregando outras opções…</div>';
+ try{const d=await tmF('/'+mt+'/'+id+'/images','&include_image_language=pt,en,null'),srt=a=>(a||[]).slice().sort((x,y)=>(y.iso_639_1=='pt')-(x.iso_639_1=='pt')||y.vote_average-x.vote_average).slice(0,14),P=srt(d.posters),B=srt(d.backdrops),
+  th=(k,a,w)=>a.map(x=>`<button type="button" class="pcg${k=='c'?' pcp':' pcb'}${(k=='c'?po:bd)==x.file_path?' pcon':''}" data-k="${k}" data-p="${x.file_path}" onclick="pcSet('${k}','${x.file_path}')"><img loading="lazy" alt="" src="${TMI}${w}${x.file_path}"></button>`).join('');
+  g.innerHTML=(P.length?'<div class="mu" style="padding:8px 0 4px">Outras capas</div><div class="pcrow">'+th('c',P,'w185')+'</div>':'')+(B.length?'<div class="mu" style="padding:8px 0 4px">Outros banners</div><div class="pcrow">'+th('b',B,'w300')+'</div>':'')+'<div class="mu" style="padding:8px 0">Escolheu? Toque em "Salvar capa e banner" lá em cima.</div>'}
+ catch(e){g.innerHTML='<div class="mu">'+esc(e.message||'Erro ao carregar imagens.')+'</div>'}}
 async function pAdmT(tid){if(!admV())return;const o={section:$('#pa_sec').value,audio:$('#pa_aud').value||null};if(ok(await sb.from('titles').update(o).eq('id',tid))){await load();alert('Tipo e áudio salvos.');const c=S.cur;play(tid,c&&c.e?c.e.id:0)}}
 async function pAdmEp(id){if(!admV())return;const u=$('#pe_u'+id).value.trim(),n=$('#pe_n'+id).value.trim()||null;if(!/^https?:\/\//i.test(u))return alert('O link precisa começar com http.');if(ok(await sb.from('episodes').update({url:u,name:n}).eq('id',id))){const x=S.E.find(z=>z.id==id);if(x){x.url=u;x.name=n}alert('Episódio salvo.')}}
 async function pAdmBulk(tid){if(!admV())return;const ls=$('#pb_u').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!ls.length)return alert('Cole pelo menos um link.');const bad=ls.filter(x=>!/^https?:\/\//i.test(x));if(bad.length)return alert('Estas linhas não parecem um link (precisa começar com http):\n\n'+bad.slice(0,3).join('\n'));const sn=+$('#pb_s').value||1,n0=+$('#pb_n').value||1;const it=cnPlan(ls,sn,n0),au=($('#pb_au')||{}).value||'';window.CN_AU=au||null;const dk=it&&await cnDup(tid,it);window.CN_AU=null;if(!it||!dk||!await cnAskPlan(it))return;if(ok(await cnSave(tid,it,au))){await load();alert(ls.length+' episódio(s) adicionados!');const c=S.cur;play(tid,c&&c.e?c.e.id:0)}}
