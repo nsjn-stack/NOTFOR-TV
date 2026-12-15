@@ -67,6 +67,10 @@ h2 a{font-size:13px;color:var(--g);font-weight:400}
 .cd.w{flex-basis:var(--ww);width:var(--ww)}
 .cd i{display:block;aspect-ratio:2/3;border-radius:8px;border:1px solid #3a1212;background:#1a1a1a;overflow:hidden}.cd i img,.ci i img{width:100%;height:100%;object-fit:cover;display:block}
 .cd.w i{aspect-ratio:16/9}
+.cd i{position:relative}
+.ag{position:absolute;left:6px;bottom:6px;z-index:2;min-width:22px;height:22px;padding:0 5px;display:grid;place-items:center;border-radius:5px;font-style:normal;font-weight:900;font-size:12px;line-height:1;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.6)}
+.ag.al{background:#0a9b46}.ag.a10{background:#0b6fc2}.ag.a12{background:#f2c200;color:#000}.ag.a14{background:#f28a00}.ag.a16{background:#e10600}.ag.a18{background:#111;border:1px solid #fff}
+.cd:has(.rk) .ag{left:auto;right:6px}
 .cd b{display:block;margin-top:4px;font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cd small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rk{display:block;position:absolute;left:6px;top:calc(var(--cw)*1.5 - 46px);font-size:38px;font-weight:900;font-style:italic;line-height:1;color:#fff;text-shadow:0 0 calc(6px*var(--ni)) #000,0 0 calc(14px*var(--ni)) var(--r)}
@@ -959,7 +963,7 @@ const nav=()=>{if(window.cnIsTV&&cnIsTV()){const B=[['search','Buscar',I.s,"go('
  return `<nav>${[['home','Início'],['catalog','Catálogo'],['search','Buscar'],['fav','Favoritos'],['me','Perfil'],...(adm()?[['admin','Admin']]:[])].map(([k,n])=>`<button class="${S.tab==k?'on':''}" onclick="${k=='search'?'goSearch()':k=='catalog'?"S.lim=36;go('catalog')":`go('${k}')`}">${ic(k=='search'?I.s:NI[k])}${n}</button>`).join('')}</nav>`};
 const newOn=()=>S.set.new_on!=='false',newDays=()=>parseFloat(S.set.new_days)||7,isNew=t=>newOn()&&t.created_at&&Date.now()-new Date(t.created_at)<newDays()*864e5;
 const secOne=k=>String(lab(k)||'').split(' ').map(w=>w.length>3&&/s$/i.test(w)?w.slice(0,-1):w).join(' ');
-const card=t=>`<div class="cd${isHid(t)?' hid':''}" data-tid="${t.id}" onclick="play(${t.id})"><i>${im(t.cover||t.banner,'S')}</i>${admV()?eyeBtn(t):''}<em class="sg">${esc(secOne(t.section))}</em>${isNew(t)?'<em class="nw">NOVO</em>':''}${rtB(t)}<span class="pl2">▶</span><b>${esc(t.name)}</b><small>${esc(t.genres||t.year||'')}</small></div>`;
+const card=t=>`<div class="cd${isHid(t)?' hid':''}" data-tid="${t.id}" onclick="play(${t.id})"><i>${im(t.cover||t.banner,'S')}${agB(t)}</i>${admV()?eyeBtn(t):''}<em class="sg">${esc(secOne(t.section))}</em>${isNew(t)?'<em class="nw">NOVO</em>':''}${rtB(t)}<span class="pl2">▶</span><b>${esc(t.name)}</b><small>${esc(t.genres||t.year||'')}</small></div>`;
 const cardW=t=>card(t).replace(/<i>[\s\S]*?<\/i>/,`<i>${im(t.banner||t.cover,'M')}</i>`);
 const prog=()=>JSON.parse(localStorage.cn_prog||'{}');
 const pfo=()=>{try{return JSON.parse(localStorage.cn_pf||'{}')}catch(x){return{}}};
@@ -3668,6 +3672,7 @@ const epToggle=()=>{const l=document.getElementById('sbxl'),b=document.getElemen
 const seaGo=(tid,n)=>{const f=(S.cur&&S.cur.t.id==tid?S.cur.es:S.E.filter(x=>x.title_id==tid)).filter(x=>x.season==n).sort((a,b)=>a.num-b.num)[0];if(f)play(tid,f.id)};
 const rtV=t=>{const v=parseFloat(S.set&&S.set['rate_'+t.id]);return v>0?v.toFixed(1):''};
 const rtB=t=>{const v=rtV(t);return v?`<em class="rt">⭐ ${v}</em>`:''};
+const agB=t=>{const r=String(t.rating||'').trim();if(!r)return'';const n=r=='Livre'?'L':r.replace('+','');if(!/^(L|10|12|14|16|18)$/.test(n))return'';return`<em class="ag a${n=='L'?'l':n}" title="Classificação: ${esc(r)}">${n}</em>`};
 /* classificação indicativa: Brasil primeiro; se faltar, tenta EUA, Reino Unido, Alemanha etc. */
 function tmAge(d,ty){
  const cert=c=>{if(ty=='movie'){const r=(d.release_dates?.results||[]).find(x=>x.iso_3166_1==c);return r?((r.release_dates||[]).map(x=>x.certification).find(Boolean)||''):''}
