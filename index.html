@@ -4719,9 +4719,11 @@ function fmPares(nomes,links){const L=t=>String(t||'').split('\n').map(x=>x.trim
  const ruim=p.findIndex(x=>!/^https?:\/\//i.test(x.url));
  if(a.length!=b.length)return{p,erro:'Há '+a.length+' nome(s) e '+b.length+' link(s). As quantidades precisam ser iguais.'};
  return{p,erro:ruim<0?'':'O link '+(ruim+1)+' não começa com http.'}}
-function fmVer(){const n=$('#fm_n').value,l=$('#fm_l').value,r=fmPares(n,l);try{localStorage[FMK]=JSON.stringify({n,l})}catch(e){}
+const nuL=u=>{let x=String(u||'').trim();try{x=decodeURIComponent(x)}catch(e){}return x.toLowerCase()};
+function fmMapL(){const f=new Map((S.TA||S.T||[]).filter(t=>t.section=='movies').map(t=>[t.id,t])),m=new Map();(S.L||[]).forEach(l=>{const t=f.get(l.title_id);if(t){const k=nuL(l.url);if(k&&!m.has(k))m.set(k,t)}});return m}
+function fmVer(){const n=$('#fm_n').value,l=$('#fm_l').value,r=fmPares(n,l),mp=fmMapL();try{localStorage[FMK]=JSON.stringify({n,l})}catch(e){}
  $('#fm_m').textContent=r.erro||(r.p.length?r.p.length+' filme(s) prontos para adicionar.':'');
- $('#fm_pv').innerHTML=r.p.map((x,i)=>'<div style="padding:8px 0;border-bottom:1px solid #333"><b>'+(i+1)+'. '+esc(x.name)+'</b>'+(dupT(x.name)?' <small style="color:#fc4">⚠ já existe</small>':'')+'<div style="font-size:12px;opacity:.7;word-break:break-all">'+esc(x.url)+'</div></div>').join('')}
+ $('#fm_pv').innerHTML=r.p.map((x,i)=>{const ve=mp.get(nuL(x.url));return '<div style="padding:8px 0;border-bottom:1px solid #333"><b>'+(i+1)+'. '+esc(x.name)+'</b>'+(dupT(x.name)?' <small style="color:#fc4">⚠ já existe</small>':'')+(ve&&nzs(ve.name)!=nzs(x.name)?' <small style="color:#6cf">🔁 link já salvo em “'+esc(ve.name)+'”</small>':'')+'<div style="font-size:12px;opacity:.7;word-break:break-all">'+esc(x.url)+'</div></div>'}).join('')}
 function fmAbrir(){if(!admV())return;const old=document.getElementById('fmlote');if(old)old.remove();let s={};try{s=JSON.parse(localStorage[FMK]||'{}')}catch(e){}
  const d=document.createElement('div');d.id='fmlote';d.style.cssText='position:fixed;inset:0;z-index:2147483500;background:#0e0e0e;color:#fff;overflow:auto;padding:calc(10px + env(safe-area-inset-top)) 8px calc(24px + env(safe-area-inset-bottom));box-sizing:border-box;text-align:left';
  const cx='display:block;width:100%;box-sizing:border-box;height:32vh;margin:4px 0 10px;padding:8px;font:13px/1.6 monospace;white-space:pre;overflow:auto;background:#1b1b1b;color:#fff;border:1px solid #444;border-radius:8px';
@@ -4730,23 +4732,30 @@ function fmAbrir(){if(!admV())return;const old=document.getElementById('fmlote')
  +'<label>Nomes</label><textarea id="fm_n" wrap="off" style="'+cx+'" placeholder="Nome do filme 1&#10;Nome do filme 2" oninput="delete this.dataset.auto;fmVer()"></textarea>'
  +'<label>Links</label><textarea id="fm_l" wrap="off" style="'+cx+'" placeholder="https://...&#10;https://..." oninput="fmAuto()"></textarea>'
  +'<select id="fm_a" style="width:100%"><option value="dublado">dublado</option><option value="legendado">legendado</option></select>'
- +'<label style="display:block;padding-top:8px">Se o filme já existir:</label><select id="fm_d" style="width:100%"><option value="pular">Pular</option><option value="add">Adicionar mesmo assim</option><option value="link">Colocar o link no filme que já existe</option></select>'
+ +'<label style="display:block;padding-top:8px">Se o filme já existir:</label><select id="fm_d" style="width:100%"><option value="pular">Pular</option><option value="add">Adicionar mesmo assim</option><option value="link">Colocar o link no filme que já existe</option><option value="subst">Trocar o nome: apagar o título antigo (mesmo link) e deixar só o novo</option></select>'
  +'<div id="fm_m" style="padding:8px 0;font-weight:bold"></div><button type="button" id="fm_ok" class="btn" style="width:100%" onclick="fmSalvar()">Adicionar todos os filmes</button><div style="display:flex;gap:6px;margin-top:6px"><button type="button" id="fm_cp" class="btn o" style="flex:1" onclick="fmFaltam()">Buscar capas que faltam</button><button type="button" class="btn o" onclick="tmKey()">🔑</button></div><div id="fm_pv" style="padding-top:8px"></div>';
  document.body.appendChild(d);$('#fm_n').value=s.n||'';$('#fm_l').value=s.l||'';fmVer()}
 async function fmSalvar(){if(!admV())return;const r=fmPares($('#fm_n').value,$('#fm_l').value),m=$('#fm_m'),bt=$('#fm_ok'),au=$('#fm_a').value,modo=$('#fm_d').value;
  if(r.erro||!r.p.length){alert(r.erro||'Cole os nomes e os links.');return}
- const filmes=(S.TA||S.T||[]).filter(t=>t.section=='movies'),por=new Map(),jobs=[],rep=[];let iguais=0;
+ const filmes=(S.TA||S.T||[]).filter(t=>t.section=='movies'),por=new Map(),jobs=[],rep=[],trocas=[],vel=new Set(),mp=fmMapL();let iguais=0;
  r.p.forEach(x=>{const k=nzs(x.name);
-  if(modo=='link'){let j=por.get(k);
+  if(modo=='subst'){const ve=mp.get(nuL(x.url));
+   if(por.has(k))rep.push(x.name);
+   else if(ve&&nzs(ve.name)==k)iguais++;
+   else if(ve&&vel.has(ve.id))rep.push(x.name);
+   else if(!ve&&dupT(x.name))rep.push(x.name);
+   else{jobs.push({name:x.name,tid:0,tem:[],urls:[x.url],velho:ve?ve.id:0,velhoN:ve?ve.name:''});if(ve){vel.add(ve.id);trocas.push(ve.name+' → '+x.name)}}
+   por.set(k,1)}
+  else if(modo=='link'){let j=por.get(k);
    if(!j){const t=filmes.find(f=>nzs(f.name)==k);j={name:t?t.name:x.name,tid:t?t.id:0,tem:t?(S.L||[]).filter(l=>l.title_id==t.id).map(l=>l.url):[],urls:[]};por.set(k,j);jobs.push(j);if(t)rep.push(x.name)}else rep.push(x.name);
    if(j.tem.includes(x.url)||j.urls.includes(x.url))iguais++;else j.urls.push(x.url)}
   else{const ja=por.has(k)||dupT(x.name);if(ja)rep.push(x.name);if(!ja||modo=='add')jobs.push({name:x.name,tid:0,tem:[],urls:[x.url]});por.set(k,1)}});
  const l=jobs.filter(j=>j.urls.length),novos=l.filter(j=>!j.tid).length,exist=l.filter(j=>j.tid).reduce((s,j)=>s+j.urls.length,0);
- if(!l.length){alert(modo=='link'?'Esses links já estão salvos. Nada foi adicionado.':'Todos esses nomes já existem. Escolha outra opção em "Se o filme já existir".');return}
- const como={pular:'serão pulados',add:'serão adicionados mesmo assim',link:'terão o link juntado no mesmo filme'}[modo];
- if(!await cnAsk('Filmes novos: '+novos+(exist?'\nLinks em filmes que já existem: '+exist:'')+(rep.length?'\n\n'+rep.length+' nome(s) repetido(s) '+como+': '+rep.slice(0,6).join(', ')+(rep.length>6?'…':''):'')+(iguais?'\n\n'+iguais+' link(s) já salvo(s) serão pulados.':''),'Adicionar','Cancelar'))return;
+ if(!l.length){alert(modo=='subst'?'Nada para trocar: esses links já estão com o nome certo ou os nomes já existem.':modo=='link'?'Esses links já estão salvos. Nada foi adicionado.':'Todos esses nomes já existem. Escolha outra opção em "Se o filme já existir".');return}
+ const como={pular:'serão pulados',add:'serão adicionados mesmo assim',link:'terão o link juntado no mesmo filme',subst:'serão pulados'}[modo];
+ if(!await cnAsk((trocas.length?'⚠ '+trocas.length+' título(s) antigo(s) serão APAGADOS e trocados pelo nome novo (mesmo link):\n'+trocas.slice(0,6).join('\n')+(trocas.length>6?'\n…':'')+'\n\n':'')+'Filmes novos: '+novos+(exist?'\nLinks em filmes que já existem: '+exist:'')+(rep.length?'\n\n'+rep.length+' nome(s) repetido(s) '+como+': '+rep.slice(0,6).join(', ')+(rep.length>6?'…':''):'')+(iguais?'\n\n'+iguais+' link(s) já salvo(s) serão pulados.':''),'Adicionar','Cancelar'))return;
  if(novos&&!TMK())tmKey();
- bt.disabled=true;let feitos=0,nl=0,erro='',semCapa=0,tmErro='';
+ bt.disabled=true;let feitos=0,nl=0,trocados=0,erro='',semCapa=0,tmErro='';
  /* grava do último para o primeiro: como os mais novos aparecem antes, o 1º da lista fica no topo */
  for(let i=l.length-1;i>=0;i--){const j=l[i];m.textContent='Salvando '+(l.length-i)+' de '+l.length+'…';
   try{let tid=j.tid;
@@ -4755,12 +4764,13 @@ async function fmSalvar(){if(!admV())return;const r=fmPares($('#fm_n').value,$('
    const n0=j.tem.length,varios=n0+j.urls.length>1;
    const res=await sb.from('links').insert(j.urls.map((u,x)=>({title_id:tid,label:varios?'Link '+(n0+x+1):null,url:u})));
    if(res.error){erro=res.error.message;if(!j.tid)await sb.from('titles').delete().eq('id',tid);break}
+   if(j.velho){const d=await sb.from('titles').delete().eq('id',j.velho);if(d.error){erro='Salvei o novo, mas não consegui apagar "'+j.velhoN+'": '+d.error.message;break}trocados++}
    if(!j.tid)feitos++;nl+=j.urls.length}catch(e){erro=e.message||'sem conexão';break}}
  try{await load();draw()}catch(e){}
  bt.disabled=false;
  if(erro){m.textContent='Parou: '+erro+'. '+nl+' link(s) salvo(s). Escolha Pular e toque em adicionar de novo para continuar.';$('#fm_d').value='pular';return}
  try{delete localStorage[FMK]}catch(e){}$('#fm_n').value='';$('#fm_l').value='';$('#fm_pv').innerHTML='';
- m.textContent='✓ '+feitos+' filme(s) novo(s), '+nl+' link(s) salvo(s).'+(semCapa?' '+semCapa+' sem capa'+(tmErro?' ('+tmErro+')':'')+'.':'')}
+ m.textContent='✓ '+feitos+' filme(s) novo(s), '+nl+' link(s) salvo(s).'+(trocados?' '+trocados+' título(s) antigo(s) apagado(s).':'')+(semCapa?' '+semCapa+' sem capa'+(tmErro?' ('+tmErro+')':'')+'.':'')}
 /* ===== importar arquivos TXT (filmes e séries) ===== */
 const TXS=[];
 function txLinhas(t){let ts=0;const o=[];String(t||'').replace(/^\ufeff/,'').split(/\r?\n/).forEach(x=>{x=x.trim();const m=x.match(/^T\s*(\d{1,2})$/i);if(m){ts=+m[1];return}if(!/https?:\/\//i.test(x))return;const i=x.search(/https?:\/\//i);o.push({n:x.slice(0,i).replace(/[\s|]+$/,''),u:x.slice(i).replace(/[,;\s]+$/,'').replace(/ /g,'%20'),t:ts})});return o}
