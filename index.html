@@ -1534,7 +1534,7 @@ async function ad(f){
 <div class="mfg2"><select id="f_section">${secOrd().map(s=>`<option value="${s.key}" ${e.section==s.key?'selected':''}>${esc(s.label)}</option>`).join('')}</select><select id="f_rating">${['Livre','10+','12+','14+','16+','18+'].map(x=>`<option ${e.rating==x?'selected':''}>${x}</option>`).join('')}</select></div>
 <select id="f_audio"><option value="">Áudio</option>${['dublado','legendado'].map(x=>`<option ${(e.audio||(S.ed?'':'dublado'))==x?'selected':''}>${x}</option>`).join('')}</select>
 <div class="mfk"><label class="k"><input type="checkbox" id="f_featured" ${e.featured?'checked':''}> Destaque (até 3 no topo)</label><label class="k"><input type="checkbox" id="f_coff" ${e.comments_off?'checked':''}> Sem comentários</label></div>
-<div class="row" style="margin-top:6px;flex-wrap:nowrap"><button class="btn" style="flex:1" onclick="svT()">${S.ed?'Salvar alterações':'Adicionar título'}</button><button class="btn o" onclick="tmG()" title="Google Imagens">🖼</button><button class="btn o" onclick="tmKey()" title="Chave do TMDB">🔑</button></div><button type="button" class="btn o" style="width:100%;margin-top:6px" onclick="fmAbrir()">＋ Vários filmes de uma vez</button><button type="button" class="btn o" style="width:100%;margin-top:6px" onclick="txAbrir()">📄 Importar arquivos TXT</button></div>`+`<div class="box sbx"><span>🔎</span><input id="t_q" placeholder="Pesquisar títulos…" oninput="tF()"></div><div class="tmw" style="display:flex;justify-content:center"><button type="button" class="btn o s" id="t_nc" onclick="S.tNC=!S.tNC;tF()"></button></div><p class="mu" id="t_ncv" style="display:none">Nenhum título sem capa aqui. 🎉</p><div class="tmw"><button type="button" class="btn o s" id="t_more" onclick="S.tAll=!S.tAll;tF()"></button></div>`+S.T.map(t=>`<div class="box tbx trw${isHid(t)?' hid':''}${String(t.cover||'').trim()?'':' nocap'}"><div class="trn"><b>${esc(t.name)}</b><small class="mu">${esc(lab(t.section))}${isHid(t)?' • oculto':''}</small></div>${eyeBtn(t)}<button class="btn o s" title="Travar capa e banner: o TMDB nunca troca a capa e o banner deste título" onclick="tbLock(${t.id},this)">${tbIco(tbLocked(t.id))}</button><button class="btn o s" onclick="S.ed=T(${t.id});ad();scrollTo(0,0)">Editar</button><button class="btn o s" onclick="dT(${t.id})">Apagar</button></div>`).join('');tF();
+<div class="row" style="margin-top:6px;flex-wrap:nowrap"><button class="btn" style="flex:1" onclick="svT()">${S.ed?'Salvar alterações':'Adicionar título'}</button><button class="btn o" onclick="tmG()" title="Google Imagens">🖼</button><button class="btn o" onclick="tmKey()" title="Chave do TMDB">🔑</button></div><button type="button" class="btn o" style="width:100%;margin-top:6px" onclick="fmAbrir()">＋ Vários filmes de uma vez</button><button type="button" class="btn o" style="width:100%;margin-top:6px" onclick="txAbrir()">📄 Importar arquivos TXT</button></div>`+`<div class="box sbx"><span>🔎</span><input id="t_q" placeholder="Pesquisar títulos…" oninput="tF()"></div><div class="tmw" style="display:flex;justify-content:center;flex-wrap:wrap;gap:8px"><button type="button" class="btn o s" id="t_nc" onclick="S.tNC=!S.tNC;tF()"></button><button type="button" class="btn s" id="t_auto" onclick="if(TB.run)TB.stop=1;else tbImg()">🪄 Buscar capas sozinho</button></div><p class="mu" id="t_ncv" style="display:none">Nenhum título sem capa aqui. 🎉</p><div class="tmw"><button type="button" class="btn o s" id="t_more" onclick="S.tAll=!S.tAll;tF()"></button></div>`+S.T.map(t=>`<div class="box tbx trw${isHid(t)?' hid':''}${String(t.cover||'').trim()?'':' nocap'}"><div class="trn"><b>${esc(t.name)}</b><small class="mu">${esc(lab(t.section))}${isHid(t)?' • oculto':''}</small></div>${eyeBtn(t)}<button class="btn o s" title="Travar capa e banner: o TMDB nunca troca a capa e o banner deste título" onclick="tbLock(${t.id},this)">${tbIco(tbLocked(t.id))}</button><button class="btn o s" onclick="S.ed=T(${t.id});ad();scrollTo(0,0)">Editar</button><button class="btn o s" onclick="dT(${t.id})">Apagar</button></div>`).join('');tF();
  }
  if(a=='v'){const et=S.et&&T(S.et)?S.et:S.T[0]?.id;S.et=et;
   const vq0=nzs(S.vq||''),tl=vq0?S.T.filter(t=>nzs(t.name).includes(vq0)):S.T;if(tl.length&&!tl.some(t=>t.id==S.et)){S.et=tl[0].id}const et2=S.et,qm=!vq0||(T(et2)&&nzs(T(et2).name).includes(vq0));
@@ -3859,28 +3859,38 @@ async function tbStart(){
  try{await load()}catch(e){}
  alert(msg);ad()}
 
-/* ===== SÓ capas e banners que faltam ===== */
+/* ===== SÓ capas e banners que faltam (automático: sem capa primeiro, salva um por um, pula quem não achar) ===== */
+async function tbFindCap(name){
+ let l=await tmFind(name);
+ if(!l.length){const m=String(name).match(/^(.*\S)\s+((?:19|20)\d{2})$/);if(m)l=await tmFind(m[1])}
+ return l}
 async function tbImg(){
  if(TB.run)return;if(!TMK()){tmKey();if(!TMK())return}
- const L=(S.T||[]).filter(t=>(!t.cover||!t.banner)&&!tbLocked(t.id));
+ const nc=t=>!String(t.cover||'').trim(),nb=t=>!String(t.banner||'').trim();
+ const L=(S.T||[]).filter(t=>(nc(t)||nb(t))&&!tbLocked(t.id)).sort((x,y)=>(nc(y)?1:0)-(nc(x)?1:0));
  if(!L.length)return alert('Nenhum título destravado está sem capa ou banner.');
- if(!confirm('Buscar capa e banner de '+L.length+' título(s)? Só preenche o que está vazio. O resto NÃO será alterado.'))return;
+ const n0=L.filter(nc).length;
+ if(!confirm('Buscar capa de '+n0+' título(s) sem capa'+(L.length>n0?' (e o banner de '+(L.length-n0)+' que só estão sem banner)':'')+'? Os sem capa vêm primeiro. Cada um é salvo na hora; quem não for encontrado é pulado. O resto NÃO será alterado.'))return;
  TB.run=1;TB.stop=0;['tb_go','tb_cast','tb_img'].forEach(k=>{const e=$('#'+k);if(e)e.style.display='none'});if($('#tb_st'))$('#tb_st').style.display='';
  let i=0,upd=0,err=0;const nf=[];
  for(const t of L){
-  if(TB.stop)break;i++;const P=$('#tb_p');if(P)P.textContent=i+'/'+L.length+' · '+t.name+'  (preenchidos '+upd+' · não achados '+nf.length+')';
+  if(TB.stop)break;i++;
+  const tx=i+'/'+L.length+' · '+t.name+'  (salvos '+upd+' · não achados '+nf.length+')',P=$('#tb_p'),A=$('#t_auto');
+  if(P)P.textContent=tx;if(A)A.textContent='⏳ '+i+'/'+L.length+' · toque para parar';
   try{
-   const pref=t.section=='movies'?'movie':'tv',d0=await tmF('/search/multi','&include_adult=false&query='+encodeURIComponent(t.name)),nt=tbNorm(t.name);
-   const l=(d0.results||[]).filter(x=>{if(x.media_type!='movie'&&x.media_type!='tv')return false;const a=tbNorm(x.title||x.name),b=tbNorm(x.original_title||x.original_name);return a==nt||b==nt||(nt.length>3&&(a.includes(nt)||nt.includes(a)||b.includes(nt)))});
-   const yr=x=>+(x.release_date||x.first_air_date||'').slice(0,4);
+   const pref=t.section=='movies'?'movie':'tv',yr=x=>+(x.release_date||x.first_air_date||'').slice(0,4);
+   const base=String(t.name).replace(/\s+(19|20)\d{2}$/,''),tk=tbNorm(base).split(' ').filter(w=>w.length>2);
+   const sim=x=>{if(!tk.length)return true;const h=tbNorm((x.title||x.name||'')+' '+(x.original_title||x.original_name||''));return tk.filter(w=>h.includes(w)).length/tk.length>=.5};
+   const need=nc(t)?'poster_path':'backdrop_path';
+   const l=(await tbFindCap(t.name)).filter(x=>x[need]&&sim(x));
    const r=l.find(x=>x.media_type==pref&&t.year&&yr(x)==+t.year)||l.find(x=>t.year&&yr(x)==+t.year)||l.find(x=>x.media_type==pref)||l[0];
-   const o={};if(r){if(!t.cover&&r.poster_path)o.cover=TMI+'w500'+r.poster_path;if(!t.banner&&r.backdrop_path)o.banner=TMI+'w780'+r.backdrop_path}
+   const o={};if(r){if(nc(t)&&r.poster_path)o.cover=TMI+'w500'+r.poster_path;if(nb(t)&&r.backdrop_path)o.banner=TMI+'w780'+r.backdrop_path}
    if(!Object.keys(o).length){nf.push(t.name);continue}
    const{error}=await sb.from('titles').update(o).eq('id',t.id);if(error)err++;else{Object.assign(t,o);upd++}
   }catch(e){if(/inválida/i.test(e.message)){alert(e.message);break}err++}
-  await tbSleep(250)}
+  await tbSleep(300)}
  TB.run=0;try{await load()}catch(e){}
- alert((TB.stop?'Parado.':'Terminou!')+' Preenchidos: '+upd+' · não achados: '+nf.length+' · erros: '+err+(nf.length?'\n\nNão achei (coloque na mão):\n'+nf.slice(0,40).join('\n')+(nf.length>40?'\n…':''):''));ad()}
+ alert((TB.stop?'Parado.':'Terminou!')+' Salvos: '+upd+' · não achados: '+nf.length+' · erros: '+err+(nf.length?'\n\nNão achei (coloque na mão):\n'+nf.slice(0,40).join('\n')+(nf.length>40?'\n…':''):''));ad()}
 
 /* ===== Preencher SÓ o elenco que falta (todos de uma vez) ===== */
 async function tbCast(){
