@@ -4988,6 +4988,35 @@ window.fwDel=async function(){
  if(S.tab=='play')go('home');else draw();
  setTimeout(()=>msg('✓ Título apagado.'),80)};
 
+/* ---------- título repetido: opção de colocar o link no título que já existe ---------- */
+function cnAsk3(msg,bt){return new Promise(res=>{const old=document.getElementById('cnask');if(old)old.remove();
+ const d=document.createElement('div');d.id='cnask';const b=document.createElement('div');b.className='cnb';
+ const m=document.createElement('div');m.className='cnm';m.textContent=String(msg);
+ const r=document.createElement('div');r.className='cnr';r.style.cssText='display:flex;flex-direction:column;gap:8px';
+ bt.forEach((t,i)=>{const x=document.createElement('button');x.className=i==0?'btn':'btn o';x.style.width='100%';x.textContent=t;x.onclick=()=>{d.remove();res(i)};r.appendChild(x)});
+ b.appendChild(m);b.appendChild(r);d.appendChild(b);document.body.appendChild(d)})}
+async function dupEscolha(old,url,fromTid,label,film){
+ const nm=old.name;
+ if(!film)return await askDupT(nm)?{r:'same'}:{r:'cancel'};
+ const ls=(S.L||[]).filter(l=>l.title_id==old.id),mine=fromTid?(S.L||[]).filter(l=>l.title_id==fromTid):[];
+ const what=url?'O link que você colocou':(mine.length?'O'+(mine.length>1?'s '+mine.length+' links':' link')+' deste título':'');
+ const c=await cnAsk3('Já existe um título com o nome "'+nm+'" (com '+ls.length+' link'+(ls.length==1?'':'s')+').\n\n'+(what?what+' pode entrar nele como Link '+(ls.length+1)+(!url&&mine.length>1?' e seguintes':'')+', sem apagar os links que ele já tem.':'Para colocar um link nele, cole o link no campo “Adicionar / trocar link” e toque de novo em Salvar.'),['📎 Colocar o link no título que já existe','Sim, usar o mesmo nome','Cancelar']);
+ if(c==2)return{r:'cancel'};if(c==1)return{r:'same'};
+ const add=url?[{u:url,id:null}]:mine.map(l=>({u:l.url,id:l.id}));
+ if(!add.length)return{r:'cancel',msg:'Cole o link no campo “Adicionar / trocar link” para colocar no título que já existe.'};
+ let n=ls.length,done=0,skipped=0;const have=new Set(ls.map(l=>String(l.url).trim()));
+ for(const a of add){
+  if(have.has(String(a.u).trim())){skipped++;continue}
+  const lb=(url&&label&&add.length==1)?label:(n==0&&add.length==1?null:'Link '+(n+1));
+  const q=a.id?await sb.from('links').update({title_id:old.id,label:lb}).eq('id',a.id).select():await sb.from('links').insert({title_id:old.id,label:lb,url:a.u}).select();
+  if(q.error)return{r:'cancel',msg:q.error.message};
+  if(!q.data||!q.data.length)return{r:'cancel',msg:'O banco não aceitou (permissão?).'};
+  n++;done++;have.add(String(a.u).trim())}
+ let gone=false;
+ if(!url&&fromTid){
+  if(await cnAsk('Os links foram para "'+nm+'". Apagar este título duplicado, que ficou sem links?','Apagar','Manter')){const q=await sb.from('titles').delete().eq('id',fromTid);if(!q.error)gone=true}}
+ return{r:'merged',gone,msg:done?'✓ '+done+' link(s) colocado(s) em "'+nm+'"'+(skipped?' ('+skipped+' já existia(m))':'')+'.':'Esse link já estava em "'+nm+'". Nada foi duplicado.'}}
+
 /* ---------- trocar link do ok.ru ao adicionar outro site ---------- */
 const afterSave=tid=>{if(S.tab=='play'){const c=S.cur;if(c&&c.t&&c.t.id==tid)play(tid,c.e?c.e.id:0)}else draw()};
 window.svW=async function(){
@@ -4998,14 +5027,14 @@ window.svW=async function(){
    const o={section:g('section'),rating:g('rating'),audio:g('audio')||null};
    FL.forEach(k=>o[k]=g(k)||null);o.year=+o.year||null;o.cover=gd(o.cover);o.banner=gd(o.banner);
    if(!o.name){m.textContent='Informe o nome.';return}
-   if(dupT(o.name,tid)&&!await askDupT(o.name)){m.textContent='';return}
+   {const dx=dupT(o.name,tid);if(dx){const q=await dupEscolha(dx,url,tid,g('label'),o.section=='movies');if(q.r=='cancel'){m.textContent=q.msg||'';return}if(q.r=='merged'){await load();if(S.tab=='admin'||S.tab=='home')draw();q.gone?fwNew():fwEdit(tid);setTimeout(()=>msg(q.msg),60);return}}}
    const r=await sb.from('titles').update(o).eq('id',tid).select();
    if(r.error){m.textContent=r.error.message;return}
    if(!r.data||!r.data.length){m.textContent='O banco não aceitou a alteração (permissão?).';return}
    ty=o.section=='movies'?'f':'s';
   }else if(!tid){
    const name=g('name');if(!name){m.textContent='Informe o nome.';return}
-   if(dupT(name)&&!await askDupT(name)){m.textContent='';return}
+   {const dx=dupT(name);if(dx){const q=await dupEscolha(dx,url,null,g('label'),g('section')=='movies');if(q.r=='cancel'){m.textContent=q.msg||'';return}if(q.r=='merged'){await load();if(S.tab=='admin'||S.tab=='home')draw();fwNew();setTimeout(()=>msg(q.msg),50);return}}}
    const o={section:g('section'),rating:g('rating'),audio:g('audio')||null,featured:false};
    FL.forEach(k=>o[k]=g(k)||null);o.year=+o.year||null;o.cover=gd(o.cover);o.banner=gd(o.banner);
    const r=await sb.from('titles').insert(o).select().single();if(r.error){m.textContent=r.error.message;return}tid=r.data.id;fwSet({tid})}
