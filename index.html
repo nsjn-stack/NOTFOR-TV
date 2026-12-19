@@ -1039,7 +1039,7 @@ setInterval(()=>{const h=document.getElementById('tvh');if(!h||document.hidden||
 I.m='M4 7h16M4 12h16M4 17h16';
 const nz=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 const nzs=x=>nz(x).replace(/[\s_\-\u2013\u2014]+/g,' ').trim();
-const srH=v=>{v=nzs(v);return v?(S.T.filter(t=>nzs(t.name+' '+(t.genres||'')+' '+(t.audio||'')).includes(v)).slice(0,60).map(card).join('')||'<p class="mu">Nada encontrado.</p>'):''};
+const srH=v=>{const hx=window.cnSrchHost&&cnSrchHost(v,card);if(hx)return hx;v=nzs(v);return v?(S.T.filter(t=>nzs(t.name+' '+(t.genres||'')+' '+(t.audio||'')).includes(v)).slice(0,60).map(card).join('')||'<p class="mu">Nada encontrado.</p>'):''};
 const rsGet=()=>{try{return JSON.parse(localStorage.cn_rs||'[]').filter(x=>typeof x=='string')}catch(e){return[]}};
 const rsPut=v=>{v=String(v||'').trim();if(v.length<2)return;try{localStorage.cn_rs=JSON.stringify([v,...rsGet().filter(x=>x.toLowerCase()!=v.toLowerCase())].slice(0,10))}catch(e){}};
 const rsH=()=>{const a=rsGet();return a.length?`<div class="srh"><b>Buscas recentes</b><u onclick="rsClear()">limpar</u></div><div class="srr">${a.map((x,i)=>`<button type="button" onclick="rsPick(${i})"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>${esc(x)}</span></button>`).join('')}</div>`:''};
@@ -4952,6 +4952,7 @@ const OKRE=/(?:^|\/\/|\.)ok\.ru\//i,isOk=u=>OKRE.test(String(u||''));
 const HN={yt:'YouTube',dr:'Google Drive',ar:'Internet Archive',vm:'Vimeo',rt:'Rutube',mr:'Mail.ru',rb:'Rumble',dm:'Dailymotion',vk:'VK Video',tg:'Telegram',mp:'Vídeo .mp4',ok:'ok.ru',tk:'Tokyvideo',ot:'Outros'};
 const hostK=u=>{if(isOk(u))return'ok';try{return embed(u).k||'ot'}catch(e){return'ot'}};
 const hostB=u=>{const k=hostK(u);return `<em class="fwhb${k=='ok'?' ok':''}">${HN[k]||'Outros'}</em>`};
+window.cnHostK=hostK;window.cnHN=HN;
 const tOf=id=>(S.TA||[]).find(x=>x.id==id);
 const msg=t=>{const z=$('#fw_m');if(z)z.textContent=t};
 
@@ -5154,10 +5155,10 @@ const idOf=e=>{const t=e.target;if(!t||!t.closest||!admV())return 0;
  if(t.closest('.hd2 .pcv,.hd2 .pcn')&&S.cur&&S.cur.t)return S.cur.t.id;
  return 0};
 document.addEventListener('pointerdown',e=>{clearTimeout(tm);tm=0;if(e.pointerType=='mouse'&&e.button!==0)return;const id=idOf(e);if(!id)return;sx=e.clientX;sy=e.clientY;
- tm=setTimeout(()=>{tm=0;fired=Date.now();try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}fwEdit(id)},500)},true);
+ tm=setTimeout(()=>{tm=0;fired=Date.now();try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}if(window.cnSel)cnSel.start(id);else fwEdit(id)},500)},true);
 document.addEventListener('pointermove',e=>{if(tm&&Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>10){clearTimeout(tm);tm=0}},true);
 ['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>{clearTimeout(tm);tm=0},true));
-document.addEventListener('click',e=>{if(Date.now()-fired<900){e.preventDefault();e.stopPropagation()}},true);
+document.addEventListener('click',e=>{if(Date.now()-fired<900){e.preventDefault();e.stopPropagation();return}if(window.cnSel&&cnSel.click(e)){e.preventDefault();e.stopPropagation()}},true);
 document.addEventListener('contextmenu',e=>{if(idOf(e))e.preventDefault()},true);
 })();
 </script>
@@ -5329,7 +5330,7 @@ async function show(t,b,fin){
 async function wlOn(){try{if(navigator.wakeLock&&!J.wl){J.wl=await navigator.wakeLock.request('screen');J.wl.addEventListener('release',()=>{J.wl=null})}}catch(e){}}
 function wlOff(){try{J.wl&&J.wl.release()}catch(e){}J.wl=null}
 document.addEventListener('visibilitychange',()=>{if(J.on&&document.visibilityState=='visible')wlOn()});
-const SRC=[['#fw_m',/^Renomeando\s+(\d+)\s+de\s+(\d+)/,'Renomeando nomes'],['#fm_m',/^Salvando\s+(\d+)\s+de\s+(\d+)/,'Adicionando filmes'],['#tx_m',/^Salvando\s+(\d+)\s+de\s+(\d+)/,'Importando TXT'],['#tb_p',/(\d+)\s*\/\s*(\d+)\s*·/,'Preenchendo pelo TMDB']];
+const SRC=[['#fw_m',/^Renomeando\s+(\d+)\s+de\s+(\d+)/,'Renomeando nomes'],['#fm_m',/^Salvando\s+(\d+)\s+de\s+(\d+)/,'Adicionando filmes'],['#tx_m',/^Salvando\s+(\d+)\s+de\s+(\d+)/,'Importando TXT'],['#tb_p',/(\d+)\s*\/\s*(\d+)\s*·/,'Preenchendo pelo TMDB'],['#cndel_m',/^Apagando\s+(\d+)\s+de\s+(\d+)/,'Apagando títulos']];
 function fim(msg){J.on=0;wlOff();show(J.lab+' · terminou',(msg||'Processo finalizado.').slice(0,140),true);J.k='';J.last=''}
 function tick(){
  let h=null;
@@ -5346,9 +5347,78 @@ function tick(){
  }}
 setInterval(tick,1000);
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('button');if(!b||!NO||Notification.permission!='default')return;
- if(/fwPreCut|fwAnoCut|fwSufCut|fwNumCut|fwLinkName|tbStart|tbCast|tbImg|tbRate|tbAge|fmSalvar|txSalvar/.test(b.getAttribute('onclick')||''))ask(1)},true);
+ if(/fwPreCut|fwAnoCut|fwSufCut|fwNumCut|fwLinkName|cnSel\.del|tbStart|tbCast|tbImg|tbRate|tbAge|fmSalvar|txSalvar/.test(b.getAttribute('onclick')||''))ask(1)},true);
 window.cnBg={ask:()=>ask(0)};
 setTimeout(()=>{if(NO&&Notification.permission=='granted')reg();st()},2500);
+})();
+</script>
+<style>
+.cd.cnsel,.ci.cnsel{position:relative}
+.cnsel{outline:3px solid var(--nc,#ff2a1a)!important;outline-offset:-3px;filter:brightness(.8)}
+.cnck{position:absolute;top:8px;left:8px;width:26px;height:26px;border-radius:50%;background:var(--nc,#ff2a1a);color:#fff;display:flex;align-items:center;justify-content:center;font:700 15px/1 sans-serif;z-index:6;pointer-events:none;box-shadow:0 1px 6px #000a;text-decoration:none}
+#cnselbar,#cndel_w{position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:99990;display:flex;gap:6px;align-items:center;background:#1a0b0b;border:1px solid var(--nc,#ff2a1a);border-radius:14px;padding:8px 10px;color:#fff;box-shadow:0 4px 18px #000c}
+#cnselbar b,#cndel_w span{flex:1;font-size:14px}
+#cnselbar button,#cndel_w button{border:1px solid var(--nc,#ff2a1a);background:#000;color:#fff;border-radius:10px;padding:8px 10px;font-weight:600;font-size:13px;white-space:nowrap}
+#cnselbar button.dg{background:var(--nc,#ff2a1a)}
+</style>
+<script id="cn-sel-js">
+(function(){
+/* ===== busca por código de site: 1youtube, 1vimeo, 1archive, 1ok.ru ... (só admin) ===== */
+const AL={yt:['youtube','yt'],vm:['vimeo'],ar:['archive','internetarchive','ia'],dr:['drive','googledrive','gdrive'],rt:['rutube'],mr:['mailru','mail'],rb:['rumble'],dm:['dailymotion','daily'],vk:['vk','vkvideo'],tg:['telegram'],mp:['mp4'],ok:['ok','okru'],tk:['tokyvideo','toky'],ot:['outros','outro']};
+const A2={};Object.keys(AL).forEach(k=>AL[k].forEach(a=>A2[a]=k));
+let cA=null,cB=null,cM=null;
+function hostMap(){if(cM&&cA===S.L&&cB===S.E)return cM;const m=new Map(),add=(tid,u)=>{if(!u)return;let k='ot';try{k=cnHostK(u)||'ot'}catch(e){}let a=m.get(tid);if(!a)m.set(tid,a=new Set());a.add(k)};(S.L||[]).forEach(l=>add(l.title_id,l.url));(S.E||[]).forEach(e=>add(e.title_id,e.url));cA=S.L;cB=S.E;cM=m;return m}
+window.cnSrchHost=function(v,card){
+ if(!admV()||!window.cnHostK)return '';
+ const ks=new Set(),txt=[];
+ String(v||'').trim().split(/\s+/).forEach(w=>{const m=/^1(.+)$/.exec(w),a=m&&A2[m[1].toLowerCase().replace(/[.\-_]/g,'')];if(a)ks.add(a);else if(w)txt.push(w)});
+ if(!ks.size)return '';
+ const q=nzs(txt.join(' ')),hm=hostMap(),all=(S.T||[]).filter(t=>{const h=hm.get(t.id);return h&&[...ks].some(k=>h.has(k))&&(!q||nzs(t.name+' '+(t.genres||'')+' '+(t.audio||'')).includes(q))});
+ const nm=[...ks].map(k=>cnHN[k]||k).join(', '),lim=200;
+ return `<p class="mu" style="grid-column:1/-1;width:100%">Só com links de: <b>${esc(nm)}</b> · ${all.length} título(s)${all.length>lim?' (mostrando '+lim+')':''}</p>`+(all.slice(0,lim).map(card).join('')||'<p class="mu" style="grid-column:1/-1">Nenhum título com links desse site.</p>')};
+
+/* ===== selecionar várias capas (segurar) e excluir em segundo plano ===== */
+const SEL=new Set();let run=0,stop=0;
+const idOfEl=c=>{let id=c.dataset&&c.dataset.tid;if(!id){const m=(c.getAttribute('onclick')||'').match(/play\((\d+)/);id=m&&m[1]}return id?+id:0};
+function mark(){document.querySelectorAll('.cd,.ci').forEach(c=>{const id=idOfEl(c),on=id&&SEL.has(id);c.classList.toggle('cnsel',!!on);const k=c.querySelector(':scope>.cnck');if(on&&!k){const u=document.createElement('u');u.className='cnck';u.textContent='✓';c.appendChild(u)}else if(!on&&k)k.remove()})}
+function bar(){let b=document.getElementById('cnselbar');
+ if(!SEL.size){if(b)b.remove();return}
+ if(!b){b=document.createElement('div');b.id='cnselbar';document.body.appendChild(b)}
+ b.innerHTML='<b>'+SEL.size+' selecionado(s)</b><button type="button" onclick="cnSel.all()">Todos</button>'+(SEL.size==1?'<button type="button" onclick="cnSel.edit()">Editar</button>':'')+'<button type="button" class="dg" onclick="cnSel.del()">🗑 Excluir</button><button type="button" onclick="cnSel.clear()">✕</button>'}
+function upd(){mark();bar()}
+let tmr=0;new MutationObserver(()=>{if(!SEL.size)return;clearTimeout(tmr);tmr=setTimeout(mark,120)}).observe(document.body,{childList:true,subtree:true});
+function pill(t,fin){let w=document.getElementById('cndel_w');if(!w){w=document.createElement('div');w.id='cndel_w';w.innerHTML='<span id="cndel_m"></span><button type="button" id="cndel_x" onclick="cnSel.stopDel()">Parar</button>';document.body.appendChild(w)}
+ document.getElementById('cndel_m').textContent=t;const x=document.getElementById('cndel_x');if(x)x.style.display=fin?'none':''}
+window.cnSel={
+ start(id){if(!admV())return;SEL.add(id);upd()},
+ clear(){SEL.clear();upd()},
+ all(){document.querySelectorAll('.cd,.ci').forEach(c=>{const id=idOfEl(c);if(id)SEL.add(id)});upd()},
+ edit(){const id=[...SEL][0];SEL.clear();upd();if(id)fwEdit(id)},
+ click(e){if(!SEL.size)return false;const c=e.target&&e.target.closest&&e.target.closest('.cd,.ci');if(!c)return false;const id=idOfEl(c);if(!id)return false;if(SEL.has(id))SEL.delete(id);else SEL.add(id);upd();return true},
+ stopDel(){stop=1;const x=document.getElementById('cndel_x');if(x)x.style.display='none'},
+ async del(){
+  if(!admV()||!SEL.size)return;
+  if(run)return alert('Já tem uma exclusão em andamento. Espere terminar.');
+  const ids=[...SEL],nm=ids.slice(0,5).map(i=>((S.TA||S.T||[]).find(t=>t.id==i)||{}).name||('#'+i));
+  if(!await cnAsk('Apagar '+ids.length+' título(s) e os episódios deles?\n\n'+nm.join('\n')+(ids.length>5?'\n…':'')+'\n\nA exclusão continua em segundo plano. Não dá para desfazer.','Apagar','Cancelar'))return;
+  SEL.clear();upd();run=1;stop=0;
+  let feitos=0,erro='';const total=ids.length;
+  pill('Apagando 0 de '+total+'…');
+  for(let i=0;i<ids.length;i+=10){
+   if(stop)break;
+   const b=ids.slice(i,i+10);
+   try{const r=await sb.from('titles').delete().in('id',b).select('id');
+    if(r.error){erro=r.error.message;break}
+    const got=(r.data||[]).map(x=>x.id);feitos+=got.length;
+    got.forEach(id=>document.querySelectorAll('.cd[data-tid="'+id+'"]').forEach(e=>e.remove()));
+    if(got.length<b.length){erro='o banco não apagou tudo (permissão?)';break}
+   }catch(e){erro=e.message||'sem conexão';break}
+   pill('Apagando '+Math.min(i+10,total)+' de '+total+'…')}
+  try{await load();if(S.tab!='play')draw()}catch(e){}
+  run=0;
+  pill((stop?'Parado. ':erro?'Parou: '+erro+'. ':'✓ ')+feitos+' título(s) apagado(s).',1);
+  setTimeout(()=>{if(!run){const w=document.getElementById('cndel_w');if(w)w.remove()}},9000)}
+};
 })();
 </script>
 </body></html>
