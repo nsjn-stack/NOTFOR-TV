@@ -1807,7 +1807,7 @@ ${ty=='s'?`<div class="fwg2"><input id="fw_season" type="number" placeholder="Te
 <div class="row" style="margin-top:6px"><button class="btn" style="flex:1" onclick="svW()">${d.edit?'Salvar alterações':(d.tid?(ty=='s'?'Adicionar episódio':'Adicionar link'):'Salvar')}</button><button class="btn o" onclick="fwNew()">Limpar</button></div>${d.edit?'<div class="row" style="margin-top:6px"><button class="btn o dg" style="flex:1" onclick="fwDel()">🗑 Excluir título</button></div>':''}<div id="fw_m" class="mu" style="padding:6px 0 0"></div></div></div>
 <div id="fw_r"></div>
 <div class="fwtools">${ty=='s'?`<details class="fwdt"><summary>＋ Vários episódios de uma vez</summary><div class="mu" style="padding:2px 0 4px">Um link por linha, em ordem. Começa na Temporada e no Episódio da coluna da esquerda. Se o nome do arquivo tiver S02E03 ou 2x03, a temporada e o episódio são separados sozinhos.</div><textarea id="fw_bulk" placeholder="Cole os links, um por linha" style="min-height:90px"></textarea><button class="btn" style="width:100%" onclick="svWB()">Salvar todos os episódios</button></details>`:`<button type="button" class="btn o" style="width:100%;margin-top:6px" onclick="fmAbrir()">＋ Vários filmes de uma vez</button><button type="button" class="btn o" style="width:100%;margin-top:6px" onclick="txAbrir()">📄 Importar arquivos TXT</button>`}
-<details class="fwdt"${d.edit?' open':''}><summary>🔎 Vídeos já postados (editar nome e link)</summary><input id="fw_ps" placeholder="Pesquisar título…" oninput="fwPs()" autocomplete="off"><div id="fw_psr"></div></details><details class="fwdt" ontoggle="fwHosts(this)"><summary>🌐 Vídeos por site / player (só você vê)</summary><div id="fw_hosts"></div></details><details class="fwdt"><summary>🧰 Nomes em lote</summary><div class="mu" style="padding:2px 0 4px">Tira um texto do início do nome de todos os títulos (ex.: Teleteatro).</div><input id="fw_pre" value="Teleteatro" placeholder="Texto para tirar do início" autocomplete="off"><button type="button" class="btn o" style="width:100%;margin-top:6px" onclick="fwPreCut()">✂️ Tirar do início de todos os títulos</button><div class="mu" style="padding:8px 0 4px">Tira o ano do fim do nome (Atlantique 2019 vira Atlantique) e, se o campo Ano estiver vazio, coloca o ano nele.</div><button type="button" class="btn o" style="width:100%" onclick="fwAnoCut()">🔢 Tirar o ano do fim de todos os nomes</button></details></div></div>`;
+<details class="fwdt"${d.edit?' open':''}><summary>🔎 Vídeos já postados (editar nome e link)</summary><input id="fw_ps" placeholder="Pesquisar título…" oninput="fwPs()" autocomplete="off"><div id="fw_psr"></div></details><details class="fwdt" ontoggle="fwHosts(this)"><summary>🌐 Vídeos por site / player (só você vê)</summary><div id="fw_hosts"></div></details><details class="fwdt"><summary>🧰 Nomes em lote</summary><div class="mu" style="padding:2px 0 4px">Tira um texto do início do nome de todos os títulos (ex.: Teleteatro).</div><input id="fw_pre" value="Teleteatro" placeholder="Texto para tirar do início" autocomplete="off"><button type="button" class="btn o" style="width:100%;margin-top:6px" onclick="fwPreCut()">✂️ Tirar do início de todos os títulos</button><div class="mu" style="padding:8px 0 4px">Tira o ano do fim do nome (Atlantique 2019 vira Atlantique) e, se o campo Ano estiver vazio, coloca o ano nele.</div><button type="button" class="btn o" style="width:100%" onclick="fwAnoCut()">🔢 Tirar o ano do fim de todos os nomes</button><div class="mu" style="padding:10px 0 4px">Troca o nome dos títulos que têm a palavra-chave no nome (ex.: Cinema 7421) pelo nome que está no link do vídeo. Pode usar outra palavra-chave quando precisar.</div><input id="fw_kw" value="Cinema" placeholder="Palavra-chave no título (ex.: Cinema)" autocomplete="off"><button type="button" class="btn o" style="width:100%;margin-top:6px" onclick="fwLinkName()">🔗 Trocar pelo nome do link</button></details></div></div>`;
  (pipOn?_pipw.document.body:document.body).appendChild(x);if(!pipOn)fwPos(x);else x.classList.add('pip');
  const h=x.querySelector('#fwh');let dr=null;
  h.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=x.getBoundingClientRect();dr={dx:e.clientX-r.left,dy:e.clientY-r.top};h.setPointerCapture(e.pointerId)});
@@ -5196,6 +5196,41 @@ window.fwAnoCut=async function(){
  let okN=0,bad=0;
  for(let i=0;i<ch.length;i+=8){const part=ch.slice(i,i+8);msg('Renomeando '+Math.min(i+8,ch.length)+' de '+ch.length+'…');
   const rs=await Promise.all(part.map(c=>sb.from('titles').update(c.hasY?{name:c.to}:{name:c.to,year:c.y}).eq('id',c.id).select().then(r=>r,e=>({error:e}))));
+  rs.forEach(r=>{if(!r.error&&r.data&&r.data.length)okN++;else bad++})}
+ await load();
+ if(S.tab=='play'){}else draw();
+ try{const d=S.fwd||{};if(d.edit&&d.tid&&fwEl())fwEdit(d.tid)}catch(e){}
+ setTimeout(()=>msg('✓ '+okN+' título(s) renomeado(s).'+(bad?' '+bad+' não aceito(s) pelo banco (permissão?).':'')),80)};
+
+/* ===== trocar o nome do título pelo nome que está no link do vídeo ===== */
+const lkName=u=>{
+ const s=String(u||'').trim();if(!s)return'';
+ let p;try{p=new URL(s)}catch(e){return''}
+ const seg=p.pathname.split('/').filter(Boolean).map(x=>{try{return decodeURIComponent(x)}catch(e){return x}});
+ if(!seg.length)return'';
+ let n=seg[seg.length-1],fromId=false;
+ if(/(^|\.)archive\.org$/i.test(p.hostname)&&(seg[0]=='details'||seg[0]=='embed')&&seg.length>=2&&!/\.[a-z0-9]{2,4}$/i.test(n)){n=seg[1];fromId=true}
+ n=n.replace(/\.(mp4|mkv|avi|mov|webm|m4v|ts|flv|wmv|mpe?g|m3u8)$/i,'');
+ if(fromId)n=n.replace(/-/g,' ');
+ n=n.replace(/[_+]+/g,' ').replace(/\s+/g,' ').trim();
+ if(fromId)n=n.split(' ').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+ return n};
+window.fwLinkName=async function(){
+ if(!admV())return;
+ const raw=((($('#fw_kw')||{}).value)||'').trim();if(!raw)return alert('Escreva a palavra-chave (ex.: Cinema).');
+ const k=nzs(raw),all=S.TA||[],ch=[];let semLink=0,achou=0;
+ all.forEach(t=>{const n=String(t.name||'');if(!nzs(n).includes(k))return;achou++;
+  let u=((vids(t)||[])[0]||{}).url;if(!u){const e=(S.E||[]).find(x=>x.title_id==t.id&&x.url);u=e&&e.url}
+  const v=lkName(u);if(!v){semLink++;return}
+  if(v!==n)ch.push({id:t.id,from:n,to:v})});
+ if(!achou)return alert('Nenhum título tem "'+raw+'" no nome.');
+ if(!ch.length)return alert('Nada para trocar. '+achou+' título(s) com "'+raw+'"'+(semLink?', mas '+semLink+' sem nome aproveitável no link.':', e os nomes já são iguais aos dos links.'));
+ const ids=new Set(ch.map(c=>c.id)),have=new Set(all.filter(t=>!ids.has(t.id)).map(t=>nzs(t.name))),seen=new Set();let igual=0;
+ ch.forEach(c=>{const x=nzs(c.to);if(have.has(x)||seen.has(x))igual++;seen.add(x)});
+ if(!await cnAsk('Trocar o nome de '+ch.length+' título(s) com "'+raw+'" pelo nome do link?\n\n'+ch.slice(0,5).map(c=>c.from+'  →  '+c.to).join('\n')+(ch.length>5?'\n…':'')+(semLink?'\n\n'+semLink+' ficarão como estão (sem nome aproveitável no link).':'')+(igual?'\n\nAtenção: '+igual+' ficarão com nome igual ao de outro título.':'')+'\n\nNão dá para desfazer.','Trocar nomes','Cancelar'))return;
+ let okN=0,bad=0;
+ for(let i=0;i<ch.length;i+=8){const part=ch.slice(i,i+8);msg('Renomeando '+Math.min(i+8,ch.length)+' de '+ch.length+'…');
+  const rs=await Promise.all(part.map(c=>sb.from('titles').update({name:c.to}).eq('id',c.id).select().then(r=>r,e=>({error:e}))));
   rs.forEach(r=>{if(!r.error&&r.data&&r.data.length)okN++;else bad++})}
  await load();
  if(S.tab=='play'){}else draw();
