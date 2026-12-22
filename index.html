@@ -225,12 +225,12 @@ html:has(.L9) .top{position:fixed;left:0;right:0;background:linear-gradient(rgba
 .L9 .hero{margin:0 0 4px!important;border:0!important;border-radius:0!important;box-shadow:none!important;height:min(76vh,calc(var(--hh)*2.9));padding:76px 18px 24px;gap:10px;background:linear-gradient(rgba(0,0,0,calc(.45*var(--hk,1))),rgba(0,0,0,calc(.55*var(--hk,1))) 40%,rgba(0,0,0,.92) 82%,#000),linear-gradient(90deg,rgba(0,0,0,.6),transparent 70%),var(--bg) center top/cover,#150000}
 .L9 .hero h1{font-size:clamp(30px,9.5vw,48px);max-width:88%;line-height:1.02}
 .L9 .hero .sy{margin:0;max-width:86%;font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-.L9 .cd:not(.w){flex:0 0 calc(var(--cw)*1.5);width:calc(var(--cw)*1.5)}
+.L9 .cd:not(.w){flex:0 0 calc(var(--cw)*1.22);width:calc(var(--cw)*1.22)}
 .L9 .cd.w{flex-basis:calc(var(--ww)*1.35);width:calc(var(--ww)*1.35)}
 .L9 .cd:not(.w) i{border-radius:12px}
 .L9 .cd b{font-size:14px;margin-top:6px}
-.L9 .cd:not(.w) .pl2{top:calc(var(--cw)*2.25 - 40px)}
-.L9 .rk{top:calc(var(--cw)*2.25 - 52px);font-size:46px}
+.L9 .cd:not(.w) .pl2{top:calc(var(--cw)*1.83 - 40px)}
+.L9 .rk{top:calc(var(--cw)*1.83 - 46px);font-size:40px}
 .L9 h2{font-size:22px;margin-top:22px}
 .eye{position:absolute;top:6px;right:6px;z-index:4;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.65);display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
 .eye svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -847,7 +847,7 @@ const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 const LG=[],LA=()=>S.set.logo_app||'logo-topo.png';$('#sp img').src=localStorage.cn_lsp||'icon-512.png';
 const bgU=u=>{let x=gd(String(u||'').trim());if(!x)return '';x=x.replace(/=w\d+$/,'=w1600');return 'url("'+x.replace(/["\\\n\r]/g,'')+'")'};
-function applyBg(){const r=document.documentElement.style,k=S.set.bg_preto=='1',h=k?'':bgU(S.set.bg_home),p=k?'':bgU(S.set.bg_play);h?r.setProperty('--bgh',h):r.removeProperty('--bgh');p?r.setProperty('--bgp',p):r.removeProperty('--bgp')}
+function applyBg(){const r=document.documentElement.style,k=temaPreto(),h=k?'':bgU(S.set.bg_home),p=k?'':bgU(S.set.bg_play);h?r.setProperty('--bgh',h):r.removeProperty('--bgh');p?r.setProperty('--bgp',p):r.removeProperty('--bgp')}
 function applyLogo(){applyBg();localStorage.cn_lsp=S.set.logo_sp||'';const l=document.querySelector('link[rel=icon]');if(l&&S.set.logo_app)l.href=S.set.logo_app}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const TT={movies:'Filmes populares',series:'Séries em destaque',anime:'Animes populares',novela:'Novelas em alta'},DL={movies:'Filmes',series:'Séries',anime:'Animes',novela:'Novelas'},hd=s=>TT[s.key]&&(s.label||'').trim().toLowerCase()==DL[s.key].toLowerCase()?TT[s.key]:s.label;
@@ -943,6 +943,7 @@ function draw(){
  };
  addEventListener('popstate',()=>{
   if(S.ff||(history.state&&history.state.ff))return;
+  if(Date.now()-(S.pgT||0)<80)return;
   if(!S.tab||S.tab=='home')return;
   const st=S.vs=S.vs||['home'];
   st.pop();
@@ -957,7 +958,7 @@ function cnOrigin(){const p=S.prev,ok=!!p&&p!='play',t=ok?p:'home',y=ok?(S.pry||
  if(y>0){let st=0;const stop=()=>{st=1};addEventListener('touchstart',stop,{once:true,passive:true});addEventListener('wheel',stop,{once:true,passive:true});
   [0,80,200,400,700,1200].forEach(ms=>setTimeout(()=>{if(!st&&S.tab==t)scrollTo(0,y)},ms))}}
 const pvHome=()=>cnOrigin();const pvBack=()=>{const p=S.pv&&S.pv.pop();if(p){S.nopv=1;play(p.id,p.eid,p.li)}else pvHome()};
-const hdr=()=>S.tab=='play'?`<div class="top"><button class="ib bkx" onclick="pvHome()" aria-label="Voltar">${ic(I.b)}</button><img src="${LA()}" alt="CINE NOTFOR">${dl()||'<span class="ib" style="visibility:hidden"></span>'}</div>`:`<div class="top tsx">${S.tab=='home'?`<button class="ib catb" style="justify-self:start" aria-label="Categorias" onclick="S.cg='';S.lim=36;go('cat')">${ic(I.m)}</button>`:'<span></span>'}<img src="${LA()}" alt="CINE NOTFOR"><div class="row" style="flex-wrap:nowrap"><input id="tq" class="tsb" type="search" enterkeyhint="search" autocomplete="off" placeholder="Buscar títulos…" value="${S.tab=='search'?esc(S.q||''):''}" onfocus="tqF()" oninput="tqI(this.value)"><button class="ib" onclick="go('me')">${ic(I.u)}</button></div></div>`;
+const hdr=()=>S.tab=='play'?`<div class="top"><button class="ib bkx" onclick="pvHome()" aria-label="Voltar">${ic(I.b)}</button><img src="${LA()}" alt="CINE NOTFOR">${dl()||'<span class="ib" style="visibility:hidden"></span>'}</div>`:`<div class="top tsx">${mnH()}<img src="${LA()}" alt="CINE NOTFOR"><div class="row" style="flex-wrap:nowrap"><input id="tq" class="tsb" type="search" enterkeyhint="search" autocomplete="off" placeholder="Buscar títulos…" value="${S.tab=='search'?esc(S.q||''):''}" onfocus="tqF()" oninput="tqI(this.value)"><button class="ib" onclick="go('me')">${ic(I.u)}</button></div></div>`;
 const NI={catalog:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',home:'M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z',fav:'M12 21s-8-5.2-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 5.8-8 11-8 11z',me:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6',admin:'M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z'};
 const nav=()=>{if(window.cnIsTV&&cnIsTV()){const B=[['search','Buscar',I.s,"go('search')"],['home','Início',NI.home,"go('home')"],['catalog','Catálogo',NI.catalog,"S.lim=36;go('catalog')"],['cat','Categorias',I.m,"S.cg='';S.lim=36;go('cat')"],['fav','Favoritos',NI.fav,"go('fav')"],['me','Perfil',NI.me,"go('me')"],...(adm()?[['admin','Admin',NI.admin,"go('admin')"]]:[])];
  return `<nav class="tvnav">${B.map(([k,n,d,f])=>`<button class="${S.tab==k?'on':''}" data-l="${n}" aria-label="${n}" onclick="${f}">${ic(d)}${n}</button>`).join('')}</nav>`}
@@ -1005,7 +1006,7 @@ function applyUI(){const s=S.set,r=document.documentElement.style,m={ui_cw:['--c
 function applyNeo(s,r){const v=/^#[0-9a-f]{6}$/i.test(s.ui_nc||'')?s.ui_nc:'';if(v){r.setProperty('--nc',v);r.setProperty('--nr',[1,3,5].map(i=>parseInt(v.substr(i,2),16)).join(','));r.setProperty('--r',v)}else{r.removeProperty('--nc');r.removeProperty('--nr');r.removeProperty('--r')}document.documentElement.classList.toggle('neo',s.ui_neo!=='0')}
 
 function pHome(){const n=lyN();return n==1||!S.T.length||(window.cnIsTV&&cnIsTV())?pHome1():pLy(n)}
-const featList=L=>{const f=L.filter(t=>t.featured).slice(0,3);return f.length?f:[L[0]]};
+const featList=L=>{const f=L.filter(t=>t.featured).slice(0,5);return f.length?f:[L[0]]};
 const heroCar=(FT,fn)=>{if(FT.length<2)return fn(FT[0]);return `<div class="hcar" id="hcar"><div class="hct" onscroll="hcDots(this)" ontouchstart="window.__hcT=Date.now()">${FT.map(fn).join('')}</div><div class="hcd">${FT.map((t,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div></div>`};
 function hcDots(t){const n=Math.round(t.scrollLeft/Math.max(1,t.clientWidth)),d=t.parentNode.querySelectorAll('.hcd i');d.forEach((x,i)=>x.classList.toggle('on',i==n))}
 setInterval(()=>{const c=document.querySelector('#hcar .hct');if(!c||document.hidden||Date.now()-(window.__hcT||0)<7000)return;const m=c.children.length,n=Math.round(c.scrollLeft/Math.max(1,c.clientWidth));c.scrollTo({left:((n+1)%m)*c.clientWidth,behavior:'smooth'})},5000);
@@ -1057,14 +1058,10 @@ function tqF(){if(S.tab=='search')return;go('search');const f=()=>{const i=docum
 const gList=t=>(t.genres||'').split(/[,•/]/).map(a=>a.trim()).filter(Boolean);
 const catMatch=t=>{const g=S.cg||'';if(!g)return false;if(g[0]=='@')return nz(t.audio)==g.slice(1);return gList(t).some(a=>nz(a)==g)};
 function catSel(k){S.cg=(S.cg==k?'':k);S.lim=36;draw()}
-const pCat=()=>{const m={};S.T.forEach(t=>gList(t).forEach(g=>{const k=nz(g);(m[k]=m[k]||{k,n:g,c:0}).c++}));
- const au=['dublado','legendado'].map(x=>({k:'@'+x,n:x[0].toUpperCase()+x.slice(1),c:S.T.filter(t=>nz(t.audio)==x).length})).filter(x=>x.c);
- const all=[...au,...Object.values(m).sort((a,b)=>b.c-a.c||a.n.localeCompare(b.n)).map(x=>({k:x.k,n:x.n[0].toUpperCase()+x.n.slice(1),c:x.c}))];
- const sel=S.cg||'',R=sel?S.T.filter(catMatch):[],lim=S.lim||36;
- return `<h2>Categorias</h2><div class="tabs" style="flex-wrap:wrap;overflow:visible">${all.map(x=>`<button class="${sel==x.k?'on':''}" data-k="${esc(x.k)}" onclick="catSel(this.dataset.k)">${esc(x.n)} (${x.c})</button>`).join('')||'<p class="mu">Nenhuma categoria ainda.</p>'}</div>${sel?`<div class="gr">${R.slice(0,lim).map(card).join('')||'<p class="mu">Nada por aqui ainda.</p>'}</div>${R.length>lim?'<div class="row" style="justify-content:center;margin:12px 0"><button class="btn o s" onclick="S.lim=(S.lim||36)+36;draw()">Ver mais</button></div>':''}`:'<p class="mu" style="padding:6px 14px">Escolha uma categoria.</p>'}`};
+const pCat=()=>S.cv=='nov'?novH():catH();
 const cfd=()=>S.cf=S.cf||{g:'',y:'',o:'recent',s:''};
 function cfSet(k,v){cfd()[k]=v;S.lim=36;draw()}
-const pCatalog=()=>{const f=cfd(),gm={};S.T.forEach(t=>gList(t).forEach(g=>{const k=nz(g);if(k&&!gm[k])gm[k]=g[0].toUpperCase()+g.slice(1)}));
+let pCatalog=()=>{const f=cfd(),gm={};S.T.forEach(t=>gList(t).forEach(g=>{const k=nz(g);if(k&&!gm[k])gm[k]=g[0].toUpperCase()+g.slice(1)}));
  const gs=Object.entries(gm).sort((a,b)=>a[1].localeCompare(b[1])),ys=[...new Set(S.T.map(t=>String(t.year||'')).filter(Boolean))].sort((a,b)=>b-a),rn=t=>parseFloat(S.set['rate_'+t.id])||0;
  let R=S.T.filter(t=>(!f.s||t.section==f.s)&&(!f.g||gList(t).some(a=>nz(a)==f.g))&&(!f.y||String(t.year)==f.y));
  R=R.slice().sort(f.o=='rating'?(a,b)=>rn(b)-rn(a):f.o=='az'?(a,b)=>String(a.name).localeCompare(b.name):f.o=='views'?(a,b)=>(b.views||0)-(a.views||0):(a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||''))||b.id-a.id);
@@ -1081,6 +1078,7 @@ function pMe(){
  const s=S.set;
  let o=`<div class="box">${S.me?avH():''}<b>${esc(S.p?.name||'Visitante')}</b>${admV()?'<span class="bd">CRIADOR</span>':''}<div class="mu" style="padding:0" id="pem">${S.me?(S.pi?esc(S.me.email||''):'E-mail oculto'):'Modo visitante'}</div>${S.me?`<label class="k" style="margin:6px 0 0"><input type="checkbox" ${S.pi?'checked':''} onchange="pemTg(this.checked)"> Mostrar informação do perfil</label>`:''}${S.me?`<div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="nm" value="${esc(S.p?.name)}" style="margin:0"><button class="btn o s" onclick="saveN()">Salvar</button></div>`:''}</div>`;
  if(on('support_on'))o+=`<div class="box"><b>${esc(s.support_title||'Apoie')}</b><div class="mu" style="padding:4px 0 8px">${esc(s.pix_info)}</div><div class="row">${s.instagram?`<a class="btn s" href="${esc(ig(s.instagram))}" target="_blank">Instagram</a>`:''}${s.whatsapp?`<a class="btn s" href="${esc(wa(s.whatsapp))}" target="_blank">WhatsApp</a>`:''}${s.qr_text?`<button class="btn o s" onclick="qr()">QR code</button>`:''}</div><div id="qr" style="margin-top:10px"></div></div>`;
+ o+=sobreBox();o+=apBox();
  o+=`<div class="box"><b>Tipo de tela</b><div class="mu" style="padding:4px 0 8px">Escolha como o app aparece neste aparelho. No modo TV, use as setas e o OK do controle remoto.</div><div class="row"><button class="btn s${(window.cnIsTV&&cnIsTV())?' o':''}" onclick="cnDev('phone')">📱 Celular</button><button class="btn s${(window.cnIsTV&&cnIsTV())?'':' o'}" onclick="cnDev('tv')">📺 TV</button></div></div>`;
  o+=`<div class="box"><b>Preferências do player</b><label class="k"><input type="checkbox" ${pf('rs')?'checked':''} onchange="spf('rs',this.checked)"> Continuar de onde parei</label><label class="k"><input type="checkbox" ${pf('sn')?'checked':''} onchange="spf('sn',this.checked)"> Marcar episódios como assistidos</label><label class="k"><input type="checkbox" ${nxOn()?'checked':''} onchange="spf('nx',this.checked)"> Passar para o próximo episódio automaticamente quando acabar (séries, animes, doramas e desenhos)</label><label class="k"><input type="checkbox" ${b18()?'checked':''} onchange="setB18(this.checked)"> Bloquear conteúdo +18${admV()?' (o Admin sempre vê tudo)':''}</label><label class="k"><input type="checkbox" ${pf('ar')?'checked':''} onchange="spf('ar',this.checked)"> Girar o celular para os lados abre o vídeo em tela cheia (e voltar em pé volta para a página do vídeo)</label></div>`;
  return o+`<div class="box"><button class="btn ${S.me?'o':''}" style="width:100%" onclick="out()">${S.me?'Sair':'Criar conta / Entrar'}</button></div>`;
@@ -1515,7 +1513,7 @@ const APP_V='2026-12-19 (75) · Link repetido no mesmo título é pulado com avi
 const pAdmin=()=>`<div class="mu" style="text-align:center;padding:2px 0;font-size:11px;opacity:.6">Versão do app: ${APP_V}</div><div class="box" style="margin:6px 14px"><label class="k"><input type="checkbox" ${vcOn()?'checked':''} onchange="vcSet(this.checked)"> <b>Visual conta comum</b></label><div class="mu" style="padding:2px 0 0">Esconde o que só o Admin vê: olhinho e títulos ocultos/+18 nas capas, botão ＋ de adicionar, avisos e botões de moderação nos players e comentários. As abas do Admin continuam aqui. Vale só neste aparelho.</div></div><div class="tabs">${[['t','Títulos'],['v','Vídeos'],['c','Comentários'],['r','Avisos'],['l','Layout'],['s','Config']].map(([k,n])=>`<button class="${S.at==k?'on':''}" onclick="S.at='${k}';S.keep=1;if(!(S.adC&&S.adC['${k}']))S.ed=null;draw()">${n}</button>`).join('')}</div><div id="ad"></div>`;
 const FL=['name','synopsis','year','genres','country','cover','banner'];
 async function nr(){const c=S.cur;if(!S.me)return alert('Entre na sua conta para avisar.');const k=c.t.id+'_'+(c.e?c.e.id:0);S.rp=S.rp||new Set();if(S.rp.has(k))return alert('Mensagem enviada pro Administrador');if(ok(await sb.from('reports').insert({title_id:c.t.id,episode_id:c.e&&c.e.id>0?c.e.id:null}))){S.rp.add(k);alert('Mensagem enviada pro Administrador')}}
-async function rr(ids){if(confirm('Marcar como resolvido?')&&ok(await sb.from('reports').delete().in('id',ids.split(',').map(Number))))ad()}
+async function rr(ids){if(confirm('Marcar como resolvido?')&&await corrige(ids.split(',').map(Number)))ad()}
 async function ad(f){
  const a=S.at,d=$('#ad');if(!f&&S.adC)for(const k in S.adC)if(k!=a)delete S.adC[k];S.adShown=a;
  if(a=='r'){const{data,error}=await sb.from('reports').select('*,profiles(name)').order('created_at',{ascending:false}).limit(200);
@@ -1534,7 +1532,7 @@ async function ad(f){
 <div class="mfg2">${ip('year','Ano')}${ip('country','País')}</div>${ip('genres','Gêneros (ação, drama)')}
 <div class="mfg2"><select id="f_section">${secOrd().map(s=>`<option value="${s.key}" ${e.section==s.key?'selected':''}>${esc(s.label)}</option>`).join('')}</select><select id="f_rating">${['Livre','10+','12+','14+','16+','18+'].map(x=>`<option ${e.rating==x?'selected':''}>${x}</option>`).join('')}</select></div>
 <select id="f_audio"><option value="">Áudio</option>${['dublado','legendado'].map(x=>`<option ${(e.audio||(S.ed?'':'dublado'))==x?'selected':''}>${x}</option>`).join('')}</select>
-<div class="mfk"><label class="k"><input type="checkbox" id="f_featured" ${e.featured?'checked':''}> Destaque (até 3 no topo)</label><label class="k"><input type="checkbox" id="f_coff" ${e.comments_off?'checked':''}> Sem comentários</label></div>
+<div class="mfk"><label class="k"><input type="checkbox" id="f_featured" ${e.featured?'checked':''}> Destaque (até 5 no topo)</label><label class="k"><input type="checkbox" id="f_coff" ${e.comments_off?'checked':''}> Sem comentários</label></div>
 <div class="row" style="margin-top:6px;flex-wrap:nowrap"><button class="btn" style="flex:1" onclick="svT()">${S.ed?'Salvar alterações':'Adicionar título'}</button><button class="btn o" onclick="tmG()" title="Google Imagens">🖼</button><button class="btn o" onclick="tmKey()" title="Chave do TMDB">🔑</button></div><button type="button" class="btn o" style="width:100%;margin-top:6px" onclick="fmAbrir()">＋ Vários filmes de uma vez</button><button type="button" class="btn o" style="width:100%;margin-top:6px" onclick="txAbrir()">📄 Importar arquivos TXT</button></div>`+`<div class="box sbx"><span>🔎</span><input id="t_q" placeholder="Pesquisar títulos…" oninput="tF()"></div><div class="tmw" style="display:flex;justify-content:center;flex-wrap:wrap;gap:8px"><button type="button" class="btn o s" id="t_nc" onclick="S.tNC=!S.tNC;tF()"></button><button type="button" class="btn s" id="t_auto" onclick="if(TB.run)TB.stop=1;else tbImg()">🪄 Buscar capas sozinho</button></div><p class="mu" id="t_ncv" style="display:none">Nenhum título sem capa aqui. 🎉</p><div class="tmw"><button type="button" class="btn o s" id="t_more" onclick="S.tAll=!S.tAll;tF()"></button></div>`+S.T.map(t=>`<div class="box tbx trw${isHid(t)?' hid':''}${String(t.cover||'').trim()?'':' nocap'}"><div class="trn"><b>${esc(t.name)}</b><small class="mu">${esc(lab(t.section))}${isHid(t)?' • oculto':''}</small></div>${eyeBtn(t)}<button class="btn o s" title="Travar capa e banner: o TMDB nunca troca a capa e o banner deste título" onclick="tbLock(${t.id},this)">${tbIco(tbLocked(t.id))}</button><button class="btn o s" onclick="S.ed=T(${t.id});ad();scrollTo(0,0)">Editar</button><button class="btn o s" onclick="dT(${t.id})">Apagar</button></div>`).join('');tF();
  }
  if(a=='v'){const et=S.et&&T(S.et)?S.et:S.T[0]?.id;S.et=et;
@@ -5533,7 +5531,7 @@ function pgDraw(){
  const l=all.filter(x=>(!p.g||gs(x.t).includes(p.g))&&(!p.a||String(x.t.year)==p.a)).sort((x,y)=>p.o=='r'?(+rtV(y.t)||0)-(+rtV(x.t)||0):p.o=='z'?x.t.name.localeCompare(y.t.name):(+y.t.year||0)-(+x.t.year||0));
  const ne=all.filter(x=>x.el).length,eq=all.filter(x=>x.eq.length),jobs=[...new Set(eq.flatMap(x=>x.eq))];
  const op=(v,n,s)=>`<option value="${esc(v)}"${String(v)==s?' selected':''}>${esc(n)}</option>`;
- d.innerHTML=`<div><button class="vt" aria-label="Voltar" onclick="history.back()">‹</button>
+ d.innerHTML=`<div class="top"><button class="ib bkx" onclick="history.back()" aria-label="Voltar">${ic(I.b)}</button><img src="${LA()}" alt="CINE NOTFOR"><span class="ib" style="visibility:hidden"></span></div><div>
  <div class="hd">${p.foto?`<img class="ft" src="${esc(p.foto)}" alt="">`:'<span class="ft"></span>'}<div><em>PESSOA</em><h1>${esc(p.nome)}</h1><p>${all.length} título${all.length==1?'':'s'} no Cine Notfor · ${ne} como elenco${eq.length?` · ${eq.length} na equipe (${esc(jobs.join(', '))})`:''}</p></div></div>
  <h3>Com ${esc(p.nome)}</h3><p>Tudo em que aparece no catálogo</p>
  <div class="fl"><select onchange="PGA.g=this.value;pgDraw()">${op('','Todos os gêneros',p.g)}${G.map(g=>op(g,g,p.g)).join('')}</select><select onchange="PGA.a=this.value;pgDraw()">${op('','Qualquer ano',p.a)}${A.map(a=>op(a,a,p.a)).join('')}</select><select onchange="PGA.o=this.value;pgDraw()">${op('n','Mais recentes',p.o)}${op('r','Melhor nota',p.o)}${op('z','A–Z',p.o)}</select></div>
@@ -5552,8 +5550,19 @@ async function pgTmdb(p){
  }catch(e){}}
 function pgFecha(){document.body.classList.remove('pgo');const d=document.getElementById('pga');if(d)d.remove();PGA=null}
 function pgOpen(id){PGA.abrir=id;history.back()}
-addEventListener('popstate',ev=>{if(!PGA)return;ev.stopImmediatePropagation();const id=PGA.abrir;pgFecha();if(id)play(id)},true);
-document.addEventListener('click',e=>{if(PGA&&e.target.closest('nav'))pgFecha()},true);
+addEventListener('popstate',ev=>{if(!PGA)return;ev.stopImmediatePropagation();S.pgT=Date.now();const pg=PGA,id=pg.abrir;pgFecha();
+ if(!id)return;delete pg.abrir;
+ if(S.tab=='play'&&S.cur&&S.cur.t.id!=id)PGS.push({pg,id:S.cur.t.id,eid:S.cur.e?S.cur.e.id:0,li:S.cur.li||0,aberto:id});
+ play(id)},true);
+/* voltar de um título aberto pela página da pessoa: retorna ao vídeo anterior com a página da pessoa aberta */
+const PGS=[];
+const _cnOrigin=cnOrigin;
+cnOrigin=function(){const r=PGS.pop();
+ if(!r||!S.cur||S.cur.t.id!=r.aberto){PGS.length=0;return _cnOrigin()}
+ S.nopv=1;play(r.id,r.eid,r.li);
+ PGA=r.pg;const d=document.createElement('div');d.id='pga';document.body.classList.add('pgo');document.body.appendChild(d);
+ history.pushState({cnb:1,pga:1},'');pgDraw()};
+document.addEventListener('click',e=>{if(e.target.closest('nav')){PGS.length=0;if(PGA)pgFecha()}},true);
 </script>
 <script>
 /* ===== Fonte 2/3 pelo editor e TXT · copiar todos · repetidos ===== */
@@ -5669,6 +5678,126 @@ function epBarra(){const r=document.querySelector('#pw .cnp-r2');if(!r)return;co
 new MutationObserver(epBarra).observe(document.body,{childList:true,subtree:true});epBarra();
 </script>
 <script>
-async function bgModo(v){await cf('bg_preto',v);applyBg();alert(v?'Fundo preto ativado. O link da sua imagem continua salvo.':'Sua imagem de fundo está ativada.')}
+async function bgModo(v){await cf('bg_preto',v);try{localStorage.cn_tema=v?'preto':'imagem'}catch(e){}applyBg();alert(v?'Fundo preto ativado. O link da sua imagem continua salvo.':'Sua imagem de fundo está ativada.')}
+</script>
+<style>#pga{padding:0 0 110px!important}#pga>div:not(.top){padding:0 16px}</style>
+<script>
+/* ===== Tamanho do app (só neste aparelho) ===== */
+const TAM=[['Menor',.85],['Pequeno',.92],['Normal',1],['Grande',1.1],['Maior',1.2]];
+const tamGet=()=>{try{return +localStorage.cn_tam||1}catch(e){return 1}};
+function tamAplica(){const m=document.querySelector('meta[name=viewport]'),k=tamGet();if(!m||(window.cnIsTV&&cnIsTV()))return;
+ const v=k==1?'width=device-width,initial-scale=1,viewport-fit=cover':'width='+Math.round(screen.width/k)+',viewport-fit=cover';
+ if(m.content!=v)m.content=v}
+function tamSet(k){try{localStorage.cn_tam=k}catch(e){}tamAplica();draw()}
+const _pMe=pMe;
+pMe=function(){return _pMe.apply(this,arguments)+`<div class="box"><b>Tamanho do aplicativo</b><div class="mu" style="padding:4px 0 8px">Muda letras, capas e botões só neste aparelho.</div><div class="row" style="flex-wrap:wrap;gap:6px">${TAM.map(([n,k])=>`<button class="btn s${k==tamGet()?'':' o'}" onclick="tamSet(${k})">${n}</button>`).join('')}</div></div>`};
+addEventListener('orientationchange',()=>setTimeout(tamAplica,250));
+tamAplica();if(S.tab=='me')draw();
+</script>
+<style>
+#temaw{position:fixed;inset:0;z-index:2147483000;background:#000;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;padding:24px;text-align:center}
+#temaw .op{display:flex;gap:14px;width:100%;max-width:420px}
+#temaw button{flex:1;aspect-ratio:9/16;max-height:55vh;border:2px solid #555;border-radius:18px;background:#000 center/cover;color:#fff;font-weight:700;font-size:15px;display:flex;align-items:flex-end;justify-content:center;padding:12px;text-shadow:0 1px 6px #000}
+</style>
+<script>
+/* ===== Tema (preto ou imagem) e tamanho do app: escolha de cada aparelho ===== */
+function temaSalvo(){try{return localStorage.cn_tema||''}catch(e){return ''}}
+function temaPreto(){const t=temaSalvo();return t?t=='preto':S.set.bg_preto=='1'}
+function temaSet(v){try{localStorage.cn_tema=v}catch(e){}applyBg();const w=document.getElementById('temaw');if(w)w.remove();if(S.tab=='me')draw()}
+function tamAtual(){try{return parseFloat(localStorage.cn_tam)||1}catch(e){return 1}}
+function tamAplica(){const m=document.querySelector('meta[name="viewport"]');if(!m||(window.cnIsTV&&cnIsTV())||!matchMedia('(pointer:coarse)').matches)return;
+ const f=tamAtual();m.setAttribute('content',f==1?'width=device-width,initial-scale=1,viewport-fit=cover':'width='+Math.round(screen.width/f)+',viewport-fit=cover')}
+function tamSet(f){try{localStorage.cn_tam=f}catch(e){}tamAplica();draw()}
+function apBox(){const f=tamAtual(),p=temaPreto();
+ const b=(on,fn,n)=>`<button class="btn s${on?'':' o'}" onclick="${fn}">${n}</button>`;
+ return `<div class="box"><b>Tamanho do app</b><div class="row" style="margin:8px 0;flex-wrap:wrap">${[[.85,'Menor'],[.92,'Pequeno'],[1,'Normal'],[1.1,'Grande'],[1.2,'Maior']].map(([v,n])=>b(f==v,`tamSet(${v})`,n)).join('')}</div></div><div class="box"><b>Tema</b><div class="row" style="margin-top:8px">${b(p,"temaSet('preto')",'⬛ Black')}${S.set.bg_home?b(!p,"temaSet('imagem')",'🖼 Com imagem'):''}</div></div>`}
+tamAplica();addEventListener('orientationchange',()=>setTimeout(tamAplica,300));
+/* primeira entrada: pergunta o tema */
+const temaT=setInterval(()=>{if(temaSalvo())return clearInterval(temaT);
+ if(!S.set||!S.set.bg_home||!S.tab||S.tab=='play'||!document.querySelector('nav'))return;
+ clearInterval(temaT);const d=document.createElement('div');d.id='temaw';
+ d.innerHTML='<h2 style="margin:0">Escolha o seu tema</h2><div class="op"><button onclick="temaSet(\'preto\')">⬛ Black</button><button id="temai" onclick="temaSet(\'imagem\')">🖼 Com imagem</button></div><small style="opacity:.7">Dá para trocar depois no Perfil.</small>';
+ document.body.appendChild(d);d.querySelector('#temai').style.backgroundImage=bgU(S.set.bg_home)},700);
+applyBg();
+</script>
+<script>
+/* ===== Sobre o criador (aba Perfil). Texto editável pelo ADM, salvo em settings: sobre_txt ===== */
+function sobreTxt(){return S.set.sobre_txt||'Criado por Cleison.\nObrigado por usar o CINE NOTFOR! Me siga no Instagram.'}
+function sobreBox(){return `<div class="box"><b>Sobre o criador</b><div class="mu" style="padding:6px 0 10px;white-space:pre-line">${esc(sobreTxt())}</div><div class="row" style="flex-wrap:wrap">${['cleison.s7','drax.c7'].map(u=>`<a class="btn s" href="https://instagram.com/${u}" target="_blank" rel="noopener">📷 @${u}</a>`).join('')}${admV()?'<button class="btn o s" onclick="sobreEdita()">✎ Editar texto</button>':''}</div></div>`}
+async function sobreEdita(){if(!admV())return;const v=prompt('Sua descrição (todos vão ver):',sobreTxt().replace(/\n/g,' '));if(v===null)return;await cf('sobre_txt',v.trim());draw()}
+</script>
+<style>
+.mn{position:relative;justify-self:start}
+.mn .sino{position:absolute;left:0;top:calc(100% + 8px);z-index:45}
+.mn .sino b{position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:#ff4d9d}
+.top.tsx{margin-bottom:34px}
+.ct{padding:8px 16px 20px}.ct h2{margin:14px 0!important;padding:0!important}
+.ct .fl{display:flex;gap:8px;overflow-x:auto;margin:10px 0;scrollbar-width:none}
+.ct .fl button,.ct select{flex:none;border:1px solid #2b2735;background:#14121a;color:#fff;border-radius:30px;padding:9px 15px;font-family:inherit;width:auto;margin:0}
+.ct .fl button.on{background:linear-gradient(90deg,#7c3aed,#ec4899);border:0;font-weight:700}
+.ct .gr4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 9px}
+@media (min-width:700px){.ct .gr4{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
+.ct .cv{position:relative;aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:#17141f}
+.ct .cv img{width:100%;height:100%;object-fit:cover}
+.ct .cv i,.ct .cv u{position:absolute;top:4px;left:4px;font-size:8px;font-weight:700;font-style:normal;text-decoration:none;background:rgba(10,8,16,.82);border-radius:6px;padding:3px 4px}
+.ct .cv u{left:auto;right:4px}
+.ct .it{cursor:pointer;min-width:0}.ct .it b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;font-weight:500;margin-top:5px}
+.ct small{color:#8b879a}
+.ct .lin{display:flex;gap:12px;align-items:center;background:#14121a;border-radius:14px;padding:10px;margin-bottom:8px;cursor:pointer}
+.ct .lin>span{width:46px;aspect-ratio:2/3;flex:none;border-radius:8px;overflow:hidden}.ct .lin img{width:100%;height:100%;object-fit:cover}
+#mnw,#rlt{position:fixed;inset:0;z-index:2147482000;background:rgba(0,0,0,.8);color:#fff;overflow:auto;padding:calc(16px + env(safe-area-inset-top)) 16px}
+#mnw button{display:block;width:100%;text-align:left;background:#0c0b10;color:#fff;border:0;border-bottom:1px solid #222;padding:17px 10px;font-size:15px;font-family:inherit}
+#rlt .cx{background:#15131b;border-radius:18px;padding:18px;margin:14vh auto 0;max-width:420px}
+</style>
+<script>
+/* ===== Catálogo, menu, sininho (Novidades) e relato de problema ===== */
+const ljN=k=>{try{const a=JSON.parse((S.set||{})[k]||'[]');return Array.isArray(a)?a:[]}catch(e){return []}};
+const visN=()=>S.T.filter(t=>admV()||!isHid(t));
+const quando=t=>+new Date(t.created_at||0);
+function novData(){return Math.max(0,...ljN('avisos').map(a=>a.d),...ljN('corrigidos').map(a=>a.d),...S.T.map(quando))}
+function mnH(){let novo=false;try{novo=novData()>+(localStorage.cn_vn||0)}catch(e){}
+ return `<span class="mn"><button class="ib catb" aria-label="Menu" onclick="mnAbre()">${ic(I.m)}</button><button class="ib catb sino" aria-label="Novidades" onclick="novAbre()">${ic('M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0',2)}${novo?'<b></b>':''}</button></span>`}
+function catAbre(sec){S.cv='';S.cs=sec||'';S.cgf='';S.cy='';S.lim=40;mnFecha();go('catalog')}
+function novAbre(){try{localStorage.cn_vn=Date.now()}catch(e){}S.cv='nov';S.nf='';go('cat')}
+document.addEventListener('click',e=>{if(e.target.closest('nav')){S.cv='';mnFecha()}},true);
+function mnFecha(){const m=document.getElementById('mnw');if(m)m.remove()}
+function mnAbre(){mnFecha();const d=document.createElement('div');d.id='mnw';
+ d.innerHTML=`<button onclick="mnFecha()">✕ Fechar</button><button onclick="mnFecha();go('home')">Início</button>${S.secs.map(x=>`<button data-k="${esc(x.key)}" onclick="catAbre(this.dataset.k)">${esc(x.label)}</button>`).join('')}<button onclick="catAbre('')">Gêneros</button><button onclick="alert('Vídeo travando?\\n\\n• Confira sua internet.\\n• Troque a Fonte, se houver outra.\\n• Feche e abra o app.')">Vídeo travando?</button><button onclick="mnFecha();rltAbre()">Relatar problema</button>`;
+ document.body.appendChild(d)}
+function catH(){const sec=S.cs||'',g=S.cgf||'',y=S.cy||'',o=S.co||'n';
+ const base=visN().filter(t=>!sec||t.section==sec),gen=[...new Set(base.flatMap(gList).map(x=>x.toLowerCase()).map(x=>x[0].toUpperCase()+x.slice(1)))].sort(),anos=[...new Set(base.map(t=>t.year).filter(Boolean))].sort((a,b)=>b-a);
+ const l=base.filter(t=>(!g||(g[0]=='@'?nz(t.audio)==g.slice(1):gList(t).some(x=>nz(x)==nz(g))))&&(!y||String(t.year)==y))
+  .sort((a,b)=>o=='r'?(+rtV(b)||0)-(+rtV(a)||0):o=='z'?a.name.localeCompare(b.name):(+b.year||0)-(+a.year||0)||quando(b)-quando(a));
+ const lim=S.lim>=40?S.lim:40,op=(v,n,c)=>`<option value="${esc(v)}"${String(v)==c?' selected':''}>${esc(n)}</option>`;
+ const nome=sec?(S.secs.find(x=>x.key==sec)||{}).label:'Catálogo';
+ return `<div class="ct"><div class="fl">${[{key:'',label:'Tudo'},...S.secs].map(x=>`<button class="${sec==x.key?'on':''}" data-k="${esc(x.key)}" onclick="catAbre(this.dataset.k)">${esc(x.label)}</button>`).join('')}</div><h2>${esc(nome||'Catálogo')}</h2>
+ <div class="fl"><select onchange="S.cgf=this.value;S.lim=40;draw()">${op('','Todos os gêneros',g)}${op('@dublado','Dublado',g)}${op('@legendado','Legendado',g)}${gen.map(x=>op(x,x,g)).join('')}</select><select onchange="S.cy=this.value;S.lim=40;draw()">${op('','Qualquer ano',y)}${anos.map(x=>op(x,x,y)).join('')}</select><select onchange="S.co=this.value;draw()">${op('n','Mais recentes',o)}${op('r','Melhor nota',o)}${op('z','A–Z',o)}</select></div>
+ <div class="gr4">${l.slice(0,lim).map(t=>`<div class="it" onclick="play(${t.id})"><div class="cv">${im(t.cover||t.banner,'S')}<i>${t.section=='movies'?'FILME':esc(String(secOne(t.section)).toUpperCase())}</i>${rtV(t)?`<u>★ ${rtV(t)}</u>`:''}</div><b>${esc(t.name)}</b><small>${esc(t.year||'')}</small></div>`).join('')}</div>
+ ${l.length>lim?`<button class="btn" style="width:100%;margin-top:16px" onclick="S.lim=${lim+40};const y=scrollY;draw();scrollTo(0,y)">Ver mais</button>`:''}</div>`}
+function novH(){const f=S.nf||'',dt=d=>d?new Date(d).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'}):'';
+ const lin=(t,txt)=>`<div class="lin" onclick="play(${t.id})"><span>${im(t.cover,'S')}</span><div><b>${esc(t.name)}</b><br><small>${esc(txt)}</small></div></div>`;
+ const av=ljN('avisos').map((a,i)=>`<div class="lin"><div style="flex:1">📢 ${esc(a.x)}<br><small>${dt(a.d)}</small></div>${admV()?`<button class="btn o s" onclick="avisoApaga(${i})">Apagar</button>`:''}</div>`).join('');
+ const co=ljN('corrigidos').map(c=>{const t=T(c.t);return t?lin(t,(c.ep?c.ep+' · ':'')+'corrigido em '+dt(c.d)):''}).join('');
+ const nv=visN().slice().sort((a,b)=>quando(b)-quando(a)).slice(0,15).map(t=>lin(t,'Adicionado em '+dt(quando(t)))).join('');
+ const sec=(k,n,h)=>!f||f==k?`<h2>${n}</h2>${h||'<small>Nada por enquanto.</small>'}`:'';
+ return `<div class="ct"><h2>Novidades</h2><div class="fl">${[['','Tudo'],['n','Novidades'],['c','Corrigidos'],['a','Avisos']].map(([k,n])=>`<button class="${f==k?'on':''}" onclick="S.nf='${k}';draw()">${n}</button>`).join('')}</div>${admV()?'<button class="btn s" onclick="avisoNovo()">+ Novo aviso</button>':''}${sec('a','Avisos',av)}${sec('c','Títulos corrigidos',co)}${sec('n','Adicionados',nv)}<p style="text-align:center"><a href="#" style="color:inherit" onclick="rltAbre();return false">Relatar um problema</a></p></div>`}
+async function avisoNovo(){const x=(prompt('Aviso para todos:')||'').trim();if(!x)return;await cf('avisos',JSON.stringify([{x,d:Date.now()},...ljN('avisos')].slice(0,20)));draw()}
+async function avisoApaga(i){const a=ljN('avisos');a.splice(i,1);await cf('avisos',JSON.stringify(a));draw()}
+/* marcar relato como resolvido: guarda em "corrigidos" antes de apagar */
+async function corrige(ids){const r=await sb.from('reports').select('title_id,episode_id').in('id',ids);
+ if(!ok(await sb.from('reports').delete().in('id',ids)))return false;
+ const novos=(r.data||[]).map(x=>{const e=S.E.find(z=>z.id==x.episode_id);return {t:x.title_id,ep:e?'T'+e.season+' E'+e.num:'',d:Date.now()}});
+ const tudo=[...novos,...ljN('corrigidos')].filter((a,i,l)=>l.findIndex(b=>b.t==a.t&&b.ep==a.ep)==i).slice(0,30);
+ await cf('corrigidos',JSON.stringify(tudo));return true}
+function rltAbre(){const d=document.createElement('div');d.id='rlt';
+ d.innerHTML=`<div class="cx"><h3 style="margin:0 0 8px">Relatar um problema</h3><select id="rl_t"><option>Título ou episódio faltando</option><option>Problema no aplicativo</option><option>Outro</option></select><textarea id="rl_x" rows="5" placeholder="Conte o que aconteceu" style="width:100%;margin-top:8px"></textarea><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn o" onclick="document.getElementById('rlt').remove()">Cancelar</button><button class="btn" onclick="rltEnvia()">Enviar</button></div><small style="opacity:.6">O envio abre o WhatsApp ou o Instagram do administrador.</small></div>`;
+ document.body.appendChild(d)}
+async function rltEnvia(){const x=$('#rl_x').value.trim();if(!x)return alert('Escreva o que aconteceu.');const m='CINE NOTFOR — '+$('#rl_t').value+': '+x;
+ if(S.set.whatsapp){const u=wa(S.set.whatsapp);window.open(u+(u.includes('?')?'&':'?')+'text='+encodeURIComponent(m),'_blank')}
+ else{const c=await cpTx(m);window.open('https://ig.me/m/cleison.s7','_blank');alert(c?'Mensagem copiada. Cole no Instagram e envie.':'Escreva no Instagram: '+m)}
+ document.getElementById('rlt').remove()}
+/* a aba Catálogo usa o visual novo */
+pCatalog=()=>catH();
+if(S.tab)draw();
 </script>
 </body></html>
