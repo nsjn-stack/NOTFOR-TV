@@ -1040,7 +1040,7 @@ setInterval(()=>{const h=document.getElementById('tvh');if(!h||document.hidden||
 I.m='M4 7h16M4 12h16M4 17h16';
 const nz=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 const nzs=x=>nz(x).replace(/[\s_\-\u2013\u2014]+/g,' ').trim();
-const srH=v=>{const hx=window.cnSrchHost&&cnSrchHost(v,card);if(hx)return hx;v=nzs(v);return v?(S.T.filter(t=>nzs(t.name+' '+(t.genres||'')+' '+(t.audio||'')).includes(v)).slice(0,60).map(card).join('')||'<p class="mu">Nada encontrado.</p>'):''};
+const srH=v=>{if(admV()&&/^repetid[oa]s?$/.test(nzs(v)))return repH();const hx=window.cnSrchHost&&cnSrchHost(v,card);if(hx)return hx;v=nzs(v);return v?(S.T.filter(t=>nzs(t.name+' '+(t.genres||'')+' '+(t.audio||'')).includes(v)).slice(0,60).map(card).join('')||'<p class="mu">Nada encontrado.</p>'):''};
 const rsGet=()=>{try{return JSON.parse(localStorage.cn_rs||'[]').filter(x=>typeof x=='string')}catch(e){return[]}};
 const rsPut=v=>{v=String(v||'').trim();if(v.length<2)return;try{localStorage.cn_rs=JSON.stringify([v,...rsGet().filter(x=>x.toLowerCase()!=v.toLowerCase())].slice(0,10))}catch(e){}};
 const rsH=()=>{const a=rsGet();return a.length?`<div class="srh"><b>Buscas recentes</b><u onclick="rsClear()">limpar</u></div><div class="srr">${a.map((x,i)=>`<button type="button" onclick="rsPick(${i})"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>${esc(x)}</span></button>`).join('')}</div>`:''};
@@ -1125,7 +1125,7 @@ const qcfg=k=>{const f=ovn('ov_qf_'+k,0),m=ovn('ov_qm_'+k,0);return{f:f?Math.max
 const ppb=(b,k,d)=>ovn(b+'_'+k,ovn(b,d)),mS=()=>{const m=blM();return m=='n'?'':'_'+m},ppo=(b,k,d)=>{const m=blM(),v=m=='n'?NaN:parseFloat(S.set[b+'_'+k+'_'+m]);return isNaN(v)?ppb(b,k,d):v};
 const ovp=(x,y)=>`left:${x}%;top:${y}%;transform:translate(-${x}%,-${y}%)`;
 const lOrd=t=>{try{const a=JSON.parse((S.set||{})['lord_'+t.id]||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
-const vids=t=>{const a=S.L.filter(l=>l.title_id==t.id);if(!t||t.section!='movies')return a;const o=lOrd(t);if(!o.length)return a;return a.map((l,i)=>[l,i]).sort((p,q)=>{const x=o.indexOf(p[0].id),y=o.indexOf(q[0].id);return(x<0?1e6+p[1]:x)-(y<0?1e6+q[1]:y)}).map(p=>p[0])};
+const vids=t=>{const a=S.L.filter(l=>l.title_id==t.id).sort((x,y)=>isOkU(x.url)-isOkU(y.url));if(!t||t.section!='movies')return a;const o=lOrd(t);if(!o.length)return a;return a.map((l,i)=>[l,i]).sort((p,q)=>{const x=o.indexOf(p[0].id),y=o.indexOf(q[0].id);return(x<0?1e6+p[1]:x)-(y<0?1e6+q[1]:y)}).map(p=>p[0])};
 /* ===== áudio por episódio (dublado / legendado) ===== */
 const eAud=(e,t)=>nz(S.set['eau_'+e.id])||nz((t||T(e.title_id)||{}).audio)||'dublado';
 const curAud=t=>(S.cur&&S.cur.t&&S.cur.t.id==t.id&&S.cur.au)||t.audio;
@@ -1268,11 +1268,11 @@ function pPlay(){
   bar='',
   hq=(mf==0||(pf('rs')&&getPos(ckey())>10))?`<div class="hdq">${pf('rs')&&getPos(ckey())>10?`<button type="button" class="hdb hdc" onclick="play(${t.id},${e?e.id:0},${li})"><span class="hdt"><svg viewBox="0 0 24 24"><path d="M7 5l11 7-11 7z"/></svg><b>${Math.floor(getPos(ckey())/60)}:${String(getPos(ckey())%60).padStart(2,'0')}</b></span><span>Continuar</span></button>`:''}${mf==0?`<button type="button" class="hdb hdf fbx" onclick="fv(${t.id})">${hdIn(S.F.has(t.id))}</button>`:''}</div>`:'';
  const fxz=!(window.cnIsTV&&cnIsTV());
- return `${fxz?'<div class="fxz" id="fxz">':''}<div class="pw${!S.oved&&S.set['ov_lon_'+S.cur.pk]==='0'?' nols':''}${!S.oved&&S.set['ov_xon_'+S.cur.pk]==='0'?' noex':''}${S.cur.pk=='tg'?' tgw':''}${p.includes('ytsh')?' ytfull':''}${S.cur.nd?' nvp':''}${S.cur.nd&&S.cur.pk=='dr'?' ndd':''}${S.cur.p2?' p2':''}" id="pw">${p}${vch}${ycv}<div class="sbt" id="sbt"></div>${ovh}${S.bled&&S.bled==S.cur.pk?`<div id="blEd" style="position:absolute;inset:0;z-index:90;pointer-events:none">${blPrevH(S.cur.pk,1)}</div>`:blh(S.cur.pk)}</div><button type="button" class="btn tvfs" id="tvfs" onclick="fs()">⛶ Entrar em tela cheia</button><div id="sbc"></div>${u&&(S.cur.pk=='vk'||S.cur.pk=='ok')&&hasV&&ovn('vk_pm',0)==0?`<div class="pmt"><button type="button" class="pmb${S.cur.p2?'':' on'}" onclick="setPm(1)">Player 1</button><button type="button" class="pmb${S.cur.p2?' on':''}" onclick="setPm(2)">Player 2</button></div>`:''}
+ return `${fxz?'<div class="fxz" id="fxz">':''}<div class="pw${!S.oved&&S.set['ov_lon_'+S.cur.pk]==='0'?' nols':''}${!S.oved&&S.set['ov_xon_'+S.cur.pk]==='0'?' noex':''}${S.cur.pk=='tg'?' tgw':''}${p.includes('ytsh')?' ytfull':''}${S.cur.nd?' nvp':''}${S.cur.nd&&S.cur.pk=='dr'?' ndd':''}${S.cur.p2?' p2':''}" id="pw">${p}${vch}${ycv}<div class="sbt" id="sbt"></div>${ovh}${pv?`<button type="button" class="epnv a" onclick="event.stopPropagation();play(${t.id},${pv.id})">⏮ Anterior</button>`:''}${n?`<button type="button" class="epnv p" onclick="event.stopPropagation();pn(${t.id},${n.id},1)">Próximo ⏭</button>`:''}${S.bled&&S.bled==S.cur.pk?`<div id="blEd" style="position:absolute;inset:0;z-index:90;pointer-events:none">${blPrevH(S.cur.pk,1)}</div>`:blh(S.cur.pk)}</div><button type="button" class="btn tvfs" id="tvfs" onclick="fs()">⛶ Entrar em tela cheia</button><div id="sbc"></div>${u&&(S.cur.pk=='vk'||S.cur.pk=='ok')&&hasV&&ovn('vk_pm',0)==0?`<div class="pmt"><button type="button" class="pmb${S.cur.p2?'':' on'}" onclick="setPm(1)">Player 1</button><button type="button" class="pmb${S.cur.p2?' on':''}" onclick="setPm(2)">Player 2</button></div>`:''}
  ${!e&&vs.length>1?`<div class="tabs">${vs.map((l,i)=>`<button class="${i==li?'on':''}" onclick="play(${t.id},0,${i})">${esc(l.label||'Link '+(i+1))}</button>`).join('')}</div>`:''}
  <div class="hd2">${(t.cover||t.banner)?`<img class="pcv" alt="" src="${esc(gd(t.cover||t.banner,'M'))}"${t.cover&&t.banner?` data-fb="${esc(gd(t.banner,'M'))}"`:''} onerror="if(this.dataset.fb){this.src=this.dataset.fb;delete this.dataset.fb}else{this.outerHTML='<div class=pcn>🎬</div>'}">`:'<div class="pcn">🎬</div>'}<div class="hdm"><div class="pt"><div class="ptt"><h1>${esc(t.name)}${admV()?`<button type="button" class="rnb" onclick="rnTitle(${t.id})" aria-label="Renomear vídeo">✎</button>`:''}</h1><p>${e?`Temporada ${e.season} • ${t.section=='novela'?'Capítulo':'Episódio'} ${e.num}${e.name?' — '+esc(e.name):''}`:esc([t.year,t.country,t.audio].filter(Boolean).join(' • '))}</p></div></div>
  <div class="chips pchips" style="margin:10px 14px">${/legend/i.test(curAud(t)||'')?'<span class="chip">Legendado</span>':/dubl/i.test(curAud(t)||'')?'<span class="chip">Dublado</span>':''}<span class="chip r">${esc(t.rating||'Livre')}</span>${rtV(t)?`<span class="chip">⭐ ${rtV(t)}</span>`:''}${t.genres?`<span class="chip">${esc(t.genres)}</span>`:''}</div>${hasV?`<button type="button" class="btn s fsb" onclick="fs()">⛶ Assistir em Tela Cheia</button>`:''}</div></div>
- <div class="qa">${bar}<div class="row prow" style="margin:0 14px">${pf('rs')&&getPos(ckey())>10?`<button type="button" class="btn pct" onclick="play(${t.id},${e?e.id:0},${li})"><svg viewBox="0 0 24 24"><path d="M7 5l11 7-11 7z"/></svg><span>Continuar<br><b>${Math.floor(getPos(ckey())/60)}:${String(getPos(ckey())%60).padStart(2,'0')}</b></span></button>`:''}${mf==0?`<button type="button" class="btn hdf fbx" onclick="fv(${t.id})">${hdIn(S.F.has(t.id))}</button>`:''}${e?`<button class="btn ppv" style="flex:1"${pv?` onclick="play(${t.id},${pv.id})"`:' disabled'}><svg viewBox="0 0 24 24"><path d="M17 5L6 12l11 7z"/></svg><span>Episódio anterior</span></button>`:''}<button class="btn pnx${e?'':' solo'}" style="flex:1" onclick="pn(${t.id}${e?','+(n||e).id:''},${n?1:0})">${n?'<svg viewBox="0 0 24 24"><path d="M7 5l11 7-11 7z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-2.6-5.9"/><path d="M20 4v5h-5"/></svg>'}<span>${n?'Próximo episódio':'Recomeçar'}</span>${!n&&(prog()[t.id+'_'+(e?e.id:0)]||0)>0?`<i class="pbr"><u style="width:${Math.round(prog()[t.id+'_'+(e?e.id:0)]*100)}%"></u></i>`:''}</button>${pf('sn')?`<button class="btn o${isSeen(t.id,e?e.id:0)?' seen':''}" id="mkb" style="flex:1" onclick="mk()"><svg viewBox="0 0 24 24"><path d="${SP}"/></svg><span>${isSeen(t.id,e?e.id:0)?'Assistido (desmarcar)':'Marcar como assistido'}</span></button>`:''}</div>${S.cur.pk=='ar'&&!S.cur.nd?'':`<button type="button" class="wpb" onclick="var f=document.getElementById('pty-fab');if(f)f.click()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 20v-1.5a3.5 3.5 0 00-3.5-3.5h-6A3.5 3.5 0 004 18.5V20"/><circle cx="10.5" cy="8" r="3.2"/><path d="M20 20v-1.5a3.5 3.5 0 00-2.4-3.3"/><path d="M15.6 4.9a3.2 3.2 0 010 6.2"/></svg><span><b>Assista com outras pessoas</b><small>Criar sala</small></span></button>`}</div>
+ <div class="qa">${bar}<div class="row prow" style="margin:0 14px">${pf('rs')&&getPos(ckey())>10?`<button type="button" class="btn pct" onclick="play(${t.id},${e?e.id:0},${li})"><svg viewBox="0 0 24 24"><path d="M7 5l11 7-11 7z"/></svg><span>Continuar<br><b>${Math.floor(getPos(ckey())/60)}:${String(getPos(ckey())%60).padStart(2,'0')}</b></span></button>`:''}${mf==0?`<button type="button" class="btn hdf fbx" onclick="fv(${t.id})">${hdIn(S.F.has(t.id))}</button>`:''}${e&&n?'':`<button class="btn pnx${e?'':' solo'}" style="flex:1" onclick="pn(${t.id}${e?','+e.id:''},0)"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-2.6-5.9"/><path d="M20 4v5h-5"/></svg><span>Recomeçar</span></button>`}${pf('sn')?`<button class="btn o${isSeen(t.id,e?e.id:0)?' seen':''}" id="mkb" style="flex:1" onclick="mk()"><svg viewBox="0 0 24 24"><path d="${SP}"/></svg><span>${isSeen(t.id,e?e.id:0)?'Assistido (desmarcar)':'Marcar como assistido'}</span></button>`:''}</div>${S.cur.pk=='ar'&&!S.cur.nd?'':`<button type="button" class="wpb" onclick="var f=document.getElementById('pty-fab');if(f)f.click()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 20v-1.5a3.5 3.5 0 00-3.5-3.5h-6A3.5 3.5 0 004 18.5V20"/><circle cx="10.5" cy="8" r="3.2"/><path d="M20 20v-1.5a3.5 3.5 0 00-2.4-3.3"/><path d="M15.6 4.9a3.2 3.2 0 010 6.2"/></svg><span><b>Assista com outras pessoas</b><small>Criar sala</small></span></button>`}</div>
  ${es.length?audH():''}${es.length?seasS(t,es,e):''}${fxz?'</div>':''}${es.length?seasL(t,es,e):''}${fonteBar()}${u&&S.me?`<p class="mu" style="text-align:center;padding:0;font-size:11px;opacity:.55">Não carregou? <a href="#" onclick="fnr();return false" style="color:inherit;text-decoration:underline">Avisar o administrador</a></p>`:''}${t.synopsis?`<div class="synw"><p class="synt" id="synp">${esc(t.synopsis)}</p><button type="button" class="synb" id="synb" onclick="synTg()" hidden>Ver descrição completa</button><img alt="" style="display:none" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" onload="synChk()"></div>`:''}${castH(t)}
  ${admV()?pAdmEd():''}<h2>Comentários &amp; Avaliações</h2><div class="mu" style="padding:0 14px 6px;margin-top:-4px">Notas e opiniões de quem já assistiu</div><div class="box cbx"><div id="cf"></div><div id="cmt"></div></div>`;
 }
@@ -3653,8 +3653,9 @@ function pAdmEd(){const c=S.cur;if(!c||!admV())return'';const{t,e,es}=c,cs=e?e.s
  ${pcH(t)}
  <div class="mu" style="padding:6px 0">Tipo e áudio do título</div>
  <div class="row" style="gap:6px;flex-wrap:wrap"><select id="pa_sec" style="flex:1;min-width:120px">${S.secs.map(s=>`<option value="${esc(s.key)}"${s.key==t.section?' selected':''}>${esc(s.label)}</option>`).join('')}</select><select id="pa_aud" style="flex:1;min-width:120px"><option value="">Áudio</option>${['dublado','legendado'].map(a=>`<option${(t.audio||'')==a?' selected':''}>${a}</option>`).join('')}</select><button class="btn s" onclick="pAdmT(${t.id})">Salvar tipo</button></div>
- ${list.length?`<div class="mu" style="padding:10px 0 4px">Episódios da temporada ${cs}: nome e link</div>${list.map(x=>`<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px"><b style="flex:none">E${x.num}</b><input id="pe_n${x.id}" placeholder="Nome (opcional)" value="${esc(x.name||'')}" style="flex:1;min-width:110px;margin:0"><input id="pe_u${x.id}" placeholder="Link do vídeo" value="${esc(x.url||'')}" style="flex:2;min-width:150px;margin:0"><button class="btn o s" onclick="pAdmEp(${x.id})">Salvar</button><button class="btn o s" onclick="cpEp(${x.id})">Copiar</button></div>`).join('')}`:`<div class="mu" style="padding:10px 0 4px">Link do vídeo</div>${vids(t).map((x,i)=>`<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px"><b style="flex:none">${esc(x.label||'Link '+(i+1))}</b><input id="pl_u${x.id}" placeholder="Link do vídeo" value="${esc(x.url||'')}" style="flex:1;min-width:150px;margin:0"><button class="btn o s" onclick="pAdmLk(${x.id})">Salvar</button><button class="btn o s" onclick="cpLk(${x.id})">Copiar</button></div>`).join('')||'<div class="mu">Este título ainda não tem link.</div>'}`}
- <div class="mu" style="padding:10px 0 4px">Adicionar vários episódios de uma vez (um link por linha)</div>
+ ${list.length?`<div class="mu" style="padding:10px 0 4px">Episódios da temporada ${cs}: nome e link</div>${list.map(x=>`<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px"><b style="flex:none">E${x.num}</b><input id="pe_n${x.id}" placeholder="Nome (opcional)" value="${esc(x.name||'')}" style="flex:1;min-width:110px;margin:0"><input id="pe_u${x.id}" placeholder="Link do vídeo" value="${esc(x.url||'')}" style="flex:2;min-width:150px;margin:0"><button class="btn o s" onclick="pAdmEp(${x.id})">Salvar</button><button class="btn o s" onclick="cpEp(${x.id})">Copiar</button></div>${fnRow(t.id,x)}`).join('')}`:`<div class="mu" style="padding:10px 0 4px">Link do vídeo</div>${vids(t).map((x,i)=>`<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px"><b style="flex:none">${esc(x.label||'Link '+(i+1))}</b><input id="pl_u${x.id}" placeholder="Link do vídeo" value="${esc(x.url||'')}" style="flex:1;min-width:150px;margin:0"><button class="btn o s" onclick="pAdmLk(${x.id})">Salvar</button><button class="btn o s" onclick="cpLk(${x.id})">Copiar</button></div>`).join('')||'<div class="mu">Este título ainda não tem link.</div>'}`}
+ ${list.length?'':fnRow(t.id,null)}<button class="btn s" style="margin-top:6px" onclick="cpAll(${t.id},${cs})">📋 Copiar todos os links</button>
+ <div class="mu" style="padding:10px 0 4px">Adicionar vários episódios de uma vez (um link por linha)</div><select id="pb_modo" style="margin-bottom:6px"><option value="">Como link principal</option><option value="f">Como Fonte 2 ou 3 (a que estiver livre)</option></select>
  <div class="row" style="gap:6px"><input id="pb_s" type="number" min="1" value="${cs}" placeholder="Temporada" style="flex:1;margin:0"><input id="pb_n" type="number" min="1" value="${nx}" placeholder="Começa no ep." style="flex:1;margin:0"></div><select id="pb_au" style="margin-top:6px"><option value="">Áudio: igual ao do título</option><option value="dublado">Dublado</option><option value="legendado">Legendado</option></select>
  <textarea id="pb_u" rows="5" placeholder="Cole os links, um por linha" style="width:100%;margin-top:6px"></textarea>
  <button class="btn s" style="margin-top:6px" onclick="pAdmBulk(${t.id})">Adicionar episódios</button>
@@ -3688,7 +3689,7 @@ async function pcPick(mt,id,po,bd){if(po)pcSet('c',po);if(bd)pcSet('b',bd);const
  catch(e){g.innerHTML='<div class="mu">'+esc(e.message||'Erro ao carregar imagens.')+'</div>'}}
 async function pAdmT(tid){if(!admV())return;const o={section:$('#pa_sec').value,audio:$('#pa_aud').value||null};if(ok(await sb.from('titles').update(o).eq('id',tid))){await load();alert('Tipo e áudio salvos.');const c=S.cur;play(tid,c&&c.e?c.e.id:0)}}
 async function pAdmEp(id){if(!admV())return;const u=$('#pe_u'+id).value.trim(),n=$('#pe_n'+id).value.trim()||null;if(!/^https?:\/\//i.test(u))return alert('O link precisa começar com http.');if(ok(await sb.from('episodes').update({url:u,name:n}).eq('id',id))){const x=S.E.find(z=>z.id==id);if(x){x.url=u;x.name=n}alert('Episódio salvo.')}}
-async function pAdmBulk(tid){if(!admV())return;const ls=$('#pb_u').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!ls.length)return alert('Cole pelo menos um link.');const bad=ls.filter(x=>!/^https?:\/\//i.test(x));if(bad.length)return alert('Estas linhas não parecem um link (precisa começar com http):\n\n'+bad.slice(0,3).join('\n'));const sn=+$('#pb_s').value||1,n0=+$('#pb_n').value||1;const it=cnPlan(ls,sn,n0),au=($('#pb_au')||{}).value||'';window.CN_AU=au||null;const dk=it&&await cnDup(tid,it);window.CN_AU=null;if(!it||!dk||!await cnAskPlan(it))return;if(ok(await cnSave(tid,it,au))){await load();alert(ls.length+' episódio(s) adicionados!');const c=S.cur;play(tid,c&&c.e?c.e.id:0)}}
+async function pAdmBulk(tid){if(!admV())return;if(($('#pb_modo')||{}).value=='f')return fnBulk(tid);const ls=$('#pb_u').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!ls.length)return alert('Cole pelo menos um link.');const bad=ls.filter(x=>!/^https?:\/\//i.test(x));if(bad.length)return alert('Estas linhas não parecem um link (precisa começar com http):\n\n'+bad.slice(0,3).join('\n'));const sn=+$('#pb_s').value||1,n0=+$('#pb_n').value||1;const it=cnPlan(ls,sn,n0),au=($('#pb_au')||{}).value||'';window.CN_AU=au||null;const dk=it&&await cnDup(tid,it);window.CN_AU=null;if(!it||!dk||!await cnAskPlan(it))return;if(ok(await cnSave(tid,it,au))){await load();alert(ls.length+' episódio(s) adicionados!');const c=S.cur;play(tid,c&&c.e?c.e.id:0)}}
 const fnBd=x=>{const n=(x.alts||[]).length;if(x.syn)return `<sup class="fb">só F2${n?'+F3':''}</sup>`;return n?`<sup class="fb">F2${n>1?'+F3':''}</sup>`:''};
 const fnSum=l=>{const a=(x)=>(x.alts||[]).length,f2=l.filter(x=>x.syn||a(x)>=1).length,f3=l.filter(x=>x.syn?a(x)>=1:a(x)>=2).length,so=l.filter(x=>x.syn).length;return `<div class="mu" style="padding:0 2px 6px">Fonte 2: ${f2} de ${l.length} · Fonte 3: ${f3} de ${l.length}${so?' · '+so+' só na Fonte 2':''}. Marcas F2/F3 nos botões abaixo.</div>`};
 const epGrpH=l=>{if(!l.length)return'';const g={};l.forEach(x=>(g[x.season]=g[x.season]||[]).push(x));const ks=Object.keys(g).map(Number).sort((a,b)=>a-b);return `<div id="epw"><div class="row" style="justify-content:space-between;align-items:center;padding:4px 2px"><b>${l.length} episódios</b><button class="btn o s" onclick="const w=document.getElementById('epw');w.classList.toggle('eall');this.textContent=w.classList.contains('eall')?'▲ Ocultar opções':'▼ Mostrar tudo'">▼ Mostrar tudo</button></div>${fnSum(l)}<div class="row" style="padding:0 2px 6px"><button class="btn s" id="epmb" onclick="epmFetch(${l[0].title_id})">🔍 Buscar imagens e descrições</button></div>`+ks.map(s=>{const a=g[s].sort((p,q)=>p.num-q.num);return `<div class="sgh row" style="justify-content:space-between;align-items:center;gap:8px"><span>Temporada ${s}</span><button class="btn o s dg" onclick="dTemp(${l[0].title_id},${s})">🗑 Excluir temporada</button></div><div>${a.map(x=>`<button class="ech" onclick="eTg(${x.id},this)">T${x.season} • E${x.num}${fnBd(x)}</button>`).join('')}</div>${a.map(x=>`<div class="epp" id="ep_${x.id}">${epAdmH(x)}</div>`).join('')}`}).join('')+`</div>`};
@@ -3785,7 +3786,7 @@ async function tbRate(){
  alert('Notas salvas: '+ok+(nf.length?'\nSem nota: '+nf.slice(0,15).join(', '):''));
  try{go(S.v||'home')}catch(e){}
 }
-const castH=t=>{const l=castGet(t.id);return l.length?`<h2>Elenco</h2><div class="cst">${l.map(a=>`<div><span class="cph">${a.p?`<img src="${esc(castImg(a.p))}" loading="lazy" onerror="this.remove()">`:''}<i>${esc((a.n||'?')[0])}</i></span><b>${esc(a.n)}</b>${a.r?`<small>${esc(a.r)}</small>`:''}</div>`).join('')}</div>`:''};
+const castH=t=>{const l=castGet(t.id);return l.length?`<h2>Elenco</h2><div class="cst">${l.map(a=>`<div style="cursor:pointer" role="button" onclick="pgAtor(this,${t.id})"><span class="cph">${a.p?`<img src="${esc(castImg(a.p))}" loading="lazy" onerror="this.remove()">`:''}<i>${esc((a.n||'?')[0])}</i></span><b>${esc(a.n)}</b>${a.r?`<small>${esc(a.r)}</small>`:''}</div>`).join('')}</div>`:''};
 /* abrir o formulário: carrega o elenco do título em edição */
 (()=>{const _a=ad;ad=async function(){await _a.apply(this,arguments);if(S.at=='t'&&$('#cast_ed')){if(S.castFor!==(S.ed?S.ed.id:0)||!S.castKeep){S.cast=S.ed?castGet(S.ed.id):[]}S.castFor=S.ed?S.ed.id:0;S.castKeep=1;castRender()}}})();
 /* salvar o elenco junto com o título */
@@ -4871,7 +4872,7 @@ function txOpcoes(){let l=[];try{l=secOrd()}catch(e){}if(!l||!l.length)l=[{key:'
  return l.map(s=>'<option value="'+esc(s.key)+'">'+esc(s.label||s.key)+'</option>').join('')}
 function txModo(){const s=$('#tx_d'),l=$('#tx_dl'),t=$('#tx_t');if(!s||!l||!t)return;const f=t.value=='movies',v=s.value;
  l.textContent=f?'Se o filme já existir:':'Se a série já existir:';
- s.innerHTML='<option value="pular">Pular</option><option value="add">Adicionar mesmo assim (cria outro título)</option><option value="link">'+(f?'Colocar o link no filme que já existe (vira Link 2, Link 3…)':'Colocar os episódios na série que já existe')+'</option>';
+ s.innerHTML='<option value="pular">Pular</option><option value="add">Adicionar mesmo assim (cria outro título)</option><option value="link">'+(f?'Colocar o link o que já existe (vira Link 2, Link 3…)':'Colocar os episódios na série que já existe')+'</option><option value="fonte">Colocar como Fonte 2 ou 3 (reserva)</option>';
  s.value=v}
 function txAbrir(){if(!admV())return;const old=document.getElementById('txlote');if(old)old.remove();TXS.length=0;
  const d=document.createElement('div');d.id='txlote';d.style.cssText='position:fixed;inset:0;z-index:2147483500;background:#0e0e0e;color:#fff;overflow:auto;padding:calc(10px + env(safe-area-inset-top)) 8px calc(24px + env(safe-area-inset-bottom));box-sizing:border-box;text-align:left';
@@ -4884,6 +4885,7 @@ function txAbrir(){if(!admV())return;const old=document.getElementById('txlote')
  +'<div id="tx_m" style="padding:8px 0;font-weight:bold"></div><div id="tx_cards"></div><button type="button" id="tx_ok" class="btn" style="width:100%;margin-top:6px" onclick="txSalvar()">Continuar para os filmes</button>';
  document.body.appendChild(d);txModo()}
 async function txSalvar(){if(!admV())return;const m=$('#tx_m'),bt=$('#tx_ok'),au=$('#tx_a').value,modo=$('#tx_d').value,sec=$('#tx_t').value;
+ if(modo=='fonte')return txFonte(sec,au);
  if(sec=='movies')return txFilmes();
  TXS.forEach((c,i)=>txUp(i));const L=TXS.filter(c=>!c.off);if(!L.length)return alert('Escolha os arquivos TXT primeiro.');
  const ruins=L.filter(c=>c.p.erro||!c.name.trim());
@@ -5454,7 +5456,9 @@ window.cnSel={
 /* ===== Fontes reserva (2 e 3) por episódio ou filme. Guardado em settings: fonte_<id do título> ===== */
 const fnGet=t=>{try{return JSON.parse(S.set['fonte_'+t]||'{}')||{}}catch(e){return {}}};
 const fnKey=e=>e.title_id+'_'+e.season+'_'+e.num;
-function fnList(c){if(c.e)return [c.e.url,...(c.e.alts||[])];const u=(vids(c.t)[c.li]||{}).url;return c.li?[u]:[u,...(fnGet(c.t.id).m||[])]}
+const isOkU=u=>/(^|[\/.])(ok\.ru|odnoklassniki\.ru)\//i.test(u||'')?1:0;
+const okFim=l=>l.slice().sort((a,b)=>isOkU(a)-isOkU(b));
+function fnList(c){if(c.e)return okFim([c.e.url,...(c.e.alts||[])]);const u=(vids(c.t)[c.li]||{}).url;return c.li?[u]:okFim([u,...(fnGet(c.t.id).m||[])])}
 const fnIdx=c=>(S.fx&&S.fx[c.e?fnKey(c.e):c.t.id+'_m'])||0;
 const fnSet=(c,i)=>{(S.fx=S.fx||{})[c.e?fnKey(c.e):c.t.id+'_m']=i};
 function fonteApply(){
@@ -5486,5 +5490,158 @@ function urlSkip(it,tid){const seen=new Set(),ok2=[],sk=[];it.forEach(x=>{const 
 async function fonteSaveMany(it,f){
  const tid=S.et,d=fnGet(tid);it.forEach(x=>{const k=x.s+'x'+x.n,a=(d[k]||[]).slice();a[f-2]=x.u;d[k]=a.filter(Boolean)});const v=JSON.stringify(d);
  if(ok(await sb.from('settings').upsert({key:'fonte_'+tid,value:v}))){S.set['fonte_'+tid]=v;fonteApply();alert('Fonte '+f+' salva para '+it.length+' episódio(s).');try{ad()}catch(e){}}}
+</script>
+<style>
+.pw .epnv{position:absolute;top:50%;transform:translateY(-50%);z-index:55;border:1px solid #a64dff;background:rgba(0,0,0,.6);color:#fff;border-radius:30px;padding:9px 12px;font-weight:600;font-size:12px;font-family:inherit}
+.pw .epnv.a{left:8px}.pw .epnv.p{right:8px}.pw.ovh .epnv{opacity:0;pointer-events:none}
+#pga{position:fixed;inset:0;overflow:auto;background:#0b0912;color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 110px}
+#pga>div{max-width:900px;margin:auto}
+#pga .vt{background:none;border:0;color:#fff;font-size:30px;padding:0 10px 8px 0}
+#pga .hd{display:flex;gap:16px;align-items:center;margin-bottom:26px}
+#pga .ft{width:100px;height:100px;flex:none;border-radius:50%;object-fit:cover;border:2px solid #333;background:#222}
+#pga .hd em{font-weight:700;font-size:11px;letter-spacing:2px;color:#ff4d9d}
+#pga h1{font-size:23px;margin:2px 0}#pga h3{margin:0;color:#aaa6b8}#pga p{margin:2px 0;color:#9995a8;font-size:13px}
+#pga .fl{display:flex;gap:8px;margin:16px 0;overflow-x:auto}
+#pga select{background:#17141f;color:#fff;border:1px solid #2b2735;border-radius:30px;padding:10px 12px;width:auto;margin:0;flex:none;max-width:48%}
+#pga .gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:16px 10px}
+#pga .it{cursor:pointer;min-width:0}
+#pga .cv{position:relative;aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:#1b1824}
+#pga .cv img{width:100%;height:100%;object-fit:cover}
+#pga .cv i,#pga .cv u{position:absolute;top:5px;font-weight:700;font-size:9px;font-style:normal;text-decoration:none;background:rgba(10,8,16,.8);border-radius:7px;padding:4px 5px}
+#pga .cv i{left:5px}#pga .cv u{right:5px}
+#pga b{display:block;font-weight:500;font-size:13px;color:#c9c5d6;margin-top:6px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#pga small{color:#6f6b7d}
+</style>
+<script>
+/* ===== Página da pessoa (toque na foto do elenco) ===== */
+let PGA=null;
+function pgAtor(el,tid){
+ const nome=el.querySelector('b').textContent,img=el.querySelector('img'),k=nz(nome);
+ const m=new Map();
+ S.T.forEach(t=>{if(castGet(t.id).some(a=>nz(a.n)==k))m.set(t.id,{t,el:1,eq:[]})});
+ const p=PGA={nome,foto:img?img.src:'',m,g:'',a:'',o:'n'};
+ const v=document.querySelector('#pw video');if(v)v.pause();
+ document.querySelectorAll('#pw iframe').forEach(f=>{if(/vimeo\.com/.test(f.src))f.contentWindow.postMessage(JSON.stringify({method:'pause'}),'*');else f.src=f.src});
+ const d=document.createElement('div');d.id='pga';
+ const nv=document.querySelector('nav');d.style.zIndex=nv?(parseInt(getComputedStyle(nv).zIndex)||10)-1:999;
+ document.body.appendChild(d);history.pushState({cnb:1,pga:1},'');pgDraw();pgTmdb(p)}
+function pgDraw(){
+ const p=PGA,d=document.getElementById('pga');if(!p||!d)return;
+ const all=[...p.m.values()].filter(x=>admV()||!isHid(x.t));
+ const gs=t=>String(t.genres||'').split(/[,\/|•]/).map(x=>x.trim()).filter(Boolean);
+ const G=[...new Set(all.flatMap(x=>gs(x.t)))].sort(),A=[...new Set(all.map(x=>x.t.year).filter(Boolean))].sort((a,b)=>b-a);
+ const l=all.filter(x=>(!p.g||gs(x.t).includes(p.g))&&(!p.a||String(x.t.year)==p.a)).sort((x,y)=>p.o=='r'?(+rtV(y.t)||0)-(+rtV(x.t)||0):p.o=='z'?x.t.name.localeCompare(y.t.name):(+y.t.year||0)-(+x.t.year||0));
+ const ne=all.filter(x=>x.el).length,eq=all.filter(x=>x.eq.length),jobs=[...new Set(eq.flatMap(x=>x.eq))];
+ const op=(v,n,s)=>`<option value="${esc(v)}"${String(v)==s?' selected':''}>${esc(n)}</option>`;
+ d.innerHTML=`<div><button class="vt" aria-label="Voltar" onclick="history.back()">‹</button>
+ <div class="hd">${p.foto?`<img class="ft" src="${esc(p.foto)}" alt="">`:'<span class="ft"></span>'}<div><em>PESSOA</em><h1>${esc(p.nome)}</h1><p>${all.length} título${all.length==1?'':'s'} no Cine Notfor · ${ne} como elenco${eq.length?` · ${eq.length} na equipe (${esc(jobs.join(', '))})`:''}</p></div></div>
+ <h3>Com ${esc(p.nome)}</h3><p>Tudo em que aparece no catálogo</p>
+ <div class="fl"><select onchange="PGA.g=this.value;pgDraw()">${op('','Todos os gêneros',p.g)}${G.map(g=>op(g,g,p.g)).join('')}</select><select onchange="PGA.a=this.value;pgDraw()">${op('','Qualquer ano',p.a)}${A.map(a=>op(a,a,p.a)).join('')}</select><select onchange="PGA.o=this.value;pgDraw()">${op('n','Mais recentes',p.o)}${op('r','Melhor nota',p.o)}${op('z','A–Z',p.o)}</select></div>
+ <div class="gr">${l.map(({t})=>`<div class="it" onclick="pgOpen(${t.id})"><div class="cv">${im(t.cover||t.banner,'M')}<i>${t.section=='movies'?'FILME':esc(String(secOne(t.section)).toUpperCase())}</i>${rtV(t)?`<u>★ ${rtV(t)}</u>`:''}</div><b>${esc(t.name)}</b><small>${esc(t.year||'')}</small></div>`).join('')}</div>${l.length?'':'<p>Nenhum título com esses filtros.</p>'}</div>`}
+/* completa com a filmografia do TMDB (só onde a chave já está salva) */
+async function pgTmdb(p){
+ if(!TMK())return;
+ try{const r=await tmF('/search/person','&query='+encodeURIComponent(p.nome)),x=(r.results||[])[0];if(!x||PGA!==p)return;
+  const c=await tmF('/person/'+x.id+'/combined_credits','');if(PGA!==p)return;
+  const idx={};S.T.forEach(t=>(idx[nz(t.name)]=idx[nz(t.name)]||[]).push(t));
+  const add=(w,job)=>{const y=+String(w.release_date||w.first_air_date||'').slice(0,4);
+   new Set([w.title,w.name,w.original_title,w.original_name].filter(Boolean).map(nz)).forEach(n=>(idx[n]||[]).forEach(t=>{
+    if((t.section=='movies')!=(w.media_type=='movie')||(y&&+t.year&&Math.abs(y-t.year)>1))return;
+    const o=p.m.get(t.id)||{t,el:0,eq:[]};if(job){if(!o.eq.includes(job))o.eq.push(job)}else o.el=1;p.m.set(t.id,o)}))};
+  (c.cast||[]).forEach(w=>add(w));(c.crew||[]).forEach(w=>add(w,w.job));pgDraw()
+ }catch(e){}}
+function pgFecha(){const d=document.getElementById('pga');if(d)d.remove();PGA=null}
+function pgOpen(id){PGA.abrir=id;history.back()}
+addEventListener('popstate',ev=>{if(!PGA)return;ev.stopImmediatePropagation();const id=PGA.abrir;pgFecha();if(id)play(id)},true);
+document.addEventListener('click',e=>{if(PGA&&e.target.closest('nav'))pgFecha()},true);
+</script>
+<script>
+/* ===== Fonte 2/3 pelo editor e TXT · copiar todos · repetidos ===== */
+const fnSlot=(tid,s,n)=>tid+'_'+s+'_'+n;
+function fnReabre(tid){const k=S.cur;play(tid,k&&k.e?k.e.id:0);setTimeout(()=>{const d=$('#padm');if(d)d.open=true},80)}
+async function fnGrava(tid,d){const v=JSON.stringify(d);if(!ok(await sb.from('settings').upsert({key:'fonte_'+tid,value:v})))return false;S.set['fonte_'+tid]=v;fonteApply();return true}
+/* põe o link na primeira vaga livre. 1 = entrou, 2 = já existia, 0 = sem vaga */
+function fnPoe(d,k,u,usados){const a=d[k]||[];if([...(usados||[]),...a].some(x=>nU(x)==nU(u)))return 2;if(a.length>=2)return 0;d[k]=[...a,u];return 1}
+function fnRow(tid,x){const k=x?x.season+'x'+x.num:'m',a=fnGet(tid)[k]||[],o=x&&x.fo==2?1:0,id=tid+'_'+k;
+ return `<details style="width:100%;margin:0 0 8px"><summary class="mu">Fonte 2 e 3${x?' do E'+x.num:''} (${a.length-o>0?a.length-o:0})</summary>${[0,1].map(i=>`<input id="fx${i}_${id}" placeholder="Fonte ${i+2}" value="${esc(a[i+o]||'')}" style="margin:6px 0 0">`).join('')}<button class="btn o s" style="margin-top:6px" onclick="fnRowSave(${tid},'${k}',${o})">Salvar fontes</button></details>`}
+async function fnRowSave(tid,k,o){if(!admV())return;const v=[0,1].map(i=>$('#fx'+i+'_'+tid+'_'+k).value.trim()).filter(Boolean);
+ if(v.some(u=>!/^https?:\/\//i.test(u)))return alert('Os links precisam começar com http.');
+ const d=fnGet(tid);d[k]=[...(d[k]||[]).slice(0,o),...v];if(await fnGrava(tid,d)){fnReabre(tid);alert('Fontes salvas.')}}
+async function cpAll(tid,sn){const l=S.cur.es.filter(e=>e.season==sn).sort((a,b)=>a.num-b.num).map(e=>e.url),u=(l.length?l:vids(S.cur.t).map(x=>x.url)).filter(Boolean).join('\n');
+ if(!u)return alert('Não há links.');alert(await cpTx(u)?u.split('\n').length+' link(s) copiado(s).':'Não consegui copiar.')}
+async function fnBulk(tid){const ls=$('#pb_u').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!ls.length||ls.some(u=>!/^https?:\/\//i.test(u)))return alert('Cole um link (http) por linha.');
+ const sn=+$('#pb_s').value||1,n0=+$('#pb_n').value||1,au=$('#pb_au').value,d=fnGet(tid);let feito=0;const fora=[];
+ ls.forEach((u,i)=>{const n=n0+i,e=S.E.find(z=>z.title_id==tid&&z.season==sn&&z.num==n);
+  if(e&&(!au||eAud(e,T(tid))==au)&&fnPoe(d,sn+'x'+n,u,[e.url])==1)feito++;else fora.push('E'+n)});
+ if(feito&&!await fnGrava(tid,d))return;if(feito)fnReabre(tid);
+ alert(feito+' fonte(s) adicionada(s).'+(fora.length?'\nNão entraram (sem episódio, outro áudio, link repetido ou Fonte 2 e 3 cheias): '+fora.join(', '):''))}
+async function txFonte(sec,au){const filme=sec=='movies',tits=S.TA||S.T,m=$('#tx_m');TXS.forEach((c,i)=>txUp(i));
+ const L=TXS.filter(c=>!c.off);if(!L.length)return alert('Escolha os arquivos TXT primeiro.');
+ const acha=nome=>{const k=nzs(String(nome).replace(/\(?\b(19|20)\d\d\b\)?\s*$/,'')),l=tits.filter(t=>(t.section=='movies')==filme&&nzs(t.name)==k);return l.length==1?l[0]:null};
+ const itens=[];L.forEach(c=>{if(filme)c.ls.forEach(x=>{const nm=(c.ls.length==1&&txNomePag(c.fn))||x.n||fmNome(x.u);itens.push({nm,t:acha(nm),k:'m',u:x.u})});
+  else{const t=acha(c.name);c.p.it.forEach(x=>itens.push({nm:c.name+' T'+x.s+'E'+x.n,t,k:x.s+'x'+x.n,s:x.s,n:x.n,u:x.u}))}});
+ const D={},fora=[];let feito=0;
+ itens.forEach(x=>{if(!x.t)return fora.push(x.nm);const e=filme?null:S.E.find(z=>z.title_id==x.t.id&&z.season==x.s&&z.num==x.n);
+  if(filme?!vids(x.t).length:(!e||eAud(e,x.t)!=au))return fora.push(x.nm);
+  const d=D[x.t.id]=D[x.t.id]||fnGet(x.t.id);fnPoe(d,x.k,x.u,filme?vids(x.t).map(v=>v.url):[e.url])==1?feito++:fora.push(x.nm)});
+ const resumo=feito+' link(s) vão entrar como Fonte 2/3.'+(fora.length?'\n'+fora.length+' não entram (título/episódio não achado, outro áudio, repetido ou sem vaga): '+fora.slice(0,8).join(', '):'');
+ if(!feito)return alert(resumo);if(!await cnAsk(resumo,'Adicionar','Cancelar'))return;
+ for(const id in D)if(!await fnGrava(+id,D[id]))return;
+ m.textContent='✓ '+feito+' fonte(s) salvas.';try{draw()}catch(e){}}
+function repGrupos(){const g={};(S.TA||S.T).forEach(t=>{const k=(t.section=='movies'?'f:':'s:')+nzs(t.name);(g[k]=g[k]||[]).push(t)});return Object.values(g).filter(a=>a.length>1)}
+function repH(){const g=repGrupos();if(!g.length)return '<p class="mu">Nenhum título repetido.</p>';
+ return '<div style="grid-column:1/-1;width:100%">'+g.map(a=>`<div class="box"><b>${esc(a[0].name)}</b>${a.map(t=>{const n=t.section=='movies'?vids(t).length:S.E.filter(e=>e.title_id==t.id).length;
+  return `<div class="row" style="flex-wrap:nowrap;align-items:center;gap:8px;margin-top:8px"><div style="width:46px;flex:none">${im(t.cover,'S')}</div><div style="flex:1;min-width:0">${esc([secOne(t.section),t.year,t.audio].filter(Boolean).join(' • '))}<br><small class="mu">${n} ${t.section=='movies'?'link(s)':'episódio(s)'}</small></div><button class="btn s" onclick="repUnir(${t.id})">Manter este</button></div>`}).join('')}</div>`).join('')+'</div>'}
+async function repUnir(kid){if(!admV()||S.unindo)return;const a=repGrupos().find(g=>g.some(t=>t.id==kid));if(!a)return;
+ const K=a.find(t=>t.id==kid),out=a.filter(t=>t!==K),anos=new Set(a.map(t=>t.year).filter(Boolean));
+ /* primeiro planeja tudo, sem gravar nada */
+ const d=fnGet(kid),mover=[],links=[];let sobra=0;
+ const eps=S.E.filter(e=>e.title_id==kid).map(e=>({s:e.season,n:e.num,au:eAud(e,K),urls:[e.url,...(e.alts||[])],first:1}));
+ const km=vids(K);
+ out.forEach(o=>{if(K.section=='movies'){const dif=nz(o.audio)!=nz(K.audio),extra=fnGet(o.id).m||[];
+   vids(o).forEach(l=>{if(km.some(x=>nU(x.url)==nU(l.url)))return;if(dif||!km.length||!fnPoe(d,'m',l.url))links.push({id:l.id,label:dif?(o.audio||l.label):l.label})});
+   extra.forEach(u=>{if(!fnPoe(d,'m',u,km.map(x=>x.url)))sobra++})}
+  else S.E.filter(e=>e.title_id==o.id).forEach(e=>{const au=eAud(e,o),urls=[e.url,...(e.alts||[])],same=eps.find(z=>z.s==e.season&&z.n==e.num);
+   if(same&&same.au==au){urls.forEach(u=>{if(!fnPoe(d,e.season+'x'+e.num,u,[same.urls[0]]))sobra++})}
+   else if(e.syn){sobra+=urls.length}
+   else{mover.push({e,au});if(!same)eps.push({s:e.season,n:e.num,au,urls})}})});
+ if(!await cnAsk('Manter "'+K.name+'"'+(K.year?' ('+K.year+')':'')+' e unir '+out.length+' repetido(s) nele?'+(anos.size>1?'\n\n⚠ Os anos são diferentes. Confira se não são filmes/séries diferentes.':'')+(sobra?'\n\n⚠ '+sobra+' link(s) não cabem na Fonte 2/3 e serão perdidos.':'')+'\n\nOs títulos repetidos serão apagados (com comentários e favoritos deles). Não dá para desfazer.','Unir','Cancelar'))return;
+ S.unindo=1;
+ try{
+  for(const x of mover){const sr=await sb.from('seasons').upsert({title_id:kid,number:x.e.season},{onConflict:'title_id,number'}).select().single();if(sr.error)throw sr.error;
+   const r=await sb.from('episodes').update({title_id:kid,season_id:sr.data.id}).eq('id',x.e.id).select();if(r.error||!r.data.length)throw r.error||new Error('o banco não moveu o episódio (permissão?)');
+   const w=await sb.from('settings').upsert({key:'eau_'+x.e.id,value:x.au});if(w.error)throw w.error;S.set['eau_'+x.e.id]=x.au}
+  for(const l of links){const r=await sb.from('links').update({title_id:kid,label:l.label||null}).eq('id',l.id).select();if(r.error||!r.data.length)throw r.error||new Error('o banco não moveu o link (permissão?)')}
+  if(!await fnGrava(kid,d))throw new Error('não salvou as fontes');
+  for(const o of out){const r=await sb.from('titles').delete().eq('id',o.id);if(r.error)throw r.error}
+  await load();draw();alert('Títulos unidos.')
+ }catch(e){alert('Parei: '+(e.message||e)+'. Nenhum título foi apagado depois do erro.');try{await load();draw()}catch(x){}}
+ S.unindo=0}
+</script>
+<style>
+.hero h1 img.tlg{display:block;max-width:min(72%,340px);max-height:calc(var(--hh,260px)*.34);width:auto;height:auto;object-fit:contain;object-position:left bottom;filter:drop-shadow(0 3px 8px rgba(0,0,0,.8))}
+</style>
+<script>
+/* ===== Título em imagem (logo do TMDB) no Destaque. Salvo em settings: tlogo_<id> ===== */
+const TLG={};
+async function tlgBusca(t){
+ if(TLG[t.id]||!admV()||!TMK())return;TLG[t.id]=1;
+ try{const tv=t.section!='movies',q=await tmF('/search/'+(tv?'tv':'movie'),'&query='+encodeURIComponent(t.name));
+  const l=q.results||[],y=x=>+String(x.release_date||x.first_air_date||'').slice(0,4);
+  const x=l.find(r=>nz(r.title||r.name)==nz(t.name)&&(!t.year||Math.abs(y(r)-t.year)<2))||l.find(r=>t.year&&y(r)==t.year);
+  let v='-';
+  if(x){const d=await tmF('/'+(tv?'tv':'movie')+'/'+x.id+'/images','&include_image_language=pt,en,null');
+   const g=(d.logos||[]).filter(a=>!/\.svg$/i.test(a.file_path)),p=g.find(a=>a.iso_639_1=='pt')||g.find(a=>a.iso_639_1=='en')||g[0];
+   if(p)v=TMI+'w500'+p.file_path}
+  const r=await sb.from('settings').upsert({key:'tlogo_'+t.id,value:v});if(!r.error){S.set['tlogo_'+t.id]=v;tlgPoe()}
+ }catch(e){}}
+function tlgPoe(){document.querySelectorAll('.hero h1:not([data-lg])').forEach(h=>{
+ const hero=h.closest('.hero'),b=hero.querySelector('[onclick*="play("]'),id=+(hero.dataset.id||(b&&(b.getAttribute('onclick').match(/play\((\d+)/)||[])[1])),t=id&&T(id);
+ if(!t||h.textContent.trim()!=t.name.trim())return;
+ const v=(S.set||{})['tlogo_'+id];if(!v)return void tlgBusca(t);if(v=='-')return;
+ const i=new Image();i.className='tlg';i.alt=t.name;h.dataset.lg=1;
+ i.onload=()=>{h.textContent='';h.appendChild(i)};i.src=v})}
+let tlgT;new MutationObserver(()=>{clearTimeout(tlgT);tlgT=setTimeout(tlgPoe,120)}).observe(document.body,{childList:true,subtree:true});
+tlgPoe();
 </script>
 </body></html>
