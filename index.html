@@ -1,4 +1,30 @@
-<!DOCTYPE html><html lang="pt-BR" class="neo"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#000000"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>CINE NOTFOR</title>
+<!DOCTYPE html><html lang="pt-BR" class="neo"><head><meta charset="utf-8"><script>
+/* guarda o catálogo no celular: só baixa de novo quando o ADM muda algo (ou após 24 h) */
+(function(){
+if(!window.caches)return;
+const rede=window.fetch.bind(window),T=/\/rest\/v1\/(titles|seasons|episodes|links|sections|settings)(\?|$)/,NOME='cn-cat';
+let ver=null,verT=0,timer;
+const ehAdm=()=>{try{return localStorage.cn_adm=='1'}catch(e){return false}};
+function versao(base,h){if(ver&&Date.now()-verT<60000)return ver;verT=Date.now();const c=new Headers(h);c.delete('range');c.set('accept','application/json');
+ return ver=rede(base+'settings?select=value&key=eq.cat_v',{headers:c}).then(r=>r.ok?r.json():Promise.reject()).then(j=>String((j[0]||{}).value||'0')).catch(()=>{verT=0;return null})}
+function avisa(base,h){clearTimeout(timer);timer=setTimeout(()=>{const c=new Headers(h);c.set('content-type','application/json');c.set('prefer','resolution=merge-duplicates,return=minimal');c.delete('accept');c.delete('content-profile');
+ rede(base+'settings?on_conflict=key',{method:'POST',headers:c,body:JSON.stringify({key:'cat_v',value:String(Date.now())})}).catch(()=>{});ver=null},1500)}
+window.fetch=async function(input,init){
+ const url=String(input&&input.url||input),m=((init&&init.method)||(input&&input.method)||'GET').toUpperCase();
+ if(!T.test(url)||url.includes('eq.cat_v'))return rede(input,init);
+ const base=url.slice(0,url.indexOf('/rest/v1/')+9),h=(init&&init.headers)||(input&&input.headers);
+ if(m!='GET'){const r=await rede(input,init);if(r.ok&&m!='HEAD'){try{await caches.delete(NOME)}catch(e){}avisa(base,h)}return r}
+ let c=null,velho=null;try{c=await caches.open(NOME);velho=await c.match(url)}catch(e){}
+ const v=await versao(base,h);
+ if(velho&&!ehAdm()&&(v===null||(velho.headers.get('x-v')==v&&Date.now()-velho.headers.get('x-t')<864e5)))return velho;
+ try{const r=await rede(input,init);
+  if(!r.ok)return velho||r;
+  if(c){const x=new Headers(r.headers);x.set('x-v',v||'0');x.set('x-t',Date.now());c.put(url,new Response(await r.clone().blob(),{status:r.status,headers:x})).catch(()=>{})}
+  return r}catch(e){if(velho)return velho;throw e}
+};
+})();
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#000000"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>CINE NOTFOR</title>
 <style>
 :root{--nc:#ff2a1a;--nr:255,42,26;--r:#E10600;--g:#9a9a9a;--c:#0c0c0c;--l:#2a1010;--cw:102px;--hh:260px;--ww:162px;--bs:1;--cvc:var(--nc);--cvr:var(--nr);--pkc:#ff1a0f;--pkr:255,26,15;--pgc:var(--pkc);--pgr:var(--pkr);--ni:1;--nic:1;--nip:1;--nvc:var(--nc);--nvr:var(--nr)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -5905,5 +5931,50 @@ function abrir(){const c=S.cur;if(!c||!c.es||document.getElementById('eplx'))ret
   else if(e.target.closest('.t,.n'))fechar(()=>play(c.t.id,id))}}
 addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#sbxe')){e.stopPropagation();e.preventDefault();abrir()}},true);
 })();
+</script>
+<script>
+/* bloquear VPN para quem não é ADM (detecção por proxycheck.io) */
+(function(){
+const chave=()=>{let k=(S.set||{}).vpn_key;try{if(k!==undefined)localStorage.cn_vk=k;else k=localStorage.cn_vk}catch(e){}return k||''};
+let ocupado=false;
+function tela(on){let d=document.getElementById('vpnx');if(!on){if(d)d.remove();return}if(d)return;
+ try{if(S.tab=='play')go('home')}catch(e){}
+ d=document.createElement('div');d.id='vpnx';d.style.cssText='position:fixed;inset:0;z-index:2147483600;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:30px;text-align:center';
+ d.innerHTML='<h2 style="margin:0">Por favor, desative a VPN para continuar</h2><button class="btn" id="vpnt">Já desativei, tentar de novo</button>';
+ document.body.appendChild(d);d.querySelector('#vpnt').onclick=ver}
+async function ver(){const k=chave();if(!k||adm())return tela(false);if(ocupado)return;ocupado=true;
+ try{const r=await fetch('https://proxycheck.io/v3/?key='+encodeURIComponent(k),{cache:'no-store'}),j=await r.json(),d=j&&j[j.ip]&&j[j.ip].detections;
+  if(d)tela(!!(d.vpn||d.proxy||d.tor)&&!adm())}catch(e){}
+ ocupado=false}
+setTimeout(ver,2500);setInterval(ver,180000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)ver()});
+const ab=apBox;
+apBox=function(){return ab()+(adm()?`<div class="box"><b>Bloquear VPN (menos ADM)</b><p class="mu" style="padding:6px 0">${(S.set||{}).vpn_key?'Ligado.':'Desligado.'} Cole a chave pública do proxycheck.io. Apague e salve para desligar.</p><input id="vpnk" placeholder="public-..." value="${esc((S.set||{}).vpn_key||'')}"><button class="btn s" onclick="vpnSalva()">Salvar</button></div>`:'')};
+window.vpnSalva=async()=>{await cf('vpn_key',document.getElementById('vpnk').value.trim());draw()};
+})();
+</script>
+<script>
+/* relatos com o texto dentro do app (tabela "mensagens" no Supabase) */
+(function(){
+const env=rltEnvia,abre=rltAbre;
+rltAbre=function(){abre();const n=document.querySelector('#rlt small');if(n)n.textContent='A mensagem vai direto para o administrador.'};
+let indo=false;
+rltEnvia=async function(){const d=document.getElementById('rlt');if(!d||indo)return;const x=$('#rl_x').value.trim();if(!x)return alert('Escreva o que aconteceu.');
+ const v=d.v;indo=true;let erro;
+ try{erro=(await sb.from('mensagens').insert({tipo:$('#rl_t').value,titulo:v?v.nome:null,texto:x.slice(0,1000),nome:(S.me&&S.me.email)||'Visitante'})).error}catch(e){erro=e}
+ indo=false;if(erro)return env();
+ d.remove();alert('Mensagem enviada pro Administrador');
+ if(v&&S.me){try{await sb.from('reports').insert({title_id:v.title_id,episode_id:v.episode_id})}catch(e){}}};
+const antes=ad;
+ad=async function(f){await antes(f);if(S.at!='r')return;const box=$('#ad');if(!box)return;
+ const{data,error}=await sb.from('mensagens').select('*').order('created_at',{ascending:false}).limit(100);
+ const old=document.getElementById('msgs');if(old)old.remove();
+ box.insertAdjacentHTML('afterbegin',`<div id="msgs"><h3>Mensagens</h3>${error?'<p class="mu">Falta criar a tabela "mensagens" no Supabase.</p>':!data.length?'<p class="mu">Nenhuma mensagem.</p>':data.map(m=>`<div class="box"><b>${esc(m.tipo||'')}</b>${m.titulo?'<br>'+esc(m.titulo):''}<p style="margin:8px 0;white-space:pre-wrap">${esc(m.texto)}</p><small class="mu">${esc(m.nome||'')} · ${new Date(m.created_at).toLocaleString('pt-BR')}</small><br><button class="btn o s" onclick="msgApaga(${m.id})">Apagar</button></div>`).join('')}</div>`)};
+window.msgApaga=async id=>{if(!confirm('Apagar esta mensagem?'))return;await sb.from('mensagens').delete().eq('id',id);ad(1)};
+})();
+</script>
+<script>
+/* aparelho do ADM sempre busca os dados novos */
+setInterval(()=>{try{if(S.me)localStorage.cn_adm=adm()?'1':'0'}catch(e){}},3000);
 </script>
 </body></html>
