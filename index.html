@@ -852,7 +852,16 @@ html:not(.tv) body.insearch .top .tsb{display:none}
 #fw .fwe .fwx{border-color:#ff3b30}
 #fw .fwhs{max-height:230px;overflow-y:auto;overscroll-behavior:contain}
 .cd,.ci{-webkit-touch-callout:none}.cd img,.ci img,.pcv{-webkit-touch-callout:none;-webkit-user-drag:none}
-</style><style id="cn-names-css">#fw .fwtr{padding:8px;margin:4px 0;border:1px solid #333;border-radius:10px;background:#151515}#fw .fwtr b{display:block;font-size:16px;margin:4px 0;word-break:break-word}#fw .fwtr .row{gap:6px;margin-top:6px}</style></head><body><div id="sp"><div class="w"><div class="r"></div><img src="icon-512.png" alt=""></div></div><script>setTimeout(function(){var e=document.getElementById("sp");if(e&&!e.querySelector(".spn")){var d=document.createElement("div");d.className="spn";d.innerHTML="<b>CINE NOTFOR</b><small>Carregando…</small>";e.appendChild(d)}},2500)</script><div id="app"></div>
+</style><style id="cn-names-css">#fw .fwtr{padding:8px;margin:4px 0;border:1px solid #333;border-radius:10px;background:#151515}#fw .fwtr b{display:block;font-size:16px;margin:4px 0;word-break:break-word}#fw .fwtr .row{gap:6px;margin-top:6px}</style><style>
+/* página da pessoa: conteúdo desce um pouco para não encostar no botão voltar */
+html body #pga .hd{margin-top:38px}
+html body #pga{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+</style><style>
+/* lista de episódios: cabeçalho igual ao do app */
+html body #eplx .top{margin:0 -10px;padding-top:6px}
+html body #eplx .top .ib.bkx{border:1px solid #3a1212;background:rgba(0,0,0,.55);color:#fff}
+html body #eplx .h{margin-top:4px}
+</style></head><body><div id="sp"><div class="w"><div class="r"></div><img src="icon-512.png" alt=""></div></div><script>setTimeout(function(){var e=document.getElementById("sp");if(e&&!e.querySelector(".spn")){var d=document.createElement("div");d.className="spn";d.innerHTML="<b>CINE NOTFOR</b><small>Carregando…</small>";e.appendChild(d)}},2500)</script><div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -5918,14 +5927,14 @@ let depois=null,fechando=false;
 const olho='<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 function fechar(f){const o=document.getElementById('eplx');if(!o||fechando)return;fechando=true;depois=f||null;S.epx=1;o.remove();history.back();setTimeout(()=>{if(fechando)fim()},600)}
 function fim(){fechando=false;const f=depois;depois=null;setTimeout(()=>{S.epx=0},50);if(f)f()}
-addEventListener('popstate',e=>{const o=document.getElementById('eplx');if(!o&&!fechando)return;e.stopImmediatePropagation();S.epx=1;if(o)o.remove();fim()},true);
+addEventListener('popstate',e=>{const o=document.getElementById('eplx');if(!o&&!fechando)return;e.stopImmediatePropagation();S.epx=1;S.pgT=Date.now();if(o)o.remove();fim();try{if(!history.state||(history.state.cnb==null&&!history.state.ff))history.pushState({cnb:1},'')}catch(x){}},true);
 function lista(o,temp){const c=S.cur,t=c.t,L=o.querySelector('.ls');
  L.innerHTML=c.es.filter(x=>x.season==temp).sort((a,b)=>a.num-b.num).map(x=>{const m=epm(x.id),img=S.set['vcap_e'+x.id]||m.i||t.banner||t.cover,v=isSeen(t.id,x.id);
   return `<div class="c${v?' v':''}${c.e&&c.e.id==x.id?' at':''}" data-e="${x.id}"><div class="l"><div class="t">${img?epImg(img):''}<i>▶</i></div><div class="n"><b>EP ${x.season}x${x.num}</b><small>${esc(x.name||m.n||('Episódio '+x.num))}${m.m?' · '+m.m+' min':''}</small></div><button class="o${v?' v':''}" aria-label="Marcar como visto">${olho}</button><button class="m" aria-label="Descrição"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div><div class="d">${esc(m.d||'Sem descrição para este episódio.')}</div></div>`}).join('')}
 function abrir(){const c=S.cur;if(!c||!c.es||document.getElementById('eplx'))return;
  const temps=[...new Set(c.es.map(x=>x.season))].sort((a,b)=>a-b),atual=S.sv&&S.sv.tid==c.t.id&&temps.includes(S.sv.n)?S.sv.n:(c.e?c.e.season:temps[0]);
  const o=document.createElement('div');o.id='eplx';
- o.innerHTML=`<div class="h"><button class="ib bkx x" aria-label="Voltar">${ic(I.b)}</button><div><b>${esc(c.t.name)}</b></div><select aria-label="Temporada">${temps.map(n=>`<option value="${n}"${n==atual?' selected':''}>Temporada ${n}</option>`).join('')}</select></div><div class="ls"></div>`;
+ o.innerHTML=`<div class="top"><button class="ib bkx x" aria-label="Voltar">${ic(I.b)}</button><img src="${LA()}" alt="CINE NOTFOR"><span class="ib" style="visibility:hidden"></span></div><div class="h"><div><b>${esc(c.t.name)}</b></div><select aria-label="Temporada">${temps.map(n=>`<option value="${n}"${n==atual?' selected':''}>Temporada ${n}</option>`).join('')}</select></div><div class="ls"></div>`;
  document.body.appendChild(o);history.pushState({cnb:1},'');lista(o,atual);
  o.querySelector('select').onchange=e=>lista(o,+e.target.value);
  o.onclick=e=>{if(e.target.closest('.x'))return fechar();const k=e.target.closest('.c');if(!k)return;const id=+k.dataset.e;
@@ -6078,9 +6087,17 @@ html body .pw.ff .cnp .cnp-r2{gap:14px}
 const alvo=e=>{const w=e.target.closest&&e.target.closest('#pw');if(!w||!w.querySelector('.cnp'))return null;
  return e.target.closest('button,input,select,a,label,.cnp-row,[class*="menu"],[class*="pop"]')?null:w};
 addEventListener('pointerdown',e=>{const w=alvo(e);if(w)visivel=!w.classList.contains('ovh')},true);
-addEventListener('click',e=>{const w=alvo(e);if(!w)return;
+addEventListener('click',e=>{if(e._gx)return;const w=alvo(e);if(!w)return;
  if(visivel){e.stopImmediatePropagation();e.preventDefault();w.classList.add('ovh')}else w.classList.remove('ovh');
  visivel=!visivel},true);
+})();
+
+/* Página da pessoa: botão voltar do celular não deve deixar a página rolada/bugada */
+(()=>{try{history.scrollRestoration='manual'}catch(e){}
+const top0=()=>{[0,60,250,600].forEach(ms=>setTimeout(()=>{const x=document.getElementById('pga');if(x)x.scrollTop=0},ms))};
+const _pa=pgAtor;pgAtor=function(){const r=_pa.apply(this,arguments);top0();return r};
+const _co=cnOrigin;cnOrigin=function(){const r=_co.apply(this,arguments);top0();return r};
+addEventListener('popstate',()=>{setTimeout(()=>{if(!PGA){const o=document.getElementById('pga');if(o)o.remove();document.body.classList.remove('pgo')}else top0()},0)},true);
 })();
 </script>
 <style>
