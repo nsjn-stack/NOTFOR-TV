@@ -5681,9 +5681,9 @@ let tlgT;new MutationObserver(()=>{clearTimeout(tlgT);tlgT=setTimeout(tlgPoe,120
 tlgPoe();
 </script>
 <style>
-/* Destaque no celular: imagem até o teto, mais curta, título logo abaixo do rosto/corpo */
+/* Destaque (layout 9) no celular: imagem até o teto; altura mínima = largura da tela, cresce com o ajuste de altura do admin */
 @media (max-width:700px) and (orientation:portrait){
-.L9 .hero{height:calc(min(76vh,var(--hh)*2.9) - 28vw)!important;min-height:400px;background:linear-gradient(rgba(0,0,0,calc(.2*var(--hk,1))),transparent 18%,transparent 48%,rgba(0,0,0,.85) 78%,#000),var(--bg) center top/cover,#000!important}
+.L9 .hero{height:min(76vh,max(calc(var(--hh)*2.9),100vw))!important;min-height:400px;background:linear-gradient(rgba(0,0,0,calc(.2*var(--hk,1))),transparent 18%,transparent 48%,rgba(0,0,0,.85) 78%,#000),var(--bg) center top/cover,#000!important}
 .L9 .hct>.hero,.L9 .hero{margin-top:0!important}}
 </style>
 <style>
@@ -6056,4 +6056,44 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  setTimeout(()=>{const w=document.getElementById('pw'),x=document.getElementById(b.id);if(!w||!x)return;let a=document.getElementById('plav');if(a)a.remove();
   a=document.createElement('div');a.id='plav';a.textContent=(b.id=='spd'?'Velocidade ':'Imagem: ')+x.textContent;w.appendChild(a);setTimeout(()=>a.remove(),1500)},60)},true);
 </script>
+<style>
+/* barra do player: tamanhos na proporção do volume */
+html body .pw:not(.ff):not(:fullscreen) .cnp-r2 .epnv{display:none!important}
+html body .pw .cnp-r2 .epnv::before,html body .pw .cnp-r2 .epnv::after{content:none!important}
+html body .pw .cnp-r2 #cc svg,html body .pw .cnp-r2 #ttm svg,html body .pw .cnp-r2 #mu svg,html body .pw .cnp-r2 #cfs svg{width:22px!important;height:22px!important}
+html body .pw .cnp #spd::before,html body .pw .cnp #zm::before{width:22px!important;height:22px!important}
+html body .pw .cnp-r2 #cc,html body .pw .cnp-r2 #ttm,html body .pw .cnp-r2 #zm{width:32px!important;min-width:32px!important}
+html body .pw .cnp #spd{font-size:11px!important}
+html body .pw .cnp-r2 .epnv{height:30px!important;font-size:11px!important;padding:0 11px!important}
+html body .pw.ff .cnp-r2 #cc svg,html body .pw.ff .cnp-r2 #ttm svg,html body .pw.ff .cnp-r2 #mu svg,html body .pw.ff .cnp-r2 #cfs svg{width:30px!important;height:30px!important}
+html body .pw.ff .cnp #spd::before,html body .pw.ff .cnp #zm::before{width:30px!important;height:30px!important}
+html body .pw.ff .cnp-r2 #cc,html body .pw.ff .cnp-r2 #ttm,html body .pw.ff .cnp-r2 #zm{width:40px!important;min-width:40px!important}
+html body .pw.ff .cnp #spd{font-size:14px!important}
+html body .pw.ff .cnp-r2 .epnv{height:38px!important;font-size:14px!important;padding:0 15px!important}
+html body .pw.ff .cnp .cnp-r2{gap:14px}
+</style>
+<script>
+/* um toque no vídeo mostra os controles, outro toque esconde */
+(function(){let visivel=false;
+const alvo=e=>{const w=e.target.closest&&e.target.closest('#pw');if(!w||!w.querySelector('.cnp'))return null;
+ return e.target.closest('button,input,select,a,label,.cnp-row,[class*="menu"],[class*="pop"]')?null:w};
+addEventListener('pointerdown',e=>{const w=alvo(e);if(w)visivel=!w.classList.contains('ovh')},true);
+addEventListener('click',e=>{const w=alvo(e);if(!w)return;
+ if(visivel){e.stopImmediatePropagation();e.preventDefault();w.classList.add('ovh')}else w.classList.remove('ovh');
+ visivel=!visivel},true);
+})();
+</script>
+<style>
+/* ===== barra de baixo do player: tudo proporcional ao botão de volume (--bb) ===== */
+html body :is(.pw.ff,.pw:fullscreen,.pw:-webkit-full-screen) .ov.cnp{--bb:clamp(40px,5.9vmax,78px)}
+html body .pw .ov.cnp .cnp-r2{align-items:center}
+html body .pw .ov.cnp .cnp-r2 :is(#cc,#ttm,#zm,#mu,#cfs){width:var(--bb)!important;min-width:var(--bb)!important;height:var(--bb)!important;padding:0!important;flex:none}
+html body .pw .ov.cnp .cnp-r2 :is(#cc,#ttm,#zm,#mu,#cfs) svg{width:calc(var(--bb)*.58)!important;height:calc(var(--bb)*.58)!important}
+html body .pw .ov.cnp #spd{height:var(--bb)!important;min-width:var(--bb)!important;width:auto!important;padding:0 calc(var(--bb)*.18)!important;font-size:calc(var(--bb)*.3)!important;display:flex;align-items:center;justify-content:center;gap:calc(var(--bb)*.05);flex:none}
+html body .pw .ov.cnp #spd::before,html body .pw .ov.cnp #zm::before{width:calc(var(--bb)*.58)!important;height:calc(var(--bb)*.58)!important}
+html body .pw .ov.cnp .cnp-r2 .epnv{height:calc(var(--bb)*.8)!important;font-size:calc(var(--bb)*.28)!important;padding:0 calc(var(--bb)*.28)!important;border-width:2px!important;border-radius:999px!important;flex:none}
+html body .pw .ov.cnp .cnp-r2{gap:clamp(6px,1.3vmax,16px)}
+/* anterior / próximo: só aparecem em tela cheia */
+html body .pw:not(.ff):not(:fullscreen) .epnv{display:none!important}
+</style>
 </body></html>
