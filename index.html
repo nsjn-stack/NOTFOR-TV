@@ -1545,7 +1545,7 @@ async function bl(u,now){let patch;if(now){patch={blocked:false,blocked_until:nu
  if(ok(await sb.from('profiles').update(patch).eq('id',u)))rf()}
 
 /* ---------- painel admin ---------- */
-const APP_V='2026-12-19 (75) · Link repetido no mesmo título é pulado com aviso · (antes) 2026-12-19 (74) · Fonte 2/3 também em Vários episódios de uma vez · (antes) 2026-12-19 (73) · Fonte 2 e 3 por episódio/filme: troca sozinha se o vídeo falhar, completa episódios que faltam, avisos no Admin · (antes) 2026-12-19 (72) · Busca semcapa / sem capa lista os títulos sem capa (só admin) · (antes) 2026-12-18 (71) · Preencher tudo/Só capas/elenco/notas: títulos já salvos com ano no nome são achados e completados · (antes) 2026-12-18 (70) · Importar filmes/séries: busca com o ano (igual à lupa) e preenche tudo · (antes) 2026-12-15 (68) · Legendas em lote aceitam .zip · (antes) 2026-12-15 (67) · Admin: várias legendas de uma vez (uma por episódio) · (antes) 2026-12-14 (66) · Menu CC: Desligada no topo e rolagem · (antes) 2026-12-14 (65) · Legendas do Archive: outro caminho de download + aviso no CC · (antes) 2026-12-14 (64) · Legendas do Internet Archive automáticas · (antes) 2026-12-13 (63) · Admin: ver títulos sem capa · (antes) 2026-11-25 (62) · Menu ⚙ avisa resolução única + Tokyvideo · (antes) 2026-11-23 (61) · Modo TV: escolher Celular/TV + controle remoto · (antes) 2026-11-18 (60) · Mail.ru só com o player do próprio Mail.ru · (antes) Mail.ru aprende o comando · zoom centralizado no Rutube · botão de zoom/preencher no player · Rutube sem controles próprios · Rumble sem controles próprios · início/fim programável por vídeo · Rutube: toque por baixo + play automático · Rumble com controles do app · Mail.ru Vídeo · Rutube com controles do app · comentários não somem mais · olhinho p/ ocultar títulos · engrenagem VK/ok.ru avisa p/ usar o Player 2 · pausa 4s antes do fim · ok.ru Player 2: círculo "Carregando seu vídeo" · tela cheia na gaveta · fim do vídeo não pula';
+const APP_V='2026-12-23 (76) · Botão voltar do celular fecha a lista de episódios e a página da pessoa mesmo em tela cheia, e a página de baixo não pula · (antes) 2026-12-19 (75) · Link repetido no mesmo título é pulado com aviso · (antes) 2026-12-19 (74) · Fonte 2/3 também em Vários episódios de uma vez · (antes) 2026-12-19 (73) · Fonte 2 e 3 por episódio/filme: troca sozinha se o vídeo falhar, completa episódios que faltam, avisos no Admin · (antes) 2026-12-19 (72) · Busca semcapa / sem capa lista os títulos sem capa (só admin) · (antes) 2026-12-18 (71) · Preencher tudo/Só capas/elenco/notas: títulos já salvos com ano no nome são achados e completados · (antes) 2026-12-18 (70) · Importar filmes/séries: busca com o ano (igual à lupa) e preenche tudo · (antes) 2026-12-15 (68) · Legendas em lote aceitam .zip · (antes) 2026-12-15 (67) · Admin: várias legendas de uma vez (uma por episódio) · (antes) 2026-12-14 (66) · Menu CC: Desligada no topo e rolagem · (antes) 2026-12-14 (65) · Legendas do Archive: outro caminho de download + aviso no CC · (antes) 2026-12-14 (64) · Legendas do Internet Archive automáticas · (antes) 2026-12-13 (63) · Admin: ver títulos sem capa · (antes) 2026-11-25 (62) · Menu ⚙ avisa resolução única + Tokyvideo · (antes) 2026-11-23 (61) · Modo TV: escolher Celular/TV + controle remoto · (antes) 2026-11-18 (60) · Mail.ru só com o player do próprio Mail.ru · (antes) Mail.ru aprende o comando · zoom centralizado no Rutube · botão de zoom/preencher no player · Rutube sem controles próprios · Rumble sem controles próprios · início/fim programável por vídeo · Rutube: toque por baixo + play automático · Rumble com controles do app · Mail.ru Vídeo · Rutube com controles do app · comentários não somem mais · olhinho p/ ocultar títulos · engrenagem VK/ok.ru avisa p/ usar o Player 2 · pausa 4s antes do fim · ok.ru Player 2: círculo "Carregando seu vídeo" · tela cheia na gaveta · fim do vídeo não pula';
 const pAdmin=()=>`<div class="mu" style="text-align:center;padding:2px 0;font-size:11px;opacity:.6">Versão do app: ${APP_V}</div><div class="box" style="margin:6px 14px"><label class="k"><input type="checkbox" ${vcOn()?'checked':''} onchange="vcSet(this.checked)"> <b>Visual conta comum</b></label><div class="mu" style="padding:2px 0 0">Esconde o que só o Admin vê: olhinho e títulos ocultos/+18 nas capas, botão ＋ de adicionar, avisos e botões de moderação nos players e comentários. As abas do Admin continuam aqui. Vale só neste aparelho.</div></div><div class="tabs">${[['t','Títulos'],['v','Vídeos'],['c','Comentários'],['r','Avisos'],['l','Layout'],['s','Config'],['cor','Cores']].map(([k,n])=>`<button class="${S.at==k?'on':''}" onclick="S.at='${k}';S.keep=1;if(!(S.adC&&S.adC['${k}']))S.ed=null;draw()">${n}</button>`).join('')}</div><div id="ad"></div>`;
 const FL=['name','synopsis','year','genres','country','cover','banner'];
 async function nr(){const c=S.cur;if(!S.me)return alert('Entre na sua conta para avisar.');const k=c.t.id+'_'+(c.e?c.e.id:0);S.rp=S.rp||new Set();if(S.rp.has(k))return alert('Mensagem enviada pro Administrador');if(ok(await sb.from('reports').insert({title_id:c.t.id,episode_id:c.e&&c.e.id>0?c.e.id:null}))){S.rp.add(k);alert('Mensagem enviada pro Administrador')}}
@@ -4454,7 +4454,7 @@ document.addEventListener('visibilitychange',function(){_vis=Date.now()});
  if(document.hidden||Date.now()-_vis<1500||Date.now()-outro<1500)return;
  if(Date.now()-(window.__cnFb||0)<500)return;window.__cnFb=Date.now();
  try{if(S.ff)return}catch(x){}
- setTimeout(function(){try{if(document.querySelector('#eplx,#pga,#mnw,#rlt')||(S.tab&&S.tab!='home'))history.back()}catch(x){}},30)
+ setTimeout(function(){try{if(window.cnVoltarFs)cnVoltarFs();else if(document.querySelector('#eplx,#pga,#mnw,#rlt')||(S.tab&&S.tab!='home'))history.back()}catch(x){}},30)
 },true)});
 ['fullscreenchange','webkitfullscreenchange'].forEach(function(n){window.addEventListener(n,function(e){if(e.target===document.documentElement)e.stopImmediatePropagation()},true)});
 var APK=false;try{if(document.referrer.indexOf('android-app://')===0)sessionStorage.setItem('cn_apk','1');APK=sessionStorage.getItem('cn_apk')==='1'}catch(e){}
@@ -6126,4 +6126,43 @@ html body .pw .ov.cnp .cnp-r2{gap:clamp(6px,1.3vmax,16px)}
 /* anterior / próximo: só aparecem em tela cheia */
 html body .pw:not(.ff):not(:fullscreen) .epnv{display:none!important}
 </style>
+<script id="cn-voltar-fs">
+/* BOTÃO VOLTAR DO CELULAR (2ª parte): o Android só sai da tela cheia e a página precisa fechar sozinha a lista de episódios /
+   a página da pessoa. Em vez de depender só do histórico, aperta o MESMO botão voltar do app (que sempre funcionou) e, se mesmo
+   assim a tela continuar aberta, fecha na marra. Também devolve a rolagem da página de baixo para onde estava. */
+(function(){
+ const q=s=>document.querySelector(s);
+ let trava=0;
+ /* guarda/devolve a rolagem da aba do vídeo quando abre/fecha lista de episódios ou página da pessoa */
+ let ovY=null,ovTab=null,tm=[];
+ new MutationObserver(()=>{
+  const tem=!!q('#eplx,#pga');
+  if(tem&&ovY==null){ovY=scrollY;ovTab=S.tab}
+  else if(!tem&&ovY!=null){
+   const y=ovY,tb=ovTab;ovY=null;ovTab=null;tm.forEach(clearTimeout);tm=[];
+   const para=()=>{tm.forEach(clearTimeout);tm=[]};
+   addEventListener('touchstart',para,{once:true,passive:true});addEventListener('wheel',para,{once:true,passive:true});
+   [0,60,150,300,600].forEach(ms=>tm.push(setTimeout(()=>{if(S.tab==tb&&!S.ff&&!q('#eplx,#pga')&&Math.abs(scrollY-y)>2)scrollTo(0,y)},ms)))}
+ }).observe(document.body,{childList:true});
+ function fechaTopo(){
+  /* chama direto a ação do botão voltar (sem simular toque, para não pedir tela cheia de novo) */
+  const e=q('#eplx');if(e){const b=e.querySelector('.x,.bkx');if(b&&e.onclick){e.onclick({target:b});return'eplx'}}
+  const p=q('#pga');if(p){history.back();return'pga'}
+  return null}
+ window.cnVoltarFs=function(){
+  if(Date.now()-trava<700)return;trava=Date.now();
+  const temE=!!q('#eplx'),temP=!!q('#pga');
+  if(!temE&&!temP){if(q('#mnw,#rlt,#sairx')||(S.tab&&S.tab!='home'))history.back();return}
+  if(!fechaTopo()){try{history.back()}catch(x){}}
+  /* garantia: se nada fechou, fecha na marra e acerta o histórico */
+  setTimeout(()=>{
+   const e=q('#eplx'),p=q('#pga');
+   if(!((temE&&e)||(temP&&p)))return;
+   S.epx=1;S.pgT=Date.now();setTimeout(()=>{S.epx=0},500);
+   if(temE&&e)e.remove();
+   if(temP&&p){try{pgFecha()}catch(x){p.remove();document.body.classList.remove('pgo')}}
+   try{history.back()}catch(x){}
+  },450)}
+})();
+</script>
 </body></html>
