@@ -6,7 +6,7 @@
  const q=s=>document.querySelector(s),st=()=>{try{return JSON.stringify(history.state)}catch(e){return'?'}};
  const ov=()=>['eplx','pga','mnw','rlt','sairx'].filter(i=>q('#'+i)).join('+')||'-';
  const real=()=>{try{const d=Object.getOwnPropertyDescriptor(Document.prototype,'fullscreenElement');const e=d.get.call(document);return e?e.tagName+(e.id?'#'+e.id:''):'nao'}catch(e){return'?'}};
- function log(m){L.push(((Date.now()-t0)/1000).toFixed(1)+'s '+m);while(L.length>17)L.shift();P.textContent='DIAG v76e\n'+L.join('\n')}
+ function log(m){L.push(((Date.now()-t0)/1000).toFixed(1)+'s '+m);while(L.length>17)L.shift();P.textContent='DIAG v76f\n'+L.join('\n')}
  window.cnDbg=log;
  const add=()=>{if(!P.isConnected&&document.body)document.body.appendChild(P)};add();document.addEventListener('DOMContentLoaded',add);
  let mode='';try{mode=['fullscreen','standalone','minimal-ui','browser'].find(m=>matchMedia('(display-mode: '+m+')').matches)}catch(e){}
@@ -4537,6 +4537,10 @@ ver();
 /* botao voltar do Android (o app chama cnBack): true = tratou, false = pode sair */
 window.cnBack=function(){
  try{
+  if(window.cnDbg)cnDbg('cnBack ov='+(document.querySelector('#eplx,#pga,#mnw,#rlt,#sairx')?'sim':'nao')+' tab='+S.tab);
+  /* telas por cima (lista de episódios, página da pessoa...): o voltar fecha elas primeiro, antes de mexer na aba de baixo */
+  if(document.querySelector('#eplx,#pga,#mnw,#rlt')){if(window.cnVoltarFs)cnVoltarFs();else history.back();return true}
+  const sx=document.getElementById('sairx');if(sx){sx.remove();return true}
   const p=document.getElementById('cnpn');
   if(p&&p.classList.contains('open')){p.classList.remove('open');return true}
   if(S.ff){fkExit();return true}
