@@ -969,6 +969,7 @@ function draw(){
  };
  addEventListener('popstate',()=>{
   if(S.ff||(history.state&&history.state.ff))return;
+  if(S.epx||document.querySelector('#eplx,#pga'))return;
   if(Date.now()-(S.pgT||0)<80)return;
   if(!S.tab||S.tab=='home')return;
   const st=S.vs=S.vs||['home'];
@@ -1536,7 +1537,7 @@ async function bl(u,now){let patch;if(now){patch={blocked:false,blocked_until:nu
 
 /* ---------- painel admin ---------- */
 const APP_V='2026-12-19 (75) · Link repetido no mesmo título é pulado com aviso · (antes) 2026-12-19 (74) · Fonte 2/3 também em Vários episódios de uma vez · (antes) 2026-12-19 (73) · Fonte 2 e 3 por episódio/filme: troca sozinha se o vídeo falhar, completa episódios que faltam, avisos no Admin · (antes) 2026-12-19 (72) · Busca semcapa / sem capa lista os títulos sem capa (só admin) · (antes) 2026-12-18 (71) · Preencher tudo/Só capas/elenco/notas: títulos já salvos com ano no nome são achados e completados · (antes) 2026-12-18 (70) · Importar filmes/séries: busca com o ano (igual à lupa) e preenche tudo · (antes) 2026-12-15 (68) · Legendas em lote aceitam .zip · (antes) 2026-12-15 (67) · Admin: várias legendas de uma vez (uma por episódio) · (antes) 2026-12-14 (66) · Menu CC: Desligada no topo e rolagem · (antes) 2026-12-14 (65) · Legendas do Archive: outro caminho de download + aviso no CC · (antes) 2026-12-14 (64) · Legendas do Internet Archive automáticas · (antes) 2026-12-13 (63) · Admin: ver títulos sem capa · (antes) 2026-11-25 (62) · Menu ⚙ avisa resolução única + Tokyvideo · (antes) 2026-11-23 (61) · Modo TV: escolher Celular/TV + controle remoto · (antes) 2026-11-18 (60) · Mail.ru só com o player do próprio Mail.ru · (antes) Mail.ru aprende o comando · zoom centralizado no Rutube · botão de zoom/preencher no player · Rutube sem controles próprios · Rumble sem controles próprios · início/fim programável por vídeo · Rutube: toque por baixo + play automático · Rumble com controles do app · Mail.ru Vídeo · Rutube com controles do app · comentários não somem mais · olhinho p/ ocultar títulos · engrenagem VK/ok.ru avisa p/ usar o Player 2 · pausa 4s antes do fim · ok.ru Player 2: círculo "Carregando seu vídeo" · tela cheia na gaveta · fim do vídeo não pula';
-const pAdmin=()=>`<div class="mu" style="text-align:center;padding:2px 0;font-size:11px;opacity:.6">Versão do app: ${APP_V}</div><div class="box" style="margin:6px 14px"><label class="k"><input type="checkbox" ${vcOn()?'checked':''} onchange="vcSet(this.checked)"> <b>Visual conta comum</b></label><div class="mu" style="padding:2px 0 0">Esconde o que só o Admin vê: olhinho e títulos ocultos/+18 nas capas, botão ＋ de adicionar, avisos e botões de moderação nos players e comentários. As abas do Admin continuam aqui. Vale só neste aparelho.</div></div><div class="tabs">${[['t','Títulos'],['v','Vídeos'],['c','Comentários'],['r','Avisos'],['l','Layout'],['s','Config']].map(([k,n])=>`<button class="${S.at==k?'on':''}" onclick="S.at='${k}';S.keep=1;if(!(S.adC&&S.adC['${k}']))S.ed=null;draw()">${n}</button>`).join('')}</div><div id="ad"></div>`;
+const pAdmin=()=>`<div class="mu" style="text-align:center;padding:2px 0;font-size:11px;opacity:.6">Versão do app: ${APP_V}</div><div class="box" style="margin:6px 14px"><label class="k"><input type="checkbox" ${vcOn()?'checked':''} onchange="vcSet(this.checked)"> <b>Visual conta comum</b></label><div class="mu" style="padding:2px 0 0">Esconde o que só o Admin vê: olhinho e títulos ocultos/+18 nas capas, botão ＋ de adicionar, avisos e botões de moderação nos players e comentários. As abas do Admin continuam aqui. Vale só neste aparelho.</div></div><div class="tabs">${[['t','Títulos'],['v','Vídeos'],['c','Comentários'],['r','Avisos'],['l','Layout'],['s','Config'],['cor','Cores']].map(([k,n])=>`<button class="${S.at==k?'on':''}" onclick="S.at='${k}';S.keep=1;if(!(S.adC&&S.adC['${k}']))S.ed=null;draw()">${n}</button>`).join('')}</div><div id="ad"></div>`;
 const FL=['name','synopsis','year','genres','country','cover','banner'];
 async function nr(){const c=S.cur;if(!S.me)return alert('Entre na sua conta para avisar.');const k=c.t.id+'_'+(c.e?c.e.id:0);S.rp=S.rp||new Set();if(S.rp.has(k))return alert('Mensagem enviada pro Administrador');if(ok(await sb.from('reports').insert({title_id:c.t.id,episode_id:c.e&&c.e.id>0?c.e.id:null}))){S.rp.add(k);alert('Mensagem enviada pro Administrador')}}
 async function rr(ids){if(confirm('Marcar como resolvido?')&&await corrige(ids.split(',').map(Number)))ad()}
@@ -3741,7 +3742,7 @@ async function svHD(){if(ok(await sb.from('settings').upsert({key:'hero_dim',val
 const epsAdm=()=>`<div class="box"><b>Destaque da tela inicial</b><label class="k"><input type="checkbox" ${on('hero_cover')?'checked':''} onchange="cf('hero_cover',this.checked)"> Usar a capa (pôster) do filme/série no banner de destaque</label><div class="row" style="flex-wrap:nowrap;gap:8px;align-items:center;padding-top:6px"><span class="mu" style="padding:0">Claro</span><input type="range" min="0" max="100" step="5" value="${parseFloat(S.set.hero_dim)>=0?S.set.hero_dim:50}" style="flex:1" oninput="S.set.hero_dim=this.value;document.getElementById('o_hd').textContent=this.value+'%';applyUI()" onchange="svHD()"><span class="mu" style="padding:0">Escuro</span><b id="o_hd">${parseFloat(S.set.hero_dim)>=0?S.set.hero_dim:50}%</b></div><div class="mu" style="padding:4px 0">Combina melhor com o layout "Retrato Cinema" e telas em pé. Desmarcado, usa o banner horizontal (e a capa só quando o título não tem banner).</div></div><div class="box"><b>Lista de episódios</b><label class="k"><input type="checkbox" ${epsOn()?'checked':''} onchange="cf('ep_style',this.checked?1:0)"> Mostrar episódios com imagem, número, nome e descrição</label><div class="mu" style="padding:4px 0">Desmarque para voltar aos botões simples (T1 • E1). Para preencher imagem, descrição e duração, abra Vídeos, escolha a série e toque em "Buscar imagens e descrições". Com mais de 4 episódios a lista fica recolhida, com botão "Mostrar todos".</div></div>`;
 const seasP=(t,es0,e)=>{const es=[...es0].sort((a,b)=>a.season-b.season||a.num-b.num),ss=[...new Set(es.map(x=>x.season))],sv=S.sv&&S.sv.tid==t.id&&S.sv.eid==(e?e.id:0)&&ss.includes(S.sv.n)?S.sv.n:null,cs=sv!=null?sv:(e?e.season:ss[0]),op=S.epo?1:0,chv='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',chr='<svg class="sbx-r" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';return [`<div id="sea"><div class="sbx"><label class="sbx-s"><span>Temporada ${cs}</span>${chv}<select aria-label="Temporada" onchange="seaPick(${t.id},this.value)">${ss.map(n=>`<option value="${n}"${n==cs?' selected':''}>Temporada ${n}</option>`).join('')}</select></label><button type="button" class="sbx-e${op?' on':''}" id="sbxe" onclick="epToggle()"><span>Ver Episódios</span>${chr}</button></div></div>`,`<div id="sbxl" style="display:${op?'block':'none'}">${epsOn()?epRows(t,es,cs,e):`<div class="epg">${es.filter(x=>x.season==cs).map(x=>`<button class="ep ${e&&x.id==e.id?'on':''}" onclick="play(${t.id},${x.id})"><b>T${x.season} • E${x.num}${pf('sn')&&isSeen(t.id,x.id)?' ✓':''}</b></button>`).join('')}</div>`}</div>`]};
 const seasS=(...a)=>seasP(...a)[0],seasL=(...a)=>seasP(...a)[1],seasH=(...a)=>seasP(...a).join('');
-const seaPick=(tid,n)=>{const c=S.cur,el=document.getElementById('sea');if(!c||!el)return;S.sv={tid:tid,n:+n,eid:c.e?c.e.id:0};S.epo=1;{const P=seasP(c.t,c.es,c.e);el.outerHTML=P[0];const l=document.getElementById('sbxl');if(l)l.outerHTML=P[1]}try{epSeek()}catch(x){}};
+const seaPick=(tid,n)=>{const c=S.cur,el=document.getElementById('sea');if(!c||!el)return;S.sv={tid:tid,n:+n,eid:c.e?c.e.id:0};S.epo=0;{const P=seasP(c.t,c.es,c.e);el.outerHTML=P[0];const l=document.getElementById('sbxl');if(l)l.outerHTML=P[1]}try{epSeek()}catch(x){}};
 const epToggle=()=>{const l=document.getElementById('sbxl'),b=document.getElementById('sbxe');if(!l||!b)return;S.epo=!S.epo;l.style.display=S.epo?'block':'none';b.classList.toggle('on',!!S.epo);if(S.epo){try{epSeek()}catch(x){}setTimeout(()=>b.scrollIntoView({behavior:'smooth',block:'nearest'}),30)}};
 const seaGo=(tid,n)=>{const f=(S.cur&&S.cur.t.id==tid?S.cur.es:S.E.filter(x=>x.title_id==tid)).filter(x=>x.season==n).sort((a,b)=>a.num-b.num)[0];if(f)play(tid,f.id)};
 const rtV=t=>{const v=parseFloat(S.set&&S.set['rate_'+t.id]);return v>0?v.toFixed(1):''};
@@ -5700,7 +5701,7 @@ function epGo(tid,eid,nx){
  if(fk){S.ff=1;S.ffL=rot;fkApply()}else if(fr)setTimeout(fsEnter,150);
  setTimeout(()=>{const v=document.querySelector('#pw video');if(v){vcHide();const r=v.play();if(r)r.catch(()=>{})}},350)}
 function epBarra(){const r=document.querySelector('#pw .cnp-r2');if(!r)return;const m=r.querySelector('#mu');
- }
+ document.querySelectorAll('#pw > .epnv').forEach(b=>r.insertBefore(b,m))}
 new MutationObserver(epBarra).observe(document.body,{childList:true,subtree:true});epBarra();
 </script>
 <script>
@@ -5753,9 +5754,9 @@ function sobreBox(){return `<div class="box"><b>Sobre o criador</b><div class="m
 async function sobreEdita(){if(!admV())return;const v=prompt('Sua descrição (todos vão ver):',sobreTxt().replace(/\n/g,' '));if(v===null)return;await cf('sobre_txt',v.trim());draw()}
 </script>
 <style>
-.mn{position:relative;justify-self:start}
-.mn .sino{position:absolute;left:0;top:calc(100% + 8px);z-index:45}
-.mn .sino b{position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:#ff4d9d}
+.cnmn{position:relative;justify-self:start}
+.cnmn .sino{position:absolute;left:0;top:calc(100% + 8px);z-index:45}
+.cnmn .sino b{position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:#ff4d9d}
 .top.tsx{margin-bottom:34px}
 .ct{padding:8px 16px 20px}.ct h2{margin:14px 0!important;padding:0!important}
 .ct .fl{display:flex;gap:8px;overflow-x:auto;margin:10px 0;scrollbar-width:none}
@@ -5782,7 +5783,7 @@ const visN=()=>S.T.filter(t=>admV()||!isHid(t));
 const quando=t=>+new Date(t.created_at||0);
 function novData(){return Math.max(0,...ljN('avisos').map(a=>a.d),...ljN('corrigidos').map(a=>a.d),...S.T.map(quando))}
 function mnH(){let novo=false;try{novo=novData()>+(localStorage.cn_vn||0)}catch(e){}
- return `<span class="mn"><button class="ib catb" aria-label="Menu" onclick="mnAbre()">${ic(I.m)}</button><button class="ib catb sino" aria-label="Novidades" onclick="novAbre()">${ic('M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0',2)}${novo?'<b></b>':''}</button></span>`}
+ return `<span class="cnmn"><button class="ib catb" aria-label="Menu" onclick="mnAbre()">${ic(I.m)}</button><button class="ib catb sino" aria-label="Novidades" onclick="novAbre()">${ic('M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0',2)}${novo?'<b></b>':''}</button></span>`}
 function catAbre(sec){S.cv='';S.cs=sec||'';S.cgf='';S.cy='';S.lim=40;mnFecha();go('catalog')}
 function novAbre(){try{localStorage.cn_vn=Date.now()}catch(e){}S.cv='nov';S.nf='';go('cat')}
 document.addEventListener('click',e=>{if(e.target.closest('nav')){S.cv='';mnFecha()}},true);
@@ -5829,13 +5830,13 @@ if(S.tab)draw();
 <script>
 /* ===== cores de neon e das letras separadas por tema ===== */
 {const au=applyUI,ts=temaSet,ab=apBox;
-applyUI=function(){const s=S.set,t=temaPreto()?'preto':'imagem',o={ui_nc:s.ui_nc,ui_tx:s.ui_tx};
- if(s['tc_nc_'+t])s.ui_nc=s['tc_nc_'+t];if(s['tc_tx_'+t])s.ui_tx=s['tc_tx_'+t];
+applyUI=function(){const s=S.set,t=temaPreto()?'preto':'imagem',o={};
+ for(const k of ['nc','tx','nvc','cvc','pnc','pc','bgc']){o['ui_'+k]=s['ui_'+k];if(s['tc_'+k+'_'+t])s['ui_'+k]=s['tc_'+k+'_'+t]}
  try{au()}finally{Object.assign(s,o)}};
 temaSet=function(v){ts(v);applyUI()};
 apBox=function(){if(!adm())return ab();
- const lin=(k,n,d)=>`<div class="row" style="align-items:center;gap:8px;margin-top:8px"><input type="color" value="${S.set[k]||d}" oninput="S.set['${k}']=this.value;applyUI()" onchange="cf('${k}',this.value)" style="width:48px;height:38px;padding:2px;margin:0;flex:none"><span style="flex:1">${n}</span><button class="btn o s" onclick="tcLimpa('${k}')">Original</button></div>`;
- return ab()+[['preto','⬛ Black'],['imagem','🖼 Com imagem']].map(([t,n])=>`<div class="box"><b>Cores do tema ${n}</b>${lin('tc_nc_'+t,'Cor do neon','#ff2a1a')}${lin('tc_tx_'+t,'Cor das letras','#ffffff')}</div>`).join('')};
+ const lin_=(k,n,d)=>`<div class="row" style="align-items:center;gap:8px;margin-top:8px"><input type="color" value="${S.set[k]||d}" oninput="S.set['${k}']=this.value;applyUI()" onchange="cf('${k}',this.value)" style="width:48px;height:38px;padding:2px;margin:0;flex:none"><span style="flex:1">${n}</span><button class="btn o s" onclick="tcLimpa('${k}')">Original</button></div>`;
+ return ab()};
 }
 async function tcLimpa(k){await cf(k,'');applyUI();draw()}
 if(S.set)applyUI();
@@ -5861,7 +5862,7 @@ rltEnvia=async function(){const d=document.getElementById('rlt'),v=d&&d.v;if(!v)
 html.neo:not(.cvoff) .ct .cv{border:2px solid var(--cvc);box-shadow:0 0 calc(8px*var(--nic)) rgba(var(--cvr),calc(.85*var(--nic))),0 0 calc(20px*var(--nic)) rgba(var(--cvr),calc(.35*var(--nic)))}
 /* botões que eram roxos: mesma cor do neon da barra de baixo */
 html body .ct .fl button.on,html body .srb button,html body .wpb{background:var(--nvc)!important;border-color:var(--nvc)!important;box-shadow:0 0 10px rgba(var(--nvr),.6)}
-html body .mn .sino b{background:var(--nvc)}
+html body .cnmn .sino b{background:var(--nvc)}
 </style>
 <style>
 /* página Pesquisar: 4 capas limpas, neon da barra de baixo */
@@ -5898,8 +5899,9 @@ sbTam(1);
 #eplx{position:fixed;inset:0;z-index:2147481000;background:#000;color:var(--tx,#fff);overflow-y:auto;padding:calc(12px + env(safe-area-inset-top)) 10px calc(30px + env(safe-area-inset-bottom))}
 #eplx .h{display:flex;gap:14px;align-items:center;margin-bottom:12px}#eplx .h select{margin:0 0 0 auto;width:auto}
 #eplx button{font-family:inherit;color:inherit}
-#eplx .x,#eplx .o,#eplx .m{width:38px;height:38px;flex:none;border-radius:50%;border:1px solid #333;background:#111;padding:8px}
-#eplx svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#eplx .o,#eplx .m{width:38px;height:38px;flex:none;border-radius:50%;border:1px solid #333;background:#111;padding:8px}
+#eplx .x svg{width:32px;height:32px}
+#eplx .o svg,#eplx .m svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #eplx .c{border:1px solid #2c2c33;border-radius:16px;background:#0b0b0e;padding:10px;margin-bottom:9px}
 #eplx .c.at{border-color:var(--nvc)}#eplx .c.v{border-bottom:3px solid #3ddc84}
 #eplx .l{display:flex;gap:10px;align-items:center}
@@ -5914,15 +5916,16 @@ sbTam(1);
 (function(){
 let depois=null,fechando=false;
 const olho='<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-function fechar(f){if(!document.getElementById('eplx')||fechando)return;fechando=true;depois=f||null;history.back()}
-addEventListener('popstate',e=>{const o=document.getElementById('eplx');if(!o)return;e.stopImmediatePropagation();o.remove();fechando=false;const f=depois;depois=null;if(f)f()},true);
+function fechar(f){const o=document.getElementById('eplx');if(!o||fechando)return;fechando=true;depois=f||null;S.epx=1;o.remove();history.back();setTimeout(()=>{if(fechando)fim()},600)}
+function fim(){fechando=false;const f=depois;depois=null;setTimeout(()=>{S.epx=0},50);if(f)f()}
+addEventListener('popstate',e=>{const o=document.getElementById('eplx');if(!o&&!fechando)return;e.stopImmediatePropagation();S.epx=1;if(o)o.remove();fim()},true);
 function lista(o,temp){const c=S.cur,t=c.t,L=o.querySelector('.ls');
  L.innerHTML=c.es.filter(x=>x.season==temp).sort((a,b)=>a.num-b.num).map(x=>{const m=epm(x.id),img=S.set['vcap_e'+x.id]||m.i||t.banner||t.cover,v=isSeen(t.id,x.id);
   return `<div class="c${v?' v':''}${c.e&&c.e.id==x.id?' at':''}" data-e="${x.id}"><div class="l"><div class="t">${img?epImg(img):''}<i>▶</i></div><div class="n"><b>EP ${x.season}x${x.num}</b><small>${esc(x.name||m.n||('Episódio '+x.num))}${m.m?' · '+m.m+' min':''}</small></div><button class="o${v?' v':''}" aria-label="Marcar como visto">${olho}</button><button class="m" aria-label="Descrição"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div><div class="d">${esc(m.d||'Sem descrição para este episódio.')}</div></div>`}).join('')}
 function abrir(){const c=S.cur;if(!c||!c.es||document.getElementById('eplx'))return;
  const temps=[...new Set(c.es.map(x=>x.season))].sort((a,b)=>a-b),atual=S.sv&&S.sv.tid==c.t.id&&temps.includes(S.sv.n)?S.sv.n:(c.e?c.e.season:temps[0]);
  const o=document.createElement('div');o.id='eplx';
- o.innerHTML=`<div class="h"><button class="x" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div><b>${esc(c.t.name)}</b></div><select aria-label="Temporada">${temps.map(n=>`<option value="${n}"${n==atual?' selected':''}>Temporada ${n}</option>`).join('')}</select></div><div class="ls"></div>`;
+ o.innerHTML=`<div class="h"><button class="ib bkx x" aria-label="Voltar">${ic(I.b)}</button><div><b>${esc(c.t.name)}</b></div><select aria-label="Temporada">${temps.map(n=>`<option value="${n}"${n==atual?' selected':''}>Temporada ${n}</option>`).join('')}</select></div><div class="ls"></div>`;
  document.body.appendChild(o);history.pushState({cnb:1},'');lista(o,atual);
  o.querySelector('select').onchange=e=>lista(o,+e.target.value);
  o.onclick=e=>{if(e.target.closest('.x'))return fechar();const k=e.target.closest('.c');if(!k)return;const id=+k.dataset.e;
@@ -5948,8 +5951,9 @@ async function ver(){const k=chave();if(!k||adm())return tela(false);if(ocupado)
  ocupado=false}
 setTimeout(ver,2500);setInterval(ver,180000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)ver()});
-const ab=apBox;
-apBox=function(){return ab()+(adm()?`<div class="box"><b>Bloquear VPN (menos ADM)</b><p class="mu" style="padding:6px 0">${(S.set||{}).vpn_key?'Ligado.':'Desligado.'} Cole a chave pública do proxycheck.io. Apague e salve para desligar.</p><input id="vpnk" placeholder="public-..." value="${esc((S.set||{}).vpn_key||'')}"><button class="btn s" onclick="vpnSalva()">Salvar</button></div>`:'')};
+const antes=ad;
+const caixa=()=>(adm()?`<div class="box" id="vpnbox"><b>Bloquear VPN (menos ADM)</b><p class="mu" style="padding:6px 0">${(S.set||{}).vpn_key?'Ligado.':'Desligado.'} Cole a chave pública do proxycheck.io. Apague e salve para desligar.</p><input id="vpnk" placeholder="public-..." value="${esc((S.set||{}).vpn_key||'')}"><button class="btn s" onclick="vpnSalva()">Salvar</button></div>`:'');
+ad=async function(f){await antes(f);const o=document.getElementById('vpnbox');if(o)o.remove();const x=$('#ad');if(x&&S.at=='s')x.insertAdjacentHTML('afterbegin',caixa())};
 window.vpnSalva=async()=>{await cf('vpn_key',document.getElementById('vpnk').value.trim());draw()};
 })();
 </script>
@@ -5976,5 +5980,80 @@ window.msgApaga=async id=>{if(!confirm('Apagar esta mensagem?'))return;await sb.
 <script>
 /* aparelho do ADM sempre busca os dados novos */
 setInterval(()=>{try{if(S.me)localStorage.cn_adm=adm()?'1':'0'}catch(e){}},3000);
+</script>
+<style>
+/* botão voltar da página do ator sempre visível */
+html body #pga .top .ib.bkx{position:fixed!important;left:10px;top:calc(36px + env(safe-area-inset-top))!important;z-index:5;display:flex!important;align-items:center;justify-content:center;visibility:visible!important;opacity:1!important;background:rgba(0,0,0,.75)!important;border:1.5px solid var(--nc,#e50914)!important;border-radius:50%;color:#fff!important}
+html body #pga .top .ib.bkx svg{width:30px;height:30px}
+</style>
+<script>
+/* voltar na Início: pergunta antes de sair */
+(function(){
+const fecha=()=>{const d=document.getElementById('sairx');if(d)d.remove()};
+function ficar(){fecha();try{if(history.state&&history.state.cnb===0)history.pushState({cnb:1},'')}catch(e){}}
+addEventListener('popstate',()=>{
+ if(S.ff||S.epx||(S.tab&&S.tab!='home'))return;
+ if(!history.state||history.state.cnb!==0||document.querySelector('#eplx,#pga,#mnw,#rlt,#sairx'))return;
+ const d=document.createElement('div');d.id='sairx';d.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:24px';
+ d.innerHTML='<div style="background:#111;color:#fff;border:1.5px solid var(--nvc,#a855f7);box-shadow:0 0 18px rgba(var(--nvr,168,85,247),.6);border-radius:20px;padding:24px;max-width:340px;width:100%;text-align:center"><h3 style="margin:0 0 8px">Já vai? 🍿</h3><p style="margin:0 0 18px;opacity:.8">Deseja sair do Cine Notfor?</p><div style="display:flex;gap:10px"><button class="btn o" style="flex:1" data-a="ficar">Continuar</button><button class="btn" style="flex:1" data-a="sair">Sair</button></div></div>';
+ d.onclick=e=>{const a=e.target.closest('[data-a]');if(e.target===d||(a&&a.dataset.a=='ficar'))return ficar();
+  if(a){history.back();window.close();setTimeout(()=>{if(d.isConnected)d.querySelector('p').textContent='Toque no voltar do celular para sair.'},600)}};
+ document.body.appendChild(d)});
+})();
+</script>
+<script>
+/* Admin → Cores: todas as cores, separadas por tema */
+(function(){
+const COR=[['nc','Botões e menu (neon)','#ff2a1a'],['nvc','Barra de baixo','#b84dff'],['tx','Letras','#ffffff'],['cvc','Neon das capas e destaque','#b84dff'],['pnc','Neon ao redor do player','#ff2a1a'],['pc','Botões e barra do player','#b84dff'],['bgc','Tom do fundo','#e10600']];
+const PAL=['#ff2a1a','#ff7a00','#ffd600','#00e676','#00e5ff','#007bff','#b84dff','#ff2bd6','#ffffff'];
+const painel=()=>{const t=temaPreto()?'preto':'imagem';
+ return `<div class="box"><b>Qual tema você quer pintar?</b><div style="display:flex;gap:8px;margin-top:10px">${[['preto','⬛ Black'],['imagem','🖼 Com imagem']].map(([k,n])=>`<button class="btn${t==k?'':' o'}" style="flex:1" onclick="temaSet('${k}');applyUI();draw()">${n}</button>`).join('')}</div></div>`+
+ COR.map(([k,n,d])=>{const c='tc_'+k+'_'+t,v=S.set[c]||S.set['ui_'+k]||d;return `<div class="box"><div style="display:flex;align-items:center;gap:10px"><input type="color" value="${esc(v)}" oninput="S.set['${c}']=this.value;applyUI()" onchange="corT('${c}',this.value)" style="width:46px;height:36px;padding:2px;margin:0;flex:none"><b style="flex:1">${n}</b><button class="btn o s" onclick="corT('${c}','')">Original</button></div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">${PAL.map(h=>`<button aria-label="${h}" onclick="corT('${c}','${h}')" style="width:30px;height:30px;border-radius:50%;background:${h};border:2px solid ${v.toLowerCase()==h?'#fff':'#444'}"></button>`).join('')}</div></div>`}).join('')};
+window.corT=async(c,v)=>{await cf(c,v);applyUI();draw()};
+const antes=ad;
+ad=async function(f){if(S.at!='cor')return antes(f);const box=$('#ad');if(box)box.innerHTML=painel()};
+})();
+</script>
+<style>
+/* episódios só na tela "Ver Episódios", com o fundo do app */
+html body #sbxl{display:none!important}
+html body #eplx{background:linear-gradient(rgba(0,0,0,.4),rgba(0,0,0,.4)),var(--bgh,none) center/cover,#000}
+html body #eplx .c{background:rgba(8,8,12,.82)}
+</style>
+<style>
+/* elenco em retângulo */
+html body.elr .cst:not(.ed) .cph{width:92px;height:122px;border-radius:12px}
+html body.elr .cst.ed .cph{width:60px;height:80px;border-radius:10px}
+</style>
+<script>
+/* formato das fotos do elenco (escolhido em Admin → Cores) */
+(function(){
+const usa=()=>document.body.classList.toggle('elr',(S.set||{}).cast_fmt=='r');
+const au=applyUI;applyUI=function(){au();usa()};
+const antes=ad;
+ad=async function(f){await antes(f);if(S.at!='cor')return;const x=$('#ad');if(!x)return;const r=S.set.cast_fmt=='r';
+ x.insertAdjacentHTML('beforeend',`<div class="box"><b>Formato das fotos do elenco</b><div style="display:flex;gap:8px;margin-top:10px"><button class="btn${r?' o':''}" style="flex:1" onclick="elFmt('')">⚪ Círculo</button><button class="btn${r?'':' o'}" style="flex:1" onclick="elFmt('r')">▮ Retângulo</button></div></div>`)};
+window.elFmt=async v=>{await cf('cast_fmt',v);applyUI();draw()};
+if(S.set)usa();
+})();
+</script>
+<style>
+/* barra do player organizada */
+html body .pw .cnp .cnp-r2{gap:4px}
+html body .pw .cnp-r2 .epnv{position:static!important;width:auto!important;height:28px;margin:0;padding:0 7px;flex:none;border:1.5px solid #fff!important;border-radius:16px;background:transparent!important;box-shadow:none!important;color:#fff;font-size:10px;font-weight:700;white-space:nowrap}
+html body .pw .cnp-r2 #cc,html body .pw .cnp-r2 #ttm,html body .pw .cnp-r2 #zm{min-width:30px!important;width:30px;padding:0}
+html body .pw .cnp-r2 #cc svg,html body .pw .cnp-r2 #ttm svg{width:25px;height:25px}
+html body .pw .cnp #spd{font-size:11px!important;display:flex;align-items:center;gap:2px;min-width:30px!important}
+html body .pw .cnp #spd::before{width:22px;height:22px;margin:0}
+html body .pw .cnp #zm{border:0!important;background:transparent!important;box-shadow:none!important;font-size:0!important}
+html body .pw .cnp #zm::before{content:'';display:block;width:27px;height:27px;margin:auto;background:#fff;--zi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='5' width='20' height='14' rx='2.5'/%3E%3Cpath d='M6 12.5V15h3M15 9h3v2.5'/%3E%3C/svg%3E");-webkit-mask:var(--zi) center/contain no-repeat;mask:var(--zi) center/contain no-repeat}
+@media (min-width:600px){html body .pw .cnp .cnp-r2{gap:12px}html body .pw .cnp-r2 .epnv{height:34px;padding:0 14px;font-size:13px}}
+#plav{position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:70;background:rgba(0,0,0,.8);color:#fff;border-radius:20px;padding:7px 16px;font-weight:700;font-size:14px;pointer-events:none;white-space:nowrap}
+</style>
+<script>
+/* mostra o que foi escolhido na velocidade e no ajuste de imagem */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#spd,#zm');if(!b)return;
+ setTimeout(()=>{const w=document.getElementById('pw'),x=document.getElementById(b.id);if(!w||!x)return;let a=document.getElementById('plav');if(a)a.remove();
+  a=document.createElement('div');a.id='plav';a.textContent=(b.id=='spd'?'Velocidade ':'Imagem: ')+x.textContent;w.appendChild(a);setTimeout(()=>a.remove(),1500)},60)},true);
 </script>
 </body></html>
