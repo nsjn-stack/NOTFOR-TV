@@ -859,7 +859,7 @@ html body #pga{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 </style><style>
 /* lista de episódios: cabeçalho igual ao do app */
 html body #eplx .top{margin:0 -10px;padding-top:6px}
-html body #eplx .top .ib.bkx{border:1px solid #3a1212;background:rgba(0,0,0,.55);color:#fff}
+html body #eplx .top>button.ib.bkx:first-child,html body #eplx .top .ib.bkx{visibility:visible!important;opacity:1!important;display:grid!important;place-items:center;position:absolute!important;left:10px;top:50%;transform:translateY(-50%);z-index:6;width:54px;height:54px;border:1px solid #3a1212;background:rgba(0,0,0,.55);color:#fff}
 html body #eplx .h{margin-top:4px}
 </style></head><body><div id="sp"><div class="w"><div class="r"></div><img src="icon-512.png" alt=""></div></div><script>setTimeout(function(){var e=document.getElementById("sp");if(e&&!e.querySelector(".spn")){var d=document.createElement("div");d.className="spn";d.innerHTML="<b>CINE NOTFOR</b><small>Carregando…</small>";e.appendChild(d)}},2500)</script><div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -4444,6 +4444,18 @@ setInterval(function(){try{var b=document.getElementById('cnpnE');if(b&&S.cur)b.
 (function(){
 try{['fullscreenElement','webkitFullscreenElement'].forEach(function(k){var d=Object.getOwnPropertyDescriptor(Document.prototype,k);if(!d||!d.get)return;Object.defineProperty(document,k,{configurable:true,get:function(){var e=d.get.call(document);return e===document.documentElement?null:e}})})}catch(e){}
 function real(){var f=Document.prototype,d=Object.getOwnPropertyDescriptor(f,'fullscreenElement');return d&&d.get?d.get.call(document):null}
+/* BOTÃO VOLTAR DO CELULAR: no app em tela cheia, o 1º "voltar" só tira o Android da tela cheia (sem avisar a página).
+   Aqui detectamos essa saída e fazemos o "voltar" de verdade (fecha lista de episódios, página da pessoa, volta de aba...) */
+var _fsEl=null,_vis=0;
+document.addEventListener('visibilitychange',function(){_vis=Date.now()});
+['fullscreenchange','webkitfullscreenchange'].forEach(function(n){window.addEventListener(n,function(){
+ var cur=real(),was=_fsEl;_fsEl=cur;
+ if(was!==document.documentElement||cur)return;
+ if(document.hidden||Date.now()-_vis<1500||Date.now()-outro<1500)return;
+ if(Date.now()-(window.__cnFb||0)<500)return;window.__cnFb=Date.now();
+ try{if(S.ff)return}catch(x){}
+ setTimeout(function(){try{if(document.querySelector('#eplx,#pga,#mnw,#rlt')||(S.tab&&S.tab!='home'))history.back()}catch(x){}},30)
+},true)});
 ['fullscreenchange','webkitfullscreenchange'].forEach(function(n){window.addEventListener(n,function(e){if(e.target===document.documentElement)e.stopImmediatePropagation()},true)});
 var APK=false;try{if(document.referrer.indexOf('android-app://')===0)sessionStorage.setItem('cn_apk','1');APK=sessionStorage.getItem('cn_apk')==='1'}catch(e){}
 function inst(){try{return APK||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches}catch(e){return APK}}
@@ -5549,7 +5561,7 @@ async function fonteSaveMany(it,f){
 <script>
 /* ===== Página da pessoa (toque na foto do elenco) ===== */
 let PGA=null;
-function pgAtor(el,tid){
+function pgAtor(el,tid){if(document.getElementById('pga'))return;
  const nome=el.querySelector('b').textContent,img=el.querySelector('img'),k=nz(nome);
  const m=new Map();
  S.T.forEach(t=>{if(castGet(t.id).some(a=>nz(a.n)==k))m.set(t.id,{t,el:1,eq:[]})});
@@ -5584,8 +5596,9 @@ async function pgTmdb(p){
     const o=p.m.get(t.id)||{t,el:0,eq:[]};if(job){if(!o.eq.includes(job))o.eq.push(job)}else o.el=1;p.m.set(t.id,o)}))};
   (c.cast||[]).forEach(w=>add(w));(c.crew||[]).forEach(w=>add(w,w.job));pgDraw()
  }catch(e){}}
-function pgFecha(){document.body.classList.remove('pgo');const d=document.getElementById('pga');if(d)d.remove();PGA=null}
+function pgFecha(){document.body.classList.remove('pgo');document.querySelectorAll('#pga').forEach(x=>x.remove());PGA=null}
 function pgOpen(id){PGA.abrir=id;history.back()}
+addEventListener('popstate',ev=>{if(PGA)return;const o=document.querySelectorAll('#pga');if(!o.length)return;ev.stopImmediatePropagation();S.pgT=Date.now();o.forEach(x=>x.remove());document.body.classList.remove('pgo')},true);
 addEventListener('popstate',ev=>{if(!PGA)return;ev.stopImmediatePropagation();S.pgT=Date.now();const pg=PGA,id=pg.abrir;pgFecha();
  if(!id)return;delete pg.abrir;
  if(S.tab=='play'&&S.cur&&S.cur.t.id!=id)PGS.push({pg,id:S.cur.t.id,eid:S.cur.e?S.cur.e.id:0,li:S.cur.li||0,aberto:id});
@@ -5935,7 +5948,7 @@ function abrir(){const c=S.cur;if(!c||!c.es||document.getElementById('eplx'))ret
  const temps=[...new Set(c.es.map(x=>x.season))].sort((a,b)=>a-b),atual=S.sv&&S.sv.tid==c.t.id&&temps.includes(S.sv.n)?S.sv.n:(c.e?c.e.season:temps[0]);
  const o=document.createElement('div');o.id='eplx';
  o.innerHTML=`<div class="top"><button class="ib bkx x" aria-label="Voltar">${ic(I.b)}</button><img src="${LA()}" alt="CINE NOTFOR"><span class="ib" style="visibility:hidden"></span></div><div class="h"><div><b>${esc(c.t.name)}</b></div><select aria-label="Temporada">${temps.map(n=>`<option value="${n}"${n==atual?' selected':''}>Temporada ${n}</option>`).join('')}</select></div><div class="ls"></div>`;
- document.body.appendChild(o);history.pushState({cnb:1},'');lista(o,atual);
+ document.body.appendChild(o);{const bb=o.querySelector('.bkx');if(bb)bb.style.setProperty('visibility','visible','important')}history.pushState({cnb:1},'');lista(o,atual);
  o.querySelector('select').onchange=e=>lista(o,+e.target.value);
  o.onclick=e=>{if(e.target.closest('.x'))return fechar();const k=e.target.closest('.c');if(!k)return;const id=+k.dataset.e;
   if(e.target.closest('.o')){const v=!isSeen(c.t.id,id);setSeen(c.t.id+'_'+id,v);k.classList.toggle('v',v);k.querySelector('.o').classList.toggle('v',v)}
