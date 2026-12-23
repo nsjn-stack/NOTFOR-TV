@@ -1,6 +1,7 @@
 <!DOCTYPE html><html lang="pt-BR" class="neo"><head><meta charset="utf-8"><script id="cn-dbg">
-/* PAINEL DE DIAGNÓSTICO (temporário): mostra na tela o que acontece no botão voltar do celular */
+/* PAINEL DE DIAGNÓSTICO: desligado. Para ligar de novo, abra o site com ?diag=1 no final do endereço */
 (function(){
+ if(!/[?&]diag=1/.test(location.search))return;
  const L=[],t0=Date.now(),P=document.createElement('div');
  P.style.cssText='position:fixed;left:4px;top:4px;z-index:2147483647;max-width:94vw;background:rgba(0,0,0,.82);color:#7CFC00;font:10px/1.25 monospace;padding:4px 6px;border:1px solid #7CFC00;border-radius:6px;pointer-events:none;white-space:pre-wrap;word-break:break-all';
  const q=s=>document.querySelector(s),st=()=>{try{return JSON.stringify(history.state)}catch(e){return'?'}};
@@ -1086,8 +1087,8 @@ function pHome1(){
  const c=last().map(x=>({t:T(x.t),e:S.E.find(e=>e.id==x.e)})).filter(x=>x.t);
  if(c.length)o+=`<h2>Continue assistindo</h2><div class="sc${tvm?' tvl':''}">${c.map(x=>`<div class="cd w" data-tid="${x.t.id}" onclick="play(${x.t.id}${x.e?','+x.e.id:''})"><i>${imBF(x.t)}</i><b>${esc(x.t.name)}</b><small>${x.e?'T'+x.e.season+' • E'+x.e.num:''}</small>${(p=>p?`<div class="pg"><u style="width:${Math.round(p*100)}%"></u></div>`:'')(prog()[x.t.id+'_'+(x.e?x.e.id:0)])}</div>`).join('')}</div>`;
  const nw=newOn()?L.filter(isNew).slice(0,12):[];if(nw.length)o+=`<h2>Recém-adicionados</h2><div class="sc${tvm?' tvl':''}">${nw.map(tvm?cardW:card).join('')}</div>`;
- const mv=L.filter(t=>t.views>0).sort((a,b)=>b.views-a.views).slice(0,10);
- if(mv.length)o+=`<h2>Mais assistidos</h2><div class="sc${tvm?' tvl':''}">${mv.map((t,i)=>(tvm?cardW:card)(t).replace('<span class="pl2">▶</span>',`<span class="rk">${i+1}</span>`)).join('')}</div>`;
+ const mv=(window.cnMais?cnMais(L):L.filter(t=>t.views>0).sort((a,b)=>b.views-a.views).slice(0,10));
+ if(mv.length)o+=`<h2>Mais assistidos${window.cnMaisBtn?cnMaisBtn():''}</h2><div class="sc${tvm?' tvl':''}">${mv.map((t,i)=>(tvm?cardW:card)(t).replace('<span class="pl2">▶</span>',`<span class="rk">${i+1}</span>`)).join('')}</div>`;
  for(const s of S.secs)if(s.enabled){const l=L.filter(t=>t.section==s.key);if(l.length)o+=`<h2>${esc(hd(s))}<a onclick="S.lim=36;go('list','${s.key}')">Ver todos ›</a></h2><div class="sc${tvm?' tvl':''}">${l.slice(0,12).map(tvm?cardW:card).join('')}</div>`}
  return o;
 }
@@ -2251,7 +2252,7 @@ function pLy(n){
  const rw=(t,a,c,m)=>a.length?`<h2>${esc(t)}${m||''}</h2>${sc(a,c)}`:'';
  const wd=t=>`<div class="cd w" onclick="play(${t.id})"><i>${im(bn(t),'M')}</i><b>${esc(t.name)}</b><small>${esc(t.genres||t.year||'')}</small></div>`;
  const ct=()=>{const c=last().map(x=>({t:T(x.t),e:S.E.find(e=>e.id==x.e)})).filter(x=>x.t);return c.length?`<h2>Continue assistindo</h2><div class="sc">${c.map(x=>`<div class="cd w" data-tid="${x.t.id}" onclick="play(${x.t.id}${x.e?','+x.e.id:''})"><i>${imBF(x.t)}</i><b>${esc(x.t.name)}</b><small>${x.e?'T'+x.e.season+' • E'+x.e.num:''}</small>${(p=>p?`<div class="pg"><u style="width:${Math.round(p*100)}%"></u></div>`:'')(prog()[x.t.id+'_'+(x.e?x.e.id:0)])}</div>`).join('')}</div>`:''};
- const nw=L.filter(isNew).slice(0,12),mv=L.filter(t=>t.views>0).sort((a,b)=>b.views-a.views).slice(0,10);
+ const nw=L.filter(isNew).slice(0,12),mv=(window.cnMais?cnMais(L):L.filter(t=>t.views>0).sort((a,b)=>b.views-a.views).slice(0,10));
  const secs=c=>S.secs.filter(s=>s.enabled).map(s=>rw(hd(s),L.filter(t=>t.section==s.key).slice(0,12),c,`<a onclick="S.lim=36;go('list','${s.key}')">Ver todos ›</a>`)).join('');
  const chips=`<div class="chips"><span class="chip">${esc(lab(h.section).toUpperCase())}</span>${h.genres?`<span class="chip">${esc(h.genres)}</span>`:''}</div>`;
  const b1=`<button class="btn" onclick="play(${h.id})">▶ Assistir</button>`,bw=`<button class="btn w" onclick="play(${h.id})">▶ Assistir</button>`;
@@ -2264,12 +2265,12 @@ function pLy(n){
  if(n==3)o=hero('',b1+bp)+`<div class="dots">${[1,2,3,4,5].map((x,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`+rw('Filmes em destaque',L.slice(0,12),card)+ct()+secs(card);
  if(n==4){const gs=[...new Set(L.flatMap(t=>(t.genres||'').split(/[,/]/).map(x=>x.trim()).filter(Boolean)))].slice(0,10),f=(S.gf||'').toLowerCase(),a=L.filter(t=>!f||(t.genres||'').toLowerCase().includes(f));
   o=`<h2>Todos os títulos</h2><div class="tabs">${['',...gs].map(g=>`<button class="${(S.gf||'')==g?'on':''}" onclick="S.gf='${esc(g).replace(/'/g,'')}';draw()">${g||'Todos'}</button>`).join('')}</div><div class="gr">${a.map(card).join('')||'<p class="mu">Nada por aqui.</p>'}</div>`}
- if(n==5)o=hero('',b1)+ct()+rw('Novidades',nw,wd)+rw('Mais assistidos',mv,wd)+secs(wd);
+ if(n==5)o=hero('',b1)+ct()+rw('Novidades',nw,wd)+rw('Mais assistidos',mv,wd,window.cnMaisBtn?cnMaisBtn():'')+secs(wd);
  if(n==6){const a=L.slice(0,6);o=`<div class="car">${a.map((t,i)=>`<div class="ci" onclick="play(${t.id})"><i>${im(t.cover||t.banner,'B',i<3)}</i><b>${esc(t.name)}</b></div>`).join('')}</div><div class="row" style="justify-content:center">${b1}</div><div class="dots">${a.map((x,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`+ct()+secs(card)}
  if(n==7)o=hero(syn,bw+bp)+rw('Mais como este',L.filter(t=>t.section==h.section&&t.id!=h.id).slice(0,12),wd)+ct()+secs(card);
- if(n==8)o=hero('',b1+bp)+rw('Lançamentos',nw.length?nw:L.slice(0,12),card,'<a onclick="go(\'search\')">Ver todos ›</a>')+ct()+rw('Mais assistidos',mv,card)+secs(card);
+ if(n==8)o=hero('',b1+bp)+rw('Lançamentos',nw.length?nw:L.slice(0,12),card,'<a onclick="go(\'search\')">Ver todos ›</a>')+ct()+rw('Mais assistidos',mv,card,window.cnMaisBtn?cnMaisBtn():'')+secs(card);
  if(n==9){const cb=t=>card(t).replace(/<i>[\s\S]*?<\/i>/,`<i>${im(t.cover||t.banner,'B')}</i>`);
-  const rk=mv.length?`<h2>Mais assistidos</h2><div class="sc">${mv.map((t,i)=>cb(t).replace('<span class="pl2">▶</span>',`<span class="rk">${i+1}</span>`)).join('')}</div>`:'';
+  const rk=mv.length?`<h2>Mais assistidos${window.cnMaisBtn?cnMaisBtn():''}</h2><div class="sc">${mv.map((t,i)=>cb(t).replace('<span class="pl2">▶</span>',`<span class="rk">${i+1}</span>`)).join('')}</div>`:'';
   o=hero(syn,b1+bp)+ct()+rw('Recém-adicionados',nw,cb)+rk+secs(cb)}
  return `<div class="L L${n}">${o}</div>`}
 const cfgOrg=()=>{const d=$('#ad'),bx=[...d.children].filter(e=>e.classList.contains('box'));bx.forEach((e,i)=>e.dataset.k=i);const o=(S.set.cfg_order||'').split(',').filter(x=>x!=='').map(Number),k=e=>{const j=o.indexOf(+e.dataset.k);return j<0?1e3+ +e.dataset.k:j};
@@ -4541,6 +4542,7 @@ window.cnBack=function(){
   /* telas por cima (lista de episódios, página da pessoa...): o voltar fecha elas primeiro, antes de mexer na aba de baixo */
   if(document.querySelector('#eplx,#pga,#mnw,#rlt')){if(window.cnVoltarFs)cnVoltarFs();else history.back();return true}
   const sx=document.getElementById('sairx');if(sx){sx.remove();return true}
+  const mx=document.getElementById('maised');if(mx){mx.remove();return true}
   const p=document.getElementById('cnpn');
   if(p&&p.classList.contains('open')){p.classList.remove('open');return true}
   if(S.ff){fkExit();return true}
@@ -6215,6 +6217,69 @@ html body .pw:not(.ff):not(:fullscreen) .epnv{display:none!important}
    return false
   }catch(e){return false}
  }
+})();
+</script>
+<style id="cn-capa">
+/* CAPA DE DESTAQUE (layout 9): a capa sobe até o teto do celular e os pontinhos descem junto com o fim da capa.
+   Ajuste fino: --cv-top = quanto a capa sobe (px) · --cv-bot = quanto os pontinhos descem (px) */
+:root{--cv-top:42px;--cv-bot:34px}
+html body .L9 .hcar{margin-top:calc(var(--cv-top)*-1)}
+html body .L9 .hero{height:calc(min(76vh,max(calc(var(--hh)*2.9),100vw)) + var(--cv-top) + var(--cv-bot))!important;min-height:calc(400px + var(--cv-top) + var(--cv-bot))!important;padding-top:calc(76px + var(--cv-top))!important}
+html body .L9 .hero:not(.hct>.hero){margin-top:calc(var(--cv-top)*-1)!important}
+</style>
+<script id="cn-mais">
+/* MAIS ASSISTIDOS: o admin escolhe títulos fixos (vão primeiro, na ordem que ele definir) e o resto das vagas
+   é preenchido pelos mais vistos de verdade. Sempre ficam pelo menos MIN vagas para os mais vistos reais. */
+(function(){
+ const N=10,MIN=3;
+ const lerFx=()=>{try{const a=JSON.parse(S.set.mais_fix||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
+ window.cnMais=function(L){
+  const por=new Map(L.map(t=>[t.id,t])),fx=lerFx(),pins=fx.map(id=>por.get(id)).filter(Boolean);
+  const ps=new Set(pins.map(t=>t.id)),real=L.filter(t=>t.views>0&&!ps.has(t.id)).sort((a,b)=>b.views-a.views);
+  const reserva=Math.min(MIN,real.length),fixos=pins.slice(0,N-reserva);
+  return fixos.concat(real.slice(0,N-fixos.length))};
+ window.cnMaisBtn=function(){return(typeof adm=='function'&&adm())?'<button class="mfx" onclick="cnMaisEd()">✏️ Editar</button>':''};
+ const st=document.createElement('style');
+ st.textContent='.mfx{margin-left:10px;vertical-align:middle;font-size:13px;font-weight:700;padding:5px 12px;border-radius:99em;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);color:#fff}'+
+ '#maised h3{margin:4px 0 6px;font-size:20px}#maised p{margin:0 0 12px;color:#aaa;font-size:13px;line-height:1.35}#maised b{display:block;margin:14px 0 6px}'+
+ '#maised .mr{display:flex;align-items:center;gap:6px;padding:8px 10px;margin-bottom:6px;border-radius:12px;background:#171717;border:1px solid #2a2a2a}'+
+ '#maised .mr span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#maised .mr em{color:#888;font-style:normal;width:22px}'+
+ '#maised .mr button,#maised .mb button{padding:7px 12px;border-radius:99em;border:1px solid #444;background:#222;color:#fff;font-weight:700}'+
+ '#maised .mb{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}#maised .mb .ok{background:#e10600;border-color:#e10600}'+
+ '#maised input{width:100%;box-sizing:border-box;font-size:16px;padding:10px 14px;border-radius:99em;border:1px solid #333;background:#141414;color:#fff;margin-bottom:8px}';
+ document.head.appendChild(st);
+ window.cnMaisEd=function(){
+  if(typeof adm!='function'||!adm())return;
+  if(document.getElementById('maised'))return;
+  let fx=lerFx().filter(id=>T(id));
+  const d=document.createElement('div');d.id='maised';
+  d.style.cssText='position:fixed;inset:0;z-index:2147483400;background:#0e0e0e;color:#fff;overflow:auto;padding:calc(12px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom));box-sizing:border-box';
+  d.innerHTML='<h3>Mais assistidos</h3><p>Os títulos fixos aparecem primeiro, na ordem abaixo. O resto das vagas é preenchido pelos mais vistos de verdade. Sempre ficam pelo menos '+MIN+' vagas para eles, então se muita gente assistir um título, ele aparece.</p>'+
+  '<b>Fixos (até '+N+')</b><div id="mx_f"></div><b>Adicionar título</b><input id="mx_q" placeholder="Buscar título..." autocomplete="off"><div id="mx_r"></div>'+
+  '<div class="mb"><button class="ok" id="mx_s">Salvar</button><button id="mx_c">Cancelar</button><button id="mx_z">Tirar todos os fixos</button></div>';
+  document.body.appendChild(d);
+  const q=s=>d.querySelector(s),nome=id=>{const t=T(id);return t?t.name:'?'};
+  function rd(){
+   q('#mx_f').innerHTML=fx.length?fx.map((id,i)=>'<div class="mr"><em>'+(i+1)+'</em><span>'+esc(nome(id))+'</span><button data-a="u" data-i="'+i+'">▲</button><button data-a="d" data-i="'+i+'">▼</button><button data-a="x" data-i="'+i+'">✕</button></div>').join(''):'<p>Nenhum fixo: a seção mostra só os mais vistos de verdade.</p>';
+   const f=(q('#mx_q').value||'').trim().toLowerCase();
+   const r=S.T.filter(t=>!fx.includes(t.id)&&(!f||String(t.name).toLowerCase().includes(f))).slice(0,30);
+   q('#mx_r').innerHTML=fx.length>=N?'<p>Limite de '+N+' fixos. Tire um para adicionar outro.</p>':r.map(t=>'<div class="mr"><span>'+esc(t.name)+'</span><button data-a="a" data-id="'+t.id+'">+ Adicionar</button></div>').join('')||'<p>Nenhum título encontrado.</p>'}
+  d.addEventListener('click',e=>{
+   const b=e.target.closest('button[data-a]');if(!b)return;
+   const a=b.dataset.a,i=+b.dataset.i;
+   if(a=='u'&&i>0)[fx[i-1],fx[i]]=[fx[i],fx[i-1]];
+   else if(a=='d'&&i<fx.length-1)[fx[i+1],fx[i]]=[fx[i],fx[i+1]];
+   else if(a=='x')fx.splice(i,1);
+   else if(a=='a'&&fx.length<N){const id=+b.dataset.id;if(!fx.includes(id))fx.push(id)}
+   rd()});
+  q('#mx_q').addEventListener('input',rd);
+  q('#mx_z').onclick=()=>{fx=[];rd()};
+  q('#mx_c').onclick=()=>d.remove();
+  q('#mx_s').onclick=async()=>{
+   const v=JSON.stringify(fx),{error}=await sb.from('settings').upsert([{key:'mais_fix',value:v}]);
+   if(error)return alert('Não consegui salvar: '+error.message);
+   S.set.mais_fix=v;d.remove();draw()};
+  rd()};
 })();
 </script>
 </body></html>
