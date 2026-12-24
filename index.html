@@ -1908,7 +1908,7 @@ async function svWB(){
  if(!ls.length){m.textContent='Cole pelo menos um link.';return}
  const bad=ls.filter(x=>!/^https?:\/\//i.test(x));if(bad.length){m.textContent='Esta linha não parece um link: '+bad[0].slice(0,40);return}
  const sn=+g('season')||1,n0=+g('ep')||1;
- let it=cnPlan(ls,sn,n0);if(it&&d.tid){it=urlSkip(it,d.tid);if(!it.length){m.textContent='Todos os links já existiam no título.';return}}if(!it||!await cnDup(d.tid,it)||!await cnAskPlan(it))return;
+ let it=await cnPlanA(ls,sn,n0);if(it&&d.tid){it=urlSkip(it,d.tid);if(!it.length){m.textContent='Todos os links já existiam no título.';return}}if(!it||!await cnDup(d.tid,it)||!await cnAskPlan(it))return;
  m.textContent='Salvando…';
  try{let tid=d.tid;
   if(!tid){const name=g('name');if(!name){m.textContent='Informe o nome.';return}
@@ -1996,8 +1996,8 @@ async function svM(){
  if(!ls.length)return alert('Cole pelo menos um link.');
  const bad=ls.filter(x=>!/^https?:\/\//i.test(x));if(bad.length)return alert('Estas linhas não parecem um link (precisa começar com http):\n\n'+bad.slice(0,3).join('\n'));
  const sn=+$('#m_s').value||1,n0=+$('#m_n').value||1;
- {const fo=+($('#m_f')||{}).value||1;if(fo>1){let i2=cnPlan(ls,sn,n0);if(!i2||!i2.length)return alert('Não consegui separar os episódios.');i2=urlSkip(i2,S.et);if(!i2.length)return;return fonteSaveMany(i2,fo)}}
- let it=cnPlan(ls,sn,n0);if(it){it=urlSkip(it,S.et);if(!it.length)return}const au=($('#m_au')||{}).value||'';window.CN_AU=au||null;const dk=it&&await cnDup(S.et,it);window.CN_AU=null;if(!it||!dk||!await cnAskPlan(it))return;
+ {const fo=+($('#m_f')||{}).value||1;if(fo>1){let i2=await cnPlanA(ls,sn,n0);if(!i2||!i2.length)return alert('Não consegui separar os episódios.');i2=urlSkip(i2,S.et);if(!i2.length)return;return fonteSaveMany(i2,fo)}}
+ let it=await cnPlanA(ls,sn,n0);if(it){it=urlSkip(it,S.et);if(!it.length)return}const au=($('#m_au')||{}).value||'';window.CN_AU=au||null;const dk=it&&await cnDup(S.et,it);window.CN_AU=null;if(!it||!dk||!await cnAskPlan(it))return;
  if(ok(await cnSave(S.et,it,au))){await load();ad();alert(it.length+' episódio(s) adicionados!')}
 }
 async function svL(){const u=$('#l_u').value.trim();if(!u)return alert('Informe o link.');{const dx=urlDup(S.et,u);if(dx)return alert('Este link já existia no título ('+dx+'). Não foi adicionado.')}if(+($('#l_f')||{}).value>1)return fonteSave(1);if(ok(await sb.from('links').insert({title_id:S.et,label:$('#l_l').value.trim()||null,url:u}))){await load();ad()}}
@@ -3756,7 +3756,7 @@ async function pcPick(mt,id,po,bd){if(po)pcSet('c',po);if(bd)pcSet('b',bd);const
  catch(e){g.innerHTML='<div class="mu">'+esc(e.message||'Erro ao carregar imagens.')+'</div>'}}
 async function pAdmT(tid){if(!admV())return;const o={section:$('#pa_sec').value,audio:$('#pa_aud').value||null};if(ok(await sb.from('titles').update(o).eq('id',tid))){await load();alert('Tipo e áudio salvos.');const c=S.cur;play(tid,c&&c.e?c.e.id:0)}}
 async function pAdmEp(id){if(!admV())return;const u=$('#pe_u'+id).value.trim(),n=$('#pe_n'+id).value.trim()||null;if(!/^https?:\/\//i.test(u))return alert('O link precisa começar com http.');if(ok(await sb.from('episodes').update({url:u,name:n}).eq('id',id))){const x=S.E.find(z=>z.id==id);if(x){x.url=u;x.name=n}alert('Episódio salvo.')}}
-async function pAdmBulk(tid){if(!admV())return;if(($('#pb_modo')||{}).value=='f')return fnBulk(tid);const ls=$('#pb_u').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!ls.length)return alert('Cole pelo menos um link.');const bad=ls.filter(x=>!/^https?:\/\//i.test(x));if(bad.length)return alert('Estas linhas não parecem um link (precisa começar com http):\n\n'+bad.slice(0,3).join('\n'));const sn=+$('#pb_s').value||1,n0=+$('#pb_n').value||1;const it=cnPlan(ls,sn,n0),au=($('#pb_au')||{}).value||'';window.CN_AU=au||null;const dk=it&&await cnDup(tid,it);window.CN_AU=null;if(!it||!dk||!await cnAskPlan(it))return;if(ok(await cnSave(tid,it,au))){await load();alert(ls.length+' episódio(s) adicionados!');const c=S.cur;play(tid,c&&c.e?c.e.id:0)}}
+async function pAdmBulk(tid){if(!admV())return;if(($('#pb_modo')||{}).value=='f')return fnBulk(tid);const ls=$('#pb_u').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!ls.length)return alert('Cole pelo menos um link.');const bad=ls.filter(x=>!/^https?:\/\//i.test(x));if(bad.length)return alert('Estas linhas não parecem um link (precisa começar com http):\n\n'+bad.slice(0,3).join('\n'));const sn=+$('#pb_s').value||1,n0=+$('#pb_n').value||1;const it=await cnPlanA(ls,sn,n0),au=($('#pb_au')||{}).value||'';window.CN_AU=au||null;const dk=it&&await cnDup(tid,it);window.CN_AU=null;if(!it||!dk||!await cnAskPlan(it))return;if(ok(await cnSave(tid,it,au))){await load();alert(ls.length+' episódio(s) adicionados!');const c=S.cur;play(tid,c&&c.e?c.e.id:0)}}
 const fnBd=x=>{const n=(x.alts||[]).length;if(x.syn)return `<sup class="fb">só F2${n?'+F3':''}</sup>`;return n?`<sup class="fb">F2${n>1?'+F3':''}</sup>`:''};
 const fnSum=l=>{const a=(x)=>(x.alts||[]).length,f2=l.filter(x=>x.syn||a(x)>=1).length,f3=l.filter(x=>x.syn?a(x)>=1:a(x)>=2).length,so=l.filter(x=>x.syn).length;return `<div class="mu" style="padding:0 2px 6px">Fonte 2: ${f2} de ${l.length} · Fonte 3: ${f3} de ${l.length}${so?' · '+so+' só na Fonte 2':''}. Marcas F2/F3 nos botões abaixo.</div>`};
 const epGrpH=l=>{if(!l.length)return'';const g={};l.forEach(x=>(g[x.season]=g[x.season]||[]).push(x));const ks=Object.keys(g).map(Number).sort((a,b)=>a-b);return `<div id="epw"><div class="row" style="justify-content:space-between;align-items:center;padding:4px 2px"><b>${l.length} episódios</b><button class="btn o s" onclick="const w=document.getElementById('epw');w.classList.toggle('eall');this.textContent=w.classList.contains('eall')?'▲ Ocultar opções':'▼ Mostrar tudo'">▼ Mostrar tudo</button></div>${fnSum(l)}<div class="row" style="padding:0 2px 6px"><button class="btn s" id="epmb" onclick="epmFetch(${l[0].title_id})">🔍 Buscar imagens e descrições</button></div>`+ks.map(s=>{const a=g[s].sort((p,q)=>p.num-q.num);return `<div class="sgh row" style="justify-content:space-between;align-items:center;gap:8px"><span>Temporada ${s}</span><button class="btn o s dg" onclick="dTemp(${l[0].title_id},${s})">🗑 Excluir temporada</button></div><div>${a.map(x=>`<button class="ech" onclick="eTg(${x.id},this)">T${x.season} • E${x.num}${fnBd(x)}</button>`).join('')}</div>${a.map(x=>`<div class="epp" id="ep_${x.id}">${epAdmH(x)}</div>`).join('')}`}).join('')+`</div>`};
@@ -4774,7 +4774,7 @@ function cnEpCode(u){let f=String(u).split(/[?#]/)[0].split('/').pop();try{f=dec
 const cnStem=u=>{let f=String(u).split(/[?#]/)[0].split('/').pop();try{f=decodeURIComponent(f)}catch(e){}return f.replace(/\.(ia\.)?(mp4|mkv|m3u8|webm|avi)$/i,'').replace(/\(\d+\)\s*$/,'').trim().toLowerCase()};
 /* mesmo código (ex.: T1 E6 pt1 e pt2) mas arquivos diferentes: numera em sequência; mesmo arquivo repetido continua dando erro */
 function cnSeq(it){for(let i=1;i<it.length;i++){const a=it[i-1],b=it[i];if(a.s==b.s&&b.n<=a.n)b.n=cnStem(a.u)==cnStem(b.u)?a.n:a.n+1}}
-function cnPlan(ls,sn,n0){const c=ls.map(cnEpCode),auto=c.some(Boolean),sem=ls.filter((u,i)=>!c[i]);
+function cnPlan(ls,sn,n0,ov){const c=ls.map((u,i)=>cnEpCode(u)||(ov&&ov[i])||null),auto=c.some(Boolean),sem=ls.filter((u,i)=>!c[i]);
  if(auto&&sem.length){alert('Estes links não têm temporada/episódio no nome (ex.: S02E03 ou 2x03):\n\n'+sem.slice(0,3).join('\n')+'\n\nEnvie esses separados.');return null}
  const it=ls.map((u,i)=>auto?{s:c[i].s,n:c[i].n,u}:{s:sn,n:n0+i,u}).sort((a,b)=>a.s-b.s||a.n-b.n);
  cnSeq(it);const rep=it.find((x,i)=>i&&x.s==it[i-1].s&&x.n==it[i-1].n);
@@ -6280,6 +6280,57 @@ html body .L9 .hero:not(.hct>.hero){margin-top:calc(var(--cv-top)*-1)!important}
    if(error)return alert('Não consegui salvar: '+error.message);
    S.set.mais_fix=v;d.remove();draw()};
   rd()};
+})();
+</script>
+<script id="fix-numeracao">
+(function(){
+var st=document.createElement('style');st.textContent='#cnask .cnl{max-height:46vh;overflow:auto;margin:2px 0 10px}#cnask .cnrow{display:flex;align-items:center;gap:6px;margin:6px 0;color:#fff;font-size:12px}#cnask .cnrow .f{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}#cnask .cnrow label,#cnask .cnbig label{display:flex;align-items:center;gap:5px;font-weight:700;color:#fff}#cnask .cnrow input,#cnask .cnbig input{width:56px;padding:7px 4px;text-align:center;margin:0;border-radius:10px;background:#1c0a0a;color:#fff;border:1px solid rgba(255,26,15,.5);font:600 14px system-ui}#cnask .cnr.v{flex-direction:column}#cnask .cnr.v .btn{width:100%}#cnask .cnbig{display:flex;gap:14px;justify-content:center;margin:4px 0 10px}';
+document.head.appendChild(st);
+function nm(u){var f=String(u).split(/[?#]/)[0].split('/').pop();try{f=decodeURIComponent(f)}catch(e){}return f}
+function btn(t,o,fn){var b=document.createElement('button');b.className='btn'+(o?' o':'');b.textContent=t;b.onclick=fn;return b}
+function num(v){var d=document.createElement('input');d.type='number';d.min=1;d.value=v;d.inputMode='numeric';return d}
+function lab(t,i){var l=document.createElement('label');l.appendChild(document.createTextNode(t));l.appendChild(i);return l}
+function pick(ls,c,sn,n0){return new Promise(function(res){
+ var idx=[];c.forEach(function(x,i){if(!x)idx.push(i)});
+ var old=document.getElementById('cnask');if(old)old.remove();
+ var d=document.createElement('div');d.id='cnask';var b=document.createElement('div');b.className='cnb';d.appendChild(b);document.body.appendChild(d);
+ function done(v){d.remove();res(v)}
+ function msg(t){var m=document.createElement('div');m.className='cnm';m.textContent=t;b.appendChild(m);return m}
+ function home(){b.innerHTML='';
+  msg('Estes links não têm temporada/episódio no nome (ex.: S02E03 ou 2x03):\n\n'+idx.slice(0,3).map(function(i){return nm(ls[i])}).join('\n')+(idx.length>3?'\n… e mais '+(idx.length-3):'')+'\n\nO que você quer fazer?');
+  var r=document.createElement('div');r.className='cnr v';
+  r.appendChild(btn('1 · Escolher a numeração dos links',0,choose));
+  r.appendChild(btn('2 · Forçar entrada de todos os links',0,force));
+  r.appendChild(btn('Cancelar',1,function(){done(null)}));
+  b.appendChild(r)}
+ function choose(){b.innerHTML='';msg('Escolha a temporada (T) e o episódio (E) de cada link:');
+  var l=document.createElement('div');l.className='cnl';var ins=[];
+  idx.forEach(function(i,k){var row=document.createElement('div');row.className='cnrow';
+   var f=document.createElement('span');f.className='f';f.textContent=nm(ls[i]);
+   var t=num(sn),e=num(n0+k);row.appendChild(f);row.appendChild(lab('T',t));row.appendChild(lab('E',e));l.appendChild(row);ins.push([t,e])});
+  b.appendChild(l);
+  var m=document.createElement('div');m.className='cnm';m.style.color='#ff9a92';m.style.padding='0 2px 8px';b.appendChild(m);
+  var r=document.createElement('div');r.className='cnr';
+  r.appendChild(btn('Voltar',1,home));
+  r.appendChild(btn('Confirmar',0,function(){var ov=[];for(var k=0;k<idx.length;k++){var T=parseInt(ins[k][0].value,10),E=parseInt(ins[k][1].value,10);if(!(T>=1&&E>=1)){m.textContent='Preencha temporada e episódio (números a partir de 1) em todos os links.';return}ov[idx[k]]={s:T,n:E}}done(ov)}));
+  b.appendChild(r)}
+ function force(){b.innerHTML='';var N=idx.length;
+  msg('Forçar entrada de '+N+' link(s) sem numeração.\n\nEles entram em ordem, um episódio depois do outro, a partir de:');
+  var w=document.createElement('div');w.className='cnbig';var t=num(sn),e=num(n0);w.appendChild(lab('Temporada',t));w.appendChild(lab('Episódio',e));b.appendChild(w);
+  var pv=document.createElement('div');pv.className='cnm';pv.style.fontSize='13px';pv.style.opacity='.85';b.appendChild(pv);
+  function up(){var T=parseInt(t.value,10),E=parseInt(e.value,10);pv.textContent=(T>=1&&E>=1)?'Vai de T'+T+' • E'+E+' até T'+T+' • E'+(E+N-1)+'.':''}
+  t.oninput=e.oninput=up;up();
+  var r=document.createElement('div');r.className='cnr';
+  r.appendChild(btn('Voltar',1,home));
+  r.appendChild(btn('Forçar entrada',0,function(){var T=parseInt(t.value,10),E=parseInt(e.value,10);if(!(T>=1&&E>=1)){pv.textContent='Informe a temporada e o episódio (a partir de 1).';return}var ov=[];idx.forEach(function(i,k){ov[i]={s:T,n:E+k}});done(ov)}));
+  b.appendChild(r)}
+ home()})}
+window.cnPlanA=async function(ls,sn,n0){
+ var c=ls.map(cnEpCode),mixed=c.some(Boolean)&&c.some(function(x){return !x});
+ if(!mixed)return cnPlan(ls,sn,n0);
+ var ov=await pick(ls,c,sn,n0);if(!ov)return null;
+ var seen={};for(var i=0;i<ls.length;i++){var x=c[i]||ov[i],k=x.s+'x'+x.n;if(seen[k]!==undefined&&(!c[i]||!c[seen[k]])){alert('O episódio T'+x.s+' • E'+x.n+' ficou repetido (já existe outro link com essa numeração). Escolha outra numeração.');return null}seen[k]=i}
+ return cnPlan(ls,sn,n0,ov)};
 })();
 </script>
 </body></html>
