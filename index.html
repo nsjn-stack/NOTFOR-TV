@@ -4129,11 +4129,14 @@ const SEL='a[href],button,input:not([type=hidden]),select,textarea,summary,[oncl
 const vis=el=>{if(el.disabled)return 0;const r=el.getBoundingClientRect();if(r.width<10||r.height<10)return 0;const c=getComputedStyle(el);return c.visibility!='hidden'&&c.display!='none'&&c.pointerEvents!='none'};
 const cands=()=>{const ov=document.querySelector('.cndev')||document.getElementById('tvt')||document.getElementById('eplx'),root=ov||document;
  return [...root.querySelectorAll(SEL)].filter(el=>!el.closest('#sp,.cnpad')&&el.tagName!='IFRAME'&&vis(el)&&(el.matches('.cd,#pw')||!el.querySelector(SEL)))};
-const setF=(el,smooth)=>{if(cur&&cur!==el)cur.classList.remove('tvf');cur=el;el.classList.add('tvf');try{if(el.dataset&&el.dataset.tid&&window.cnHero)cnHero(el.dataset.tid)}catch(x){}try{el.scrollIntoView({block:(typeof S!='undefined'&&S.tab=='home'&&document.getElementById('tvh'))?'nearest':'center',inline:'center',behavior:smooth?'smooth':'auto'})}catch(e){}};
+let ult=null;const fk=e=>e.dataset.tid?'t'+e.dataset.tid:e.tagName+'|'+(e.id||(e.textContent||'').trim()||e.getAttribute('aria-label')||''),tabK=()=>typeof S!='undefined'?S.tab:'';
+const setF=(el,smooth)=>{if(cur&&cur!==el)cur.classList.remove('tvf');cur=el;ult={tab:tabK(),k:fk(el)};el.classList.add('tvf');try{if(el.dataset&&el.dataset.tid&&window.cnHero)cnHero(el.dataset.tid)}catch(x){}try{el.scrollIntoView({block:(typeof S!='undefined'&&S.tab=='home'&&document.getElementById('tvh'))?'nearest':'center',inline:'center',behavior:smooth?'smooth':'auto'})}catch(e){}};
 function seat(){if(!isTV()||document.getElementById('tvt'))return;const ov=document.querySelector('.cndev');
  if(cur&&document.contains(cur)&&vis(cur)&&(!ov||ov.contains(cur)))return;
  const L=cands();if(!L.length)return;
  let t=null;
+ if(!ov&&ult&&ult.tab===tabK())t=L.find(e=>fk(e)===ult.k);
+ if(t)return setF(t,false);
  if(ov)t=ov.querySelector('[data-d="'+(/SmartTV|Android TV|AFTT|AFTM|Tizen|Web0S|BRAVIA|CrKey|Fire TV/i.test(navigator.userAgent)?'tv':'phone')+'"]');
  else if(typeof S!='undefined'&&S.tab=='play')t=L.find(e=>e.id=='pw');
  if(!t)t=L.find(e=>e.matches('.cd')&&e.getBoundingClientRect().top>=0&&e.getBoundingClientRect().top<innerHeight);
@@ -6552,7 +6555,21 @@ html.tv #tvt{position:fixed;inset:0;z-index:9000;overflow-y:auto;background:#000
 html.tv nav.tvnav::before{content:'';flex:none;height:calc(48px*var(--tvs,1));width:calc(60px*var(--tvs,1));background:var(--cnlogo) center/contain no-repeat;margin-bottom:auto}
 html.tv nav.tvnav:has(button.tvf){width:calc(250px*var(--tvs,1));align-items:flex-start;padding-left:18px;background:#000;box-shadow:0 0 0 100vmax rgba(0,0,0,.6);z-index:50}
 html.tv nav.tvnav:has(button.tvf) button{display:flex;gap:16px;width:90%;justify-content:flex-start;font-size:calc(17px*var(--tvs,1))}
-html.tv nav.tvnav:has(button.tvf) button::before{display:none}`;
+html.tv nav.tvnav:has(button.tvf) button::before{display:none}
+html.tv{--cnh:100vh}html.tv.cnrot{--cnh:100vw}
+html.tv nav.tvnav{height:var(--cnh);bottom:auto;box-sizing:border-box;padding-top:8px;padding-bottom:8px;gap:0;overflow:hidden}
+html.tv nav.tvnav button{clip-path:none!important;margin:0!important;padding:0!important;min-height:0!important;height:calc(var(--cnh) / 11)!important;background:transparent!important;border:0!important;border-radius:8px!important}
+html.tv nav.tvnav button:not(.tvf)::before{display:none!important}
+html.tv nav.tvnav button .ic{height:60%!important}
+html.tv nav.tvnav::before{height:calc(var(--cnh) / 9);margin:0 0 auto}
+html.tv nav.tvnav::after{content:'';margin-top:auto}
+html.tv nav.tvnav:has(button.tvf) button{padding:0 12px!important;align-items:center;white-space:nowrap}
+html.tv nav.tvnav:has(button.tvf) button.tvf{background:#fff!important;color:#000!important;outline:0!important;box-shadow:none!important}
+html.tv.cnrot #tvt{right:auto;bottom:auto;width:100vh;height:100vw}
+html.tv #tvt{padding:20px 5% 40px}
+html.tv #tvt .bg{height:var(--cnh)}
+html.tv #tvt h1{margin:16px 0 8px}
+html.tv #tvt .ac{margin-bottom:24px}`;
 document.head.appendChild(st);
 try{document.documentElement.style.setProperty('--cnlogo',`url("${LOGO}")`)}catch(x){}
 let v=null,stack=[];
