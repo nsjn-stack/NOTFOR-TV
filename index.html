@@ -895,13 +895,18 @@ html body #eplx .top{margin:0 -10px;padding-top:6px}
 html body #eplx .top>button.ib.bkx:first-child,html body #eplx .top .ib.bkx{visibility:visible!important;opacity:1!important;display:grid!important;place-items:center;position:absolute!important;left:10px;top:50%;transform:translateY(-50%);z-index:6;width:54px;height:54px;border:1px solid #3a1212;background:rgba(0,0,0,.55);color:#fff}
 html body #eplx .h{margin-top:4px}
 #spv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
-#sp:not(.semv) .w,#sp.semv video{display:none}
-</style></head><body><div id="sp"><video id="spv" src="notfor-entrada-sem-som.mp4" autoplay muted playsinline preload="auto" aria-hidden="true"></video><div class="w"><div class="r"></div><img src="icon-512.png?v=80" alt=""></div></div><script>(function(){var e=document.getElementById("sp"),v=document.getElementById("spv");
+#sp:not(.semv) .w,#sp.semv video,#sp.semv .esp{display:none}
+#spv{opacity:0}#sp.toca #spv{opacity:1}#sp.toca .esp{visibility:hidden}
+#sp .esp{position:absolute;display:grid;justify-items:center;gap:22px;color:#fff;font:800 15vw/1 "Oswald","Roboto Condensed",sans-serif}
+#sp .esp i{width:26px;height:26px;border-radius:50%;border:3px solid rgba(225,6,0,.2);border-top-color:#E10600;animation:spn 1s linear infinite}
+</style></head><body><div id="sp"><div class="esp"><b>NOTFOR</b><i></i></div><video id="spv" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" src="notfor-entrada-sem-som.mp4" autoplay muted playsinline preload="auto" aria-hidden="true"></video><div class="w"><div class="r"></div><img src="icon-512.png?v=80" alt=""></div></div><script>(function(){var e=document.getElementById("sp"),v=document.getElementById("spv");
 window.cnIntro=new Promise(function(ok){
- function falhou(){e.classList.add("semv");ok()}
- v.addEventListener("ended",ok);v.addEventListener("error",falhou);v.muted=true;
- var p=v.play();if(p)p.catch(falhou);
- setTimeout(ok,7000)})})()</script><div id="app"></div>
+ var t=setTimeout(falhou,6000);
+ function falhou(){clearTimeout(t);v.pause();e.classList.add("semv");e.classList.remove("toca");ok()}
+ function fim(){clearTimeout(t);e.classList.remove("toca");e.classList.add("fim");ok()}
+ v.addEventListener("playing",function(){clearTimeout(t);e.classList.add("toca");t=setTimeout(fim,7000)},{once:true});
+ v.addEventListener("ended",fim);v.addEventListener("error",falhou);v.muted=true;
+ var p=v.play();if(p)p.catch(falhou)})})()</script><div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
