@@ -894,19 +894,22 @@ html body #pga{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 html body #eplx .top{margin:0 -10px;padding-top:6px}
 html body #eplx .top>button.ib.bkx:first-child,html body #eplx .top .ib.bkx{visibility:visible!important;opacity:1!important;display:grid!important;place-items:center;position:absolute!important;left:10px;top:50%;transform:translateY(-50%);z-index:6;width:54px;height:54px;border:1px solid #3a1212;background:rgba(0,0,0,.55);color:#fff}
 html body #eplx .h{margin-top:4px}
-#spv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
-#sp:not(.semv) .w,#sp.semv video,#sp.semv .esp{display:none}
-#spv{opacity:0}#sp.toca #spv{opacity:1}#sp.toca .esp{visibility:hidden}
-#sp .esp{position:absolute;display:grid;justify-items:center;gap:22px;color:#fff;font:800 15vw/1 "Oswald","Roboto Condensed",sans-serif}
-#sp .esp i{width:26px;height:26px;border-radius:50%;border:3px solid rgba(225,6,0,.2);border-top-color:#E10600;animation:spn 1s linear infinite}
-</style></head><body><div id="sp"><div class="esp"><b>NOTFOR</b><i></i></div><video id="spv" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" src="notfor-entrada-sem-som.mp4" autoplay muted playsinline preload="auto" aria-hidden="true"></video><div class="w"><div class="r"></div><img src="icon-512.png?v=80" alt=""></div></div><script>(function(){var e=document.getElementById("sp"),v=document.getElementById("spv");
-window.cnIntro=new Promise(function(ok){
- var t=setTimeout(falhou,6000);
- function falhou(){clearTimeout(t);v.pause();e.classList.add("semv");e.classList.remove("toca");ok()}
- function fim(){clearTimeout(t);e.classList.remove("toca");e.classList.add("fim");ok()}
- v.addEventListener("playing",function(){clearTimeout(t);e.classList.add("toca");t=setTimeout(fim,7000)},{once:true});
- v.addEventListener("ended",fim);v.addEventListener("error",falhou);v.muted=true;
- var p=v.play();if(p)p.catch(falhou)})})()</script><div id="app"></div>
+#sp{--w:min(63vw,62vh,520px);overflow:hidden}
+#sp .esp{position:relative;width:var(--w);aspect-ratio:446/210}
+#sp .esp svg{display:block;width:100%;height:100%;overflow:visible;clip-path:inset(-30% 100% -30% -30%);animation:spRev .79s .855s linear forwards,spGlow 1.4s 1.65s ease-out forwards}
+#sp .fx{position:absolute;top:50%;left:0;width:0;height:0;opacity:0;animation:spBeam 1.5s .5s linear both}
+#sp .fx:before,#sp .fx:after{content:"";position:absolute;transform:translate(-50%,-50%);border-radius:50%}
+#sp .fx:before{width:calc(var(--w)*.34);height:calc(var(--w)*1.3);background:radial-gradient(closest-side,#ff1420,rgba(255,10,25,.6) 30%,rgba(200,0,15,.2) 65%,transparent)}
+#sp .fx:after{width:calc(var(--w)*1.7);height:calc(var(--w)*.05);background:radial-gradient(closest-side,#ff2a30,rgba(230,0,20,.7) 35%,transparent)}
+#sp .ln{position:absolute;top:50%;left:-30%;width:90%;height:3px;margin-top:-1.5px;background:linear-gradient(90deg,transparent,#e8101c,transparent);opacity:0;animation:spLn .7s .15s ease-out}
+#sp .esp i{position:absolute;left:50%;top:calc(50% + var(--w)*.525);width:calc(var(--w)*.11);aspect-ratio:1;margin:calc(var(--w)*-.055);border-radius:50%;background:conic-gradient(transparent 10%,#5a0006 40%,#ff1220);-webkit-mask:radial-gradient(closest-side,transparent 80%,#000 83%,#000 98%,transparent);mask:radial-gradient(closest-side,transparent 80%,#000 83%,#000 98%,transparent);opacity:0;animation:spn .9s linear infinite,spIn .4s 2.3s forwards}
+@keyframes spRev{to{clip-path:inset(-30% -30% -30% -30%)}}
+@keyframes spBeam{0%{transform:translateX(calc(var(--w)*-.45));opacity:0}12%,88%{opacity:1}100%{transform:translateX(calc(var(--w)*1.45));opacity:0}}
+@keyframes spLn{40%{opacity:1}}
+@keyframes spGlow{0%{filter:drop-shadow(0 0 0 rgba(255,0,20,0))}30%{filter:drop-shadow(0 0 14px rgba(255,0,25,.95)) drop-shadow(0 0 34px rgba(255,0,25,.6))}100%{filter:drop-shadow(0 0 22px rgba(200,0,15,.4))}}
+@keyframes spIn{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#sp .esp svg{animation:none;clip-path:none}#sp .fx,#sp .ln{display:none}}
+</style></head><body><div id="sp"><div class="esp" role="img" aria-label="NOTFOR"><span class="ln"></span><svg viewBox="0 0 446 210" aria-hidden="true"><linearGradient id="spg" x1="0" y1="0" x2="0" y2="1"><stop offset=".3" stop-color="#fff"/><stop offset="1" stop-color="#c6c6c6"/></linearGradient><path fill="url(#spg)" fill-rule="evenodd" d="M0 0H22L47 120V0H69V210H47L22 90V210H0ZM105 0h14q28 0 28 28v154q0 28-28 28h-14q-28 0-28-28V28q0-28 28-28ZM112 22q-13 0-13 13v140q0 13 13 13t13-13V35q0-13-13-13ZM151 0H228V22H201V210H178V22H151ZM231 0H289V22H253V92H285V114H253V210H231ZM326 0h14q28 0 28 28v154q0 28-28 28h-14q-28 0-28-28V28q0-28 28-28ZM333 22q-13 0-13 13v140q0 13 13 13t13-13V35q0-13-13-13ZM374 0H418Q444 0 444 28V82Q444 104 428 110Q442 118 442 140L446 210H423L420 138Q419 118 404 118H396V210H374ZM396 22V96H411Q422 96 422 84V34Q422 22 411 22Z"/></svg><span class="fx"></span><i></i></div></div><script>window.cnIntro=new Promise(function(ok){setTimeout(ok,3200)})</script><div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -925,7 +928,7 @@ const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   tp=n;clearTimeout(tm);tm=setTimeout(()=>{pm(S.sk&&S.sk.run?'pause':'play')},330)},true);
 })();
 
-const LG=[],LA=()=>'logo-topo.png?v=78';$('#sp img').src='icon-512.png?v=80';
+const LG=[],LA=()=>'logo-topo.png?v=78';
 const bgU=u=>{let x=gd(String(u||'').trim());if(!x)return '';x=x.replace(/=w\d+$/,'=w1600');return 'url("'+x.replace(/["\\\n\r]/g,'')+'")'};
 function applyBg(){const r=document.documentElement.style,k=temaPreto(),h=k?'':bgU(S.set.bg_home),p=k?'':bgU(S.set.bg_play);h?r.setProperty('--bgh',h):r.removeProperty('--bgh');p?r.setProperty('--bgp',p):r.removeProperty('--bgp')}
 function applyLogo(){applyBg();localStorage.cn_lsp=S.set.logo_sp||'';const l=document.querySelector('link[rel=icon]');if(l)l.href='icon-192.png?v=80'}
