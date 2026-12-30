@@ -894,7 +894,14 @@ html body #pga{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 html body #eplx .top{margin:0 -10px;padding-top:6px}
 html body #eplx .top>button.ib.bkx:first-child,html body #eplx .top .ib.bkx{visibility:visible!important;opacity:1!important;display:grid!important;place-items:center;position:absolute!important;left:10px;top:50%;transform:translateY(-50%);z-index:6;width:54px;height:54px;border:1px solid #3a1212;background:rgba(0,0,0,.55);color:#fff}
 html body #eplx .h{margin-top:4px}
-</style></head><body><div id="sp"><div class="w"><div class="r"></div><img src="icon-512.png?v=80" alt=""></div></div><script>setTimeout(function(){var e=document.getElementById("sp");if(e&&!e.querySelector(".spn")){var d=document.createElement("div");d.className="spn";d.innerHTML="<b>NOTFOR</b><small>Carregando…</small>";e.appendChild(d)}},2500)</script><div id="app"></div>
+#spv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#sp:not(.semv) .w,#sp.semv video{display:none}
+</style></head><body><div id="sp"><video id="spv" src="notfor-entrada-sem-som.mp4" autoplay muted playsinline preload="auto" aria-hidden="true"></video><div class="w"><div class="r"></div><img src="icon-512.png?v=80" alt=""></div></div><script>(function(){var e=document.getElementById("sp"),v=document.getElementById("spv");
+window.cnIntro=new Promise(function(ok){
+ function falhou(){e.classList.add("semv");ok()}
+ v.addEventListener("ended",ok);v.addEventListener("error",falhou);v.muted=true;
+ var p=v.play();if(p)p.catch(falhou);
+ setTimeout(ok,7000)})})()</script><div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -938,7 +945,7 @@ const ig=u=>/^http/.test(u)?u:'https://instagram.com/'+u.replace('@',''),wa=u=>/
 const lab=k=>S.secs.find(s=>s.key==k)?.label||k;
 const now=()=>new Date().toISOString();
 
-const spOn=()=>$('#sp').classList.remove('off'),spOff=()=>$('#sp').classList.add('off');
+const spOn=()=>$('#sp').classList.remove('off'),spOff=()=>cnIntro.then(()=>$('#sp').classList.add('off'));
 function ready(){
  const us=new Set(['fundo.jpg','fundo-player.jpg','logo-topo.png']);
  A.querySelectorAll('[style*="--bg"]').forEach(e=>{const m=/url\(['"]?([^'")]+)/.exec(e.getAttribute('style')||'');if(m)us.add(m[1])});A.querySelectorAll('img[fetchpriority="high"]').forEach((e,i)=>{if(i<4&&e.src)us.add(e.src)});
@@ -6023,18 +6030,25 @@ function transmitir(x){const u=arquivo(x);if(!u)return alert('Este episódio nã
  f.appendChild(v);document.body.appendChild(f);
  f.onclick=e=>{const k=e.target===f?'x':(e.target.closest('button')||{dataset:{}}).dataset.k;if(!k)return;
   if(k=='x')return f.remove();
-  if(k=='tv'){const falha=()=>{f.remove();cnLink(u)};
-   if(!v.remote)return falha();v.remote.prompt().catch(er=>{if(er.name!='NotAllowedError')falha()});return}
+  if(k=='tv'){const semTv=()=>{f.style.display='none';cnSemTv(f,v)};
+   if(!v.remote)return semTv();v.remote.prompt().catch(er=>{if(er.name!='NotAllowedError')semTv()});return}
   const p=new URL(u);location.href='intent://'+p.host+p.pathname+p.search+'#Intent;scheme='+p.protocol.slice(0,-1)+';action=android.intent.action.VIEW;type=video/*;package='+k+';end';f.remove();
   let saiu=0;const sair=()=>{saiu=1};addEventListener('blur',sair,{once:true});document.addEventListener('visibilitychange',sair,{once:true});
-  setTimeout(()=>{removeEventListener('blur',sair);document.removeEventListener('visibilitychange',sair);if(!saiu)cnLink(u)},1800)}}
-/* quando o celular não abre o outro aplicativo: copiar o link do vídeo */
-function cnLink(u){const d=document.createElement('div');d.id='trx';
- d.innerHTML='<div><div class="th"><b>Não abriu? Copie o link</b><button data-k="x" aria-label="Fechar">✕</button></div><p style="font-size:13px;opacity:.75">Cole no Web Video Caster, VLC ou MX Player, na opção de abrir um endereço.</p><input readonly style="width:100%;box-sizing:border-box;padding:10px;margin-bottom:8px;border-radius:10px;border:1px solid #444;background:#000;color:#fff"><button data-k="c">Copiar link</button></div>';
- document.body.appendChild(d);const i=d.querySelector('input');i.value=u;
- d.onclick=e=>{const k=e.target===d?'x':(e.target.closest('button')||{dataset:{}}).dataset.k;if(k=='x')return d.remove();if(k!='c')return;
-  const b=e.target.closest('button'),antigo=()=>{i.select();b.textContent=document.execCommand('copy')?'Link copiado':'Segure no link para copiar'};
-  if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>{b.textContent='Link copiado'},antigo);else antigo()}}
+  setTimeout(()=>{removeEventListener('blur',sair);document.removeEventListener('visibilitychange',sair);if(!saiu)cnSemApp(k)},1800)}}
+/* avisos: nenhuma TV encontrada / aplicativo não instalado */
+function cnSemTv(f,v){const d=document.createElement('div');d.id='trx';
+ d.innerHTML='<div><div class="th"><b>Transmitir para TV</b><button data-k="x" aria-label="Fechar">✕</button></div><p role="status"></p><h4>Dispositivos encontrados</h4><button data-k="r">Procurar novamente</button></div>';
+ document.body.appendChild(d);const p=d.querySelector('p'),nada='Nenhuma TV encontrada. Confirme que a TV está ligada e na mesma Wi-Fi.';p.textContent=nada;
+ const sair=()=>{d.remove();f.remove()};
+ d.onclick=e=>{const k=e.target===d?'x':(e.target.closest('button')||{dataset:{}}).dataset.k;if(k=='x')return sair();if(k!='r')return;
+  if(!v.remote){p.textContent='Este navegador não consegue procurar TVs. Use o Web Video Caster.';return}
+  p.textContent='Procurando…';v.remote.prompt().then(sair,()=>{p.textContent=nada})}}
+function cnSemApp(k){const n={'com.instantbits.cast.webvideo':'Web Video Caster','com.dv.adm':'ADM','idm.internet.download.manager':'1DM','com.mxtech.videoplayer.ad':'MX Player','org.videolan.vlc':'VLC'}[k]||'Aplicativo';
+ const d=document.createElement('div');d.id='trx';
+ d.innerHTML='<div role="alertdialog"><div class="th"><b>'+n.toUpperCase()+' NÃO DETECTADO</b><button data-k="x" aria-label="Fechar">✕</button></div><p>Para prosseguir, você precisa instalar o aplicativo. Instale e volte aqui.</p><button data-k="i" style="text-align:right">INSTALAR</button></div>';
+ document.body.appendChild(d);
+ d.onclick=e=>{const b=e.target===d?'x':(e.target.closest('button')||{dataset:{}}).dataset.k;if(!b)return;d.remove();
+  if(b=='i')location.href='https://play.google.com/store/apps/details?id='+k}}
 function lista(o,temp){const c=S.cur,t=c.t,L=o.querySelector('.ls');
  L.innerHTML=c.es.filter(x=>x.season==temp).sort((a,b)=>a.num-b.num).map(x=>{const m=epm(x.id),img=S.set['vcap_e'+x.id]||m.i||t.banner||t.cover,v=isSeen(t.id,x.id);
   return `<div class="c${v?' v':''}${c.e&&c.e.id==x.id?' at':''}" data-e="${x.id}"><div class="l"><div class="t">${img?epImg(img):''}<i>▶</i>${prog()[t.id+'_'+x.id]?`<s style="width:${Math.round(prog()[t.id+'_'+x.id]*100)}%"></s>`:''}</div><div class="n" tabindex="0"><b>EP ${x.season}x${x.num}</b><small>${esc(x.name||m.n||('Episódio '+x.num))}${m.m?' · '+m.m+' min':''}</small></div><button class="o${v?' v':''}" aria-label="Marcar como visto">${olho}</button><button class="k" aria-label="Transmitir">${cast}</button><button class="m" aria-label="Descrição"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div><div class="d">${esc(m.d||'Sem descrição para este episódio.')}</div></div>`}).join('')}
