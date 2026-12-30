@@ -1332,7 +1332,7 @@ function pPlay(){
   rw=ppo('pb_row',pk,1)==1&&mf==0&&mc==0,
   vcu=hasV&&!S.oved&&!S.bled&&S.vcd!=vcId()?vcUrl(t,e,li):'',
   ycu=vcUrl(t,e,li)||t.banner||t.cover||'',
-  ycv='',/* YouTube sem capa nem faixas pretas, igual ao Vimeo */
+  ycv=p.includes('ytsh')?`<div class="ytcv"><div class="ytcv-f"${ycu?` style="background-image:url('${esc(gd(ycu,'B').replace(/'/g,'%27'))}')"`:''}><b>CINE NOTFOR</b></div><div class="ytcv-t"></div><div class="ytcv-b"></div></div>`:'',
   vch=vcu?`<div class="vcap" id="vcap" style="background-image:url('${esc(gd(vcu,'B').replace(/'/g,'%27'))}')" onclick="vcTap()">${p.includes('ov cnp')?'':'<i></i>'}</div>`:'',
   bar='',
   hq=(mf==0||(pf('rs')&&getPos(ckey())>10))?`<div class="hdq">${pf('rs')&&getPos(ckey())>10?`<button type="button" class="hdb hdc" onclick="play(${t.id},${e?e.id:0},${li})"><span class="hdt"><svg viewBox="0 0 24 24"><path d="M7 5l11 7-11 7z"/></svg><b>${Math.floor(getPos(ckey())/60)}:${String(getPos(ckey())%60).padStart(2,'0')}</b></span><span>Continuar</span></button>`:''}${mf==0?`<button type="button" class="hdb hdf fbx" onclick="fv(${t.id})">${hdIn(S.F.has(t.id))}</button>`:''}</div>`:'';
@@ -6674,4 +6674,31 @@ html:not(.tv) body #pw.pw.pw .ov.cnp .cnp-r2>button.cn-eps::before{content:'☰'
 html body .qa .prow button.btn.corb svg{stroke:#e50914!important;fill:none!important}
 html body .qa .prow button.btn.corb.on svg{fill:#e50914!important}
 </style>
+<style>
+/* coração e estrela ao lado de "Não carregou?" */
+#cnfl{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 14px}
+#cnfl p{flex:1;margin:0!important}
+html body #cnfl button.btn{flex:0 0 48px!important;width:48px!important;min-width:0!important;height:44px!important;min-height:0!important;margin:0!important;padding:0!important;display:flex!important;align-items:center;justify-content:center;background:none!important;border:0!important;box-shadow:none!important}
+html body #cnfl button.btn::before,html body #cnfl button.btn::after{display:none!important}
+html body #cnfl button.btn span{display:none!important}
+html body #cnfl button.btn svg{width:30px!important;height:30px!important;stroke-width:2;stroke-linejoin:round}
+html body #cnfl button.hdf svg{stroke:#e50914!important;fill:none!important}
+html body #cnfl button.hdf.on svg{fill:#e50914!important}
+html body #cnfl #mkb svg{stroke:#ffc83d!important;fill:none!important}
+html body #cnfl #mkb.seen svg{fill:#ffc83d!important}
+</style>
+<script>
+(function(){
+function mover(){
+ const a=document.querySelector('a[onclick^="fnr()"]'),p=a&&a.closest('p');if(!p)return;
+ let box=p.parentNode.id=='cnfl'?p.parentNode:null;
+ const h=document.querySelector('.prow button.hdf'),s=document.querySelector('.prow #mkb');
+ if(!h&&!s)return;
+ if(!box){box=document.createElement('div');box.id='cnfl';p.parentNode.insertBefore(box,p);box.appendChild(p)}
+ if(h)box.insertBefore(h,p);
+ if(s)box.appendChild(s);
+}
+new MutationObserver(mover).observe(document.body,{childList:true,subtree:true});mover();
+})();
+</script>
 </body></html>
