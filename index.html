@@ -915,6 +915,33 @@ html body #eplx .h{margin-top:4px}
 @keyframes spGlow{40%{opacity:1}100%{opacity:.35}}
 @keyframes spIn{to{opacity:1}}
 @media (prefers-reduced-motion:reduce){#sp .cl,#sp .cl svg{animation:none}#sp .cl{transform:translateX(calc(var(--w)*1.9))}#sp .cl svg{transform:translateX(calc(var(--w)*-1.9))}#sp .fx,#sp .ln{display:none}}
+</style><style>/* intro sem tremida: o logo fica parado e só uma cortina preta desliza para revelar */
+#sp .cl{inset:0;width:auto;overflow:visible;animation:none;transform:none;will-change:auto}
+#sp .cl svg{position:static;animation:none;transform:none;will-change:auto}
+#sp .cl::after{content:"";position:absolute;top:-30%;bottom:-30%;left:calc(var(--w)*-.45);width:calc(var(--w)*1.9);background:#000;animation:spGo var(--t) var(--e) .2s both;will-change:transform}
+#sp .ln{z-index:2}
+@media (prefers-reduced-motion:reduce){#sp .cl::after{display:none}}
+</style><style>/* CC ligado: ícone preto, letras e contorno brancos */
+html body #pw .ov.cnp #cc.on svg rect{fill:#000;stroke:#fff;stroke-width:1.5}
+html body #pw .ov.cnp #cc.on svg path{stroke:#fff}
+</style><style>/* brilho, volume e duplo toque: desenho dos botões do player, na cor do player (--pkc/--pkr) */
+html body #pw #gxh{--w:34px;--tk:4px;--th:14px;--fs:11px;--ic:18px;--c:54px}
+html body :is(#pw.ff,#pw:fullscreen,#pw:-webkit-full-screen) #gxh{--w:46px;--tk:5px;--th:18px;--fs:13px;--ic:24px;--c:84px}
+html body #pw #gxh:is(.v,.sk) :is(em,.gi){color:#fff}
+html body #pw #gxh.v{width:var(--w);height:min(58%,140px);box-sizing:border-box;padding:8px 0;gap:5px;border-radius:999px;background:rgba(0,0,0,.45);border:1.5px solid rgba(var(--pkr),.75);box-shadow:0 0 calc(8px*var(--nip)) rgba(var(--pkr),calc(.45*var(--nip)));font-size:var(--fs)}
+html body :is(#pw.ff,#pw:fullscreen,#pw:-webkit-full-screen) #gxh.v{height:min(56%,210px);padding:12px 0;gap:8px}
+html body #pw #gxh.l{left:14px}html body #pw #gxh.r{right:14px}
+html body :is(#pw.ff,#pw:fullscreen,#pw:-webkit-full-screen) #gxh.v.l{left:4%}html body :is(#pw.ff,#pw:fullscreen,#pw:-webkit-full-screen) #gxh.v.r{right:4%}
+html body #pw #gxh .gi,html body #pw #gxh .gi svg{width:var(--ic);height:var(--ic)}
+html body #pw #gxh .gt::before{width:var(--tk);margin-left:calc(var(--tk)/-2);top:5px;bottom:5px}
+html body #pw #gxh .gt u{width:var(--tk);margin-left:calc(var(--tk)/-2);bottom:5px;height:calc((100% - 10px)*var(--f));background:var(--pkc);box-shadow:0 0 calc(6px*var(--nip)) rgba(var(--pkr),calc(.6*var(--nip)))}
+html body #pw #gxh .gt s{width:var(--th);height:var(--th);bottom:calc(5px + (100% - 10px)*var(--f));margin:0 0 calc(var(--th)/-2) calc(var(--th)/-2);background:#fff;box-shadow:0 0 calc(6px*var(--nip)) rgba(var(--pkr),var(--nip))}
+html body #pw #gxh em{font-size:var(--fs)}
+html body #pw #gxh.sk{top:50%;transform:translateY(-50%);width:var(--c);height:var(--c);gap:0;padding:0;background:none;border:0;box-shadow:none}
+html body #pw #gxh.sk.l{left:18%;right:auto}html body #pw #gxh.sk.r{right:18%;left:auto}
+html body #pw #gxh.sk .gk{width:var(--c);height:var(--c);box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:50%;background:rgba(0,0,0,.45);border:1.5px solid rgba(var(--pkr),.85);box-shadow:0 0 calc(10px*var(--nip)) rgba(var(--pkr),calc(.55*var(--nip)))}
+html body #pw #gxh.sk .gk svg{width:42%;height:34%;fill:#fff;stroke:none}
+html body #pw #gxh.sk .gk em{position:static;font:700 var(--fs)/1 Poppins,system-ui,sans-serif;font-style:normal}
 </style></head><body><div id="sp"><div class="esp" role="img" aria-label="NOTFOR"><span class="ln"></span><span class="gl"><svg viewBox="0 0 446 210" aria-hidden="true"><path fill-rule="evenodd" d="M0 0H22L47 120V0H69V210H47L22 90V210H0ZM105 0h14q28 0 28 28v154q0 28-28 28h-14q-28 0-28-28V28q0-28 28-28ZM112 22q-13 0-13 13v140q0 13 13 13t13-13V35q0-13-13-13ZM151 0H228V22H201V210H178V22H151ZM231 0H289V22H253V92H285V114H253V210H231ZM326 0h14q28 0 28 28v154q0 28-28 28h-14q-28 0-28-28V28q0-28 28-28ZM333 22q-13 0-13 13v140q0 13 13 13t13-13V35q0-13-13-13ZM374 0H418Q444 0 444 28V82Q444 104 428 110Q442 118 442 140L446 210H423L420 138Q419 118 404 118H396V210H374ZM396 22V96H411Q422 96 422 84V34Q422 22 411 22Z"/></svg></span><span class="cl"><svg viewBox="0 0 446 210" aria-hidden="true"><linearGradient id="spg" x1="0" y1="0" x2="0" y2="1"><stop offset=".3" stop-color="#fff"/><stop offset="1" stop-color="#c6c6c6"/></linearGradient><path fill="url(#spg)" fill-rule="evenodd" d="M0 0H22L47 120V0H69V210H47L22 90V210H0ZM105 0h14q28 0 28 28v154q0 28-28 28h-14q-28 0-28-28V28q0-28 28-28ZM112 22q-13 0-13 13v140q0 13 13 13t13-13V35q0-13-13-13ZM151 0H228V22H201V210H178V22H151ZM231 0H289V22H253V92H285V114H253V210H231ZM326 0h14q28 0 28 28v154q0 28-28 28h-14q-28 0-28-28V28q0-28 28-28ZM333 22q-13 0-13 13v140q0 13 13 13t13-13V35q0-13-13-13ZM374 0H418Q444 0 444 28V82Q444 104 428 110Q442 118 442 140L446 210H423L420 138Q419 118 404 118H396V210H374ZM396 22V96H411Q422 96 422 84V34Q422 22 411 22Z"/></svg></span><span class="fx"></span><i></i></div></div><script>window.cnIntro=new Promise(function(ok){setTimeout(ok,3000)})</script><div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -2509,7 +2536,7 @@ function loc(pw,x,y){
 function hud(pw,cls,html,pct,kind){
  let h=pw.querySelector('#gxh');if(!h){h=document.createElement('div');h.id='gxh';pw.appendChild(h)}
  const SUN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>',SPK='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 8a5 5 0 010 8"/></svg>',MUT='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6"/></svg>',BK='<svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 107-7H8.5M10.5 2.5L8 5l2.5 2.5"/><text x="12" y="15" font-size="7" text-anchor="middle" fill="currentColor" stroke="none" font-weight="800">10</text></svg>',FW='<svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 11-7-7h3.5M13.5 2.5L16 5l-2.5 2.5"/><text x="12" y="15" font-size="7" text-anchor="middle" fill="currentColor" stroke="none" font-weight="800">10</text></svg>';
- if(kind=='b'||kind=='f'){h.className='on sk '+cls;h.innerHTML='<span class="gk">'+(kind=='b'?BK:FW)+'</span><em>'+(kind=='b'?'−':'+')+html+'</em>'}
+ if(kind=='b'||kind=='f'){h.className='on sk '+cls;h.innerHTML='<span class="gk"><svg viewBox="0 0 24 16"><path d="'+(kind=='b'?'M11 1 1 8l10 7zM23 1 13 8l10 7z':'M1 1l10 7-10 7zM13 1l10 7-10 7z')+'"/></svg><em>'+(kind=='b'?'−':'+')+html+'</em></span>'}
  else if(pct!=null){const p=Math.round(pct*100),sun=cls=='l';if(h.classList.contains('v')&&h.classList.contains(cls)&&h.querySelector('.gt')){h.querySelector('.gt').style.setProperty('--f',pct.toFixed(3));h.querySelector('em').textContent=p+'%';const gi=h.querySelector('.gi');if(!sun&&gi){const z=p==0;if(gi._z!==z){gi._z=z;gi.innerHTML=z?MUT:SPK}}clearTimeout(ht);ht=setTimeout(()=>{h.className=''},700);return}h.className='on v '+cls+(sun?' sun':'');h.innerHTML='<span class="gi">'+(sun?SUN:(p==0?MUT:SPK))+'</span><b class="gt" style="--f:'+pct.toFixed(3)+'"><u></u><s></s></b><em>'+p+'%</em>'}
  else{h.className='on txt '+cls;h.innerHTML='<span>'+html+'</span>'}
  clearTimeout(ht);ht=setTimeout(()=>{h.className=''},700)}
@@ -3030,7 +3057,7 @@ const apply=()=>{const q=get();
     w=Math.min(PW,cx+fw/2)-x;
    d.style.left=x+'px';d.style.width=w+'px';d.style.top=(bt-mh)+'px';d.style.height=(PH-(bt-mh))+'px'},
   ntApply=()=>{try{document.body.classList.toggle('cnhc',ntOff())}catch(x){}mkUpd();if(!ntOff())return;nts().forEach(t=>{if(t.mode!='disabled')t.mode='disabled'})};
- const mark=()=>{ntApply();const b=document.getElementById('cc');if(b)b.classList.toggle('on',(typeof S!='undefined'&&S.si>=0)||nts().some(t=>t.mode=='showing'))};
+ const mark=()=>{ntApply();const b=document.getElementById('cc');if(b)b.classList.toggle('on',(typeof S!='undefined'&&S.si>=0)||nts().some(t=>t.mode=='showing')||(typeof VM!='undefined'&&!!VM.st&&document.contains(VM.st.f)&&!!(VM.st.tt||[]).length&&(localStorage.cn_vmt||'off')!='off'))};
  const open=()=>{const pw=document.getElementById('pw');if(!pw)return;if(document.getElementById('cm')){close();return}
   const q=document.getElementById('qm');if(q)q.remove();
   const v=(typeof S!='undefined'&&S.sv)||[],m=document.createElement('div');m.id='cm';
