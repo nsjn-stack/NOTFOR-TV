@@ -1160,11 +1160,26 @@ I.m='M4 7h16M4 12h16M4 17h16';
 const nz=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 const nzs=x=>nz(x).replace(/[\s_\-\u2013\u2014]+/g,' ').trim();
 /* comandos do ADM: "adicionado" / "recente" (aceita um nome depois) */
-const recH=v=>{const m=/^(?:adicionad[oa]s?|recentes?)(?: (.*))?$/.exec(nzs(v));if(!m)return '';const q=m[1]||'',all=(S.TA||S.T||[]).filter(t=>!q||nzs(t.name+' '+(t.genres||'')+' '+(t.audio||'')).includes(q)).sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||''))||b.id-a.id),lim=60;
- return `<p class="mu" style="grid-column:1/-1;width:100%"><b>Adicionados recentemente</b> · do mais novo ao mais antigo${all.length>lim?' (mostrando '+lim+')':''}</p>`+(all.slice(0,lim).map(card).join('')||'<p class="mu" style="grid-column:1/-1">Nada encontrado.</p>')};
+const recH=v=>{const m=/^(?:adicionad[oa]s?|recentes?)(?: (.*))?$/.exec(nzs(v));if(!m)return '';const q=m[1]||'',all=(S.TA||S.T||[]).filter(t=>!q||nzs(t.name+' '+(t.genres||'')+' '+(t.audio||'')).includes(q)).sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||''))||b.id-a.id);if(S.recQ!==q){S.recQ=q;S.recN=60}S.recL=all;
+ return `<p class="mu" style="grid-column:1/-1;width:100%"><b>Adicionados recentemente</b> · do mais novo ao mais antigo · ${all.length} título(s)</p>`+(all.slice(0,S.recN).map(card).join('')||'<p class="mu" style="grid-column:1/-1">Nada encontrado.</p>')+(all.length>S.recN?'<button type="button" id="recmais" class="btn o" style="grid-column:1/-1;width:100%" onclick="recMore()">Carregar mais</button>':'')};
+function recMore(){const b=document.getElementById('recmais');if(!b||!S.recL)return;const n=S.recN||60;S.recN=n+60;b.insertAdjacentHTML('beforebegin',S.recL.slice(n,S.recN).map(card).join(''));if(S.recN>=S.recL.length)b.remove()}
+document.addEventListener('scroll',()=>{const b=document.getElementById('recmais');if(b&&b.offsetParent&&b.getBoundingClientRect().top<innerHeight+600)recMore()},{capture:true,passive:true});
 function cmdRun(c){S.q=c;go('search')}
+/* passa tudo da aba Desenhos para Séries (filme sem episódio vai para Filmes), marca Animação e desliga a aba */
+const desSec=()=>(S.secs||[]).find(x=>/desenho|cartoon/.test(nzs(x.key+' '+x.label)));
+async function desMove(){if(!admV()||S.unindo)return;const D=desSec(),SE=(S.secs||[]).find(x=>x!==D&&(x.key=='series'||/^series?$/.test(nzs(x.label))));
+  if(!D||!SE)return alert('Não achei a aba Desenhos ou a aba Séries.');
+  const l=(S.TA||S.T).filter(t=>t.section==D.key),filme=t=>!S.E.some(e=>e.title_id==t.id)&&S.L.some(k=>k.title_id==t.id),nf=l.filter(filme).length;
+  if(!l.length)return alert('A aba Desenhos não tem títulos.');
+  if(!await cnAsk(l.length+' título(s) vão sair de Desenhos: '+(l.length-nf)+' para Séries e '+nf+' (filmes) para Filmes. Todos ganham o gênero Animação e a aba Desenhos será desligada.','Mover','Cancelar'))return;
+  S.unindo=1;let feito=0;
+  try{for(const t of l){const g=String(t.genres||''),r=await sb.from('titles').update({section:filme(t)?'movies':SE.key,genres:/anima/.test(nzs(g))?g:(g?g+', Animação':'Animação')}).eq('id',t.id).select();
+     if(r.error||!r.data||!r.data.length)throw r.error||new Error('o banco não aceitou (permissão?)');feito++}
+   const r=await sb.from('sections').update({enabled:false}).eq('key',D.key);if(r.error)throw r.error;
+   await load();draw();alert(feito+' título(s) movido(s).')
+  }catch(e){alert('Parou depois de '+feito+': '+(e.message||e)+'. Pode tocar no botão de novo.');await load();draw()}finally{S.unindo=0}}
 function cmdBox(){if(!admV())return '';const L=[['adicionado','Últimos títulos adicionados'],['recente','O mesmo que "adicionado"'],['repetidos','Títulos repetidos'],['sem capa','Títulos sem capa nem banner'],['1youtube'],['1vimeo'],['1archive'],['1drive'],['1rutube'],['1mailru'],['1rumble'],['1dailymotion'],['1vk'],['1telegram'],['1mp4'],['1okru'],['1tokyvideo'],['1outros']];
- return `<details class="box" style="margin:6px 14px"><summary><b>⌨ Códigos da busca (só ADM)</b></summary><div class="mu" style="padding:6px 0">Toque num código para usar, ou digite na busca. Depois de "adicionado", "recente", "sem capa" ou de um código de site, pode escrever um nome para filtrar.</div>${L.map(([c,d])=>`<div style="display:flex;gap:8px;align-items:center;padding:3px 0"><button class="btn o s" onclick="cmdRun('${c}')">${c}</button><span class="mu" style="padding:0">${d||'Títulos com links do '+c.slice(1)}</span></div>`).join('')}</details>`}
+ return `${desSec()&&(S.TA||S.T).some(t=>t.section==desSec().key)?'<div class="box" style="margin:6px 14px"><button class="btn s" onclick="desMove()">📺 Mover Desenhos para Séries</button></div>':''}<details class="box" style="margin:6px 14px"><summary><b>⌨ Códigos da busca (só ADM)</b></summary><div class="mu" style="padding:6px 0">Toque num código para usar, ou digite na busca. Depois de "adicionado", "recente", "sem capa" ou de um código de site, pode escrever um nome para filtrar.</div>${L.map(([c,d])=>`<div style="display:flex;gap:8px;align-items:center;padding:3px 0"><button class="btn o s" onclick="cmdRun('${c}')">${c}</button><span class="mu" style="padding:0">${d||'Títulos com links do '+c.slice(1)}</span></div>`).join('')}</details>`}
 const srH=v=>{if(admV()){const r=recH(v);if(r)return r}if(admV()&&/^repetid[oa]s?$/.test(nzs(v)))return repH();const hx=window.cnSrchHost&&cnSrchHost(v,card);if(hx)return hx;v=nzs(v);return v?(S.T.filter(t=>nzs(t.name+' '+(t.genres||'')+' '+(t.audio||'')).includes(v)).slice(0,60).map(card).join('')||'<p class="mu">Nada encontrado.</p>'):''};
 const rsGet=()=>{try{return JSON.parse(localStorage.cn_rs||'[]').filter(x=>typeof x=='string')}catch(e){return[]}};
 const rsPut=v=>{v=String(v||'').trim();if(v.length<2)return;try{localStorage.cn_rs=JSON.stringify([v,...rsGet().filter(x=>x.toLowerCase()!=v.toLowerCase())].slice(0,10))}catch(e){}};
@@ -1634,7 +1649,7 @@ async function bl(u,now){let patch;if(now){patch={blocked:false,blocked_until:nu
  if(ok(await sb.from('profiles').update(patch).eq('id',u)))rf()}
 
 /* ---------- painel admin ---------- */
-const APP_V='2026-12-31 (81) · Busca “adicionado/recente” e lista de códigos no Admin · (antes) 2026-12-30 (80) · Ícones com fundo branco · (antes) 2026-12-30 (79) · Ícones com cantos arredondados · (antes) 2026-12-30 (78) · Logo nova NOTFOR no topo e NF nos ícones · (antes) 2026-12-30 (77) · Nome NOTFOR e logo NF · (antes) 2026-12-23 (76e) · TESTE: painel verde de diagnóstico + função cnBackNative para o APK (temporário) · (antes) 2026-12-23 (76) · Botão voltar do celular fecha a lista de episódios e a página da pessoa mesmo em tela cheia, e a página de baixo não pula · (antes) 2026-12-19 (75) · Link repetido no mesmo título é pulado com aviso · (antes) 2026-12-19 (74) · Fonte 2/3 também em Vários episódios de uma vez · (antes) 2026-12-19 (73) · Fonte 2 e 3 por episódio/filme: troca sozinha se o vídeo falhar, completa episódios que faltam, avisos no Admin · (antes) 2026-12-19 (72) · Busca semcapa / sem capa lista os títulos sem capa (só admin) · (antes) 2026-12-18 (71) · Preencher tudo/Só capas/elenco/notas: títulos já salvos com ano no nome são achados e completados · (antes) 2026-12-18 (70) · Importar filmes/séries: busca com o ano (igual à lupa) e preenche tudo · (antes) 2026-12-15 (68) · Legendas em lote aceitam .zip · (antes) 2026-12-15 (67) · Admin: várias legendas de uma vez (uma por episódio) · (antes) 2026-12-14 (66) · Menu CC: Desligada no topo e rolagem · (antes) 2026-12-14 (65) · Legendas do Archive: outro caminho de download + aviso no CC · (antes) 2026-12-14 (64) · Legendas do Internet Archive automáticas · (antes) 2026-12-13 (63) · Admin: ver títulos sem capa · (antes) 2026-11-25 (62) · Menu ⚙ avisa resolução única + Tokyvideo · (antes) 2026-11-23 (61) · Modo TV: escolher Celular/TV + controle remoto · (antes) 2026-11-18 (60) · Mail.ru só com o player do próprio Mail.ru · (antes) Mail.ru aprende o comando · zoom centralizado no Rutube · botão de zoom/preencher no player · Rutube sem controles próprios · Rumble sem controles próprios · início/fim programável por vídeo · Rutube: toque por baixo + play automático · Rumble com controles do app · Mail.ru Vídeo · Rutube com controles do app · comentários não somem mais · olhinho p/ ocultar títulos · engrenagem VK/ok.ru avisa p/ usar o Player 2 · pausa 4s antes do fim · ok.ru Player 2: círculo "Carregando seu vídeo" · tela cheia na gaveta · fim do vídeo não pula';
+const APP_V='2026-12-31 (85) · Mover Desenhos para Séries · Selecionar capas no Catálogo · Selecionar 2 capas: passar links · Repetidos: capas pequenas, fonte extra e passar links · Busca “adicionado/recente” e lista de códigos no Admin · (antes) 2026-12-30 (80) · Ícones com fundo branco · (antes) 2026-12-30 (79) · Ícones com cantos arredondados · (antes) 2026-12-30 (78) · Logo nova NOTFOR no topo e NF nos ícones · (antes) 2026-12-30 (77) · Nome NOTFOR e logo NF · (antes) 2026-12-23 (76e) · TESTE: painel verde de diagnóstico + função cnBackNative para o APK (temporário) · (antes) 2026-12-23 (76) · Botão voltar do celular fecha a lista de episódios e a página da pessoa mesmo em tela cheia, e a página de baixo não pula · (antes) 2026-12-19 (75) · Link repetido no mesmo título é pulado com aviso · (antes) 2026-12-19 (74) · Fonte 2/3 também em Vários episódios de uma vez · (antes) 2026-12-19 (73) · Fonte 2 e 3 por episódio/filme: troca sozinha se o vídeo falhar, completa episódios que faltam, avisos no Admin · (antes) 2026-12-19 (72) · Busca semcapa / sem capa lista os títulos sem capa (só admin) · (antes) 2026-12-18 (71) · Preencher tudo/Só capas/elenco/notas: títulos já salvos com ano no nome são achados e completados · (antes) 2026-12-18 (70) · Importar filmes/séries: busca com o ano (igual à lupa) e preenche tudo · (antes) 2026-12-15 (68) · Legendas em lote aceitam .zip · (antes) 2026-12-15 (67) · Admin: várias legendas de uma vez (uma por episódio) · (antes) 2026-12-14 (66) · Menu CC: Desligada no topo e rolagem · (antes) 2026-12-14 (65) · Legendas do Archive: outro caminho de download + aviso no CC · (antes) 2026-12-14 (64) · Legendas do Internet Archive automáticas · (antes) 2026-12-13 (63) · Admin: ver títulos sem capa · (antes) 2026-11-25 (62) · Menu ⚙ avisa resolução única + Tokyvideo · (antes) 2026-11-23 (61) · Modo TV: escolher Celular/TV + controle remoto · (antes) 2026-11-18 (60) · Mail.ru só com o player do próprio Mail.ru · (antes) Mail.ru aprende o comando · zoom centralizado no Rutube · botão de zoom/preencher no player · Rutube sem controles próprios · Rumble sem controles próprios · início/fim programável por vídeo · Rutube: toque por baixo + play automático · Rumble com controles do app · Mail.ru Vídeo · Rutube com controles do app · comentários não somem mais · olhinho p/ ocultar títulos · engrenagem VK/ok.ru avisa p/ usar o Player 2 · pausa 4s antes do fim · ok.ru Player 2: círculo "Carregando seu vídeo" · tela cheia na gaveta · fim do vídeo não pula';
 const pAdmin=()=>`${cmdBox()}<div class="mu" style="text-align:center;padding:2px 0;font-size:11px;opacity:.6">Versão do app: ${APP_V}</div><div class="box" style="margin:6px 14px"><label class="k"><input type="checkbox" ${vcOn()?'checked':''} onchange="vcSet(this.checked)"> <b>Visual conta comum</b></label><div class="mu" style="padding:2px 0 0">Esconde o que só o Admin vê: olhinho e títulos ocultos/+18 nas capas, botão ＋ de adicionar, avisos e botões de moderação nos players e comentários. As abas do Admin continuam aqui. Vale só neste aparelho.</div></div><div class="tabs">${[['t','Títulos'],['v','Vídeos'],['c','Comentários'],['r','Avisos'],['l','Layout'],['s','Config'],['cor','Cores']].map(([k,n])=>`<button class="${S.at==k?'on':''}" onclick="S.at='${k}';S.keep=1;if(!(S.adC&&S.adC['${k}']))S.ed=null;draw()">${n}</button>`).join('')}</div><div id="ad"></div>`;
 const FL=['name','synopsis','year','genres','country','cover','banner'];
 async function nr(){const c=S.cur;if(!S.me)return alert('Entre na sua conta para avisar.');const k=c.t.id+'_'+(c.e?c.e.id:0);S.rp=S.rp||new Set();if(S.rp.has(k))return alert('Mensagem enviada pro Administrador');if(ok(await sb.from('reports').insert({title_id:c.t.id,episode_id:c.e&&c.e.id>0?c.e.id:null}))){S.rp.add(k);alert('Mensagem enviada pro Administrador')}}
@@ -5326,7 +5341,7 @@ window.fwHostSel=function(k){S.fwxh=S.fwxh==k?'':k;fwxHR()};
 let tm=0,sx=0,sy=0,fired=0;
 const idOf=e=>{const t=e.target;if(!t||!t.closest||!admV())return 0;
  if(t.closest('input,textarea,select,#fw,#cnzoom,.eye,#cnask'))return 0;
- const c=t.closest('.cd,.ci');
+ const c=t.closest('.cd,.ci,.it');
  if(c){let id=c.dataset&&c.dataset.tid;if(!id){const m=(c.getAttribute('onclick')||'').match(/play\((\d+)/);id=m&&m[1]}return id?+id:0}
  if(t.closest('.hd2 .pcv,.hd2 .pcn')&&S.cur&&S.cur.t)return S.cur.t.id;
  return 0};
@@ -5549,7 +5564,8 @@ setTimeout(()=>{if(NO&&Notification.permission=='granted')reg();st()},2500);
 })();
 </script>
 <style>
-.cd.cnsel,.ci.cnsel{position:relative}
+.cd.cnsel,.ci.cnsel,.it.cnsel{position:relative}
+.gr4 .it{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .cnsel{outline:3px solid var(--nc,#ff2a1a)!important;outline-offset:-3px;filter:brightness(.8)}
 .cnck{position:absolute;top:8px;left:8px;width:26px;height:26px;border-radius:50%;background:var(--nc,#ff2a1a);color:#fff;display:flex;align-items:center;justify-content:center;font:700 15px/1 sans-serif;z-index:6;pointer-events:none;box-shadow:0 1px 6px #000a;text-decoration:none}
 #cnselbar,#cndel_w{position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:99990;display:flex;gap:6px;align-items:center;background:#1a0b0b;border:1px solid var(--nc,#ff2a1a);border-radius:14px;padding:8px 10px;color:#fff;box-shadow:0 4px 18px #000c}
@@ -5578,21 +5594,22 @@ window.cnSrchHost=function(v,card){
 /* ===== selecionar várias capas (segurar) e excluir em segundo plano ===== */
 const SEL=new Set();let run=0,stop=0;
 const idOfEl=c=>{let id=c.dataset&&c.dataset.tid;if(!id){const m=(c.getAttribute('onclick')||'').match(/play\((\d+)/);id=m&&m[1]}return id?+id:0};
-function mark(){document.querySelectorAll('.cd,.ci').forEach(c=>{const id=idOfEl(c),on=id&&SEL.has(id);c.classList.toggle('cnsel',!!on);const k=c.querySelector(':scope>.cnck');if(on&&!k){const u=document.createElement('u');u.className='cnck';u.textContent='✓';c.appendChild(u)}else if(!on&&k)k.remove()})}
+function mark(){document.querySelectorAll('.cd,.ci,.it').forEach(c=>{const id=idOfEl(c),on=id&&SEL.has(id);c.classList.toggle('cnsel',!!on);const k=c.querySelector(':scope>.cnck');if(on&&!k){const u=document.createElement('u');u.className='cnck';u.textContent='✓';c.appendChild(u)}else if(!on&&k)k.remove()})}
 function bar(){let b=document.getElementById('cnselbar');
  if(!SEL.size){if(b)b.remove();return}
  if(!b){b=document.createElement('div');b.id='cnselbar';document.body.appendChild(b)}
- b.innerHTML='<b>'+SEL.size+' selecionado(s)</b><button type="button" onclick="cnSel.all()">Todos</button>'+(SEL.size==1?'<button type="button" onclick="cnSel.edit()">Editar</button>':'')+'<button type="button" class="dg" onclick="cnSel.del()">🗑 Excluir</button><button type="button" onclick="cnSel.clear()">✕</button>'}
+ b.innerHTML='<b>'+SEL.size+' selecionado(s)</b><button type="button" onclick="cnSel.all()">Todos</button>'+(SEL.size==1?'<button type="button" onclick="cnSel.edit()">Editar</button>':'')+(SEL.size==2?'<button type="button" onclick="lkAbre(0,cnSel.ids())">🔗 Links</button>':'')+'<button type="button" class="dg" onclick="cnSel.del()">🗑 Excluir</button><button type="button" onclick="cnSel.clear()">✕</button>'}
 function upd(){mark();bar()}
 let tmr=0;new MutationObserver(()=>{if(!SEL.size)return;clearTimeout(tmr);tmr=setTimeout(mark,120)}).observe(document.body,{childList:true,subtree:true});
 function pill(t,fin){let w=document.getElementById('cndel_w');if(!w){w=document.createElement('div');w.id='cndel_w';w.innerHTML='<span id="cndel_m"></span><button type="button" id="cndel_x" onclick="cnSel.stopDel()">Parar</button>';document.body.appendChild(w)}
  document.getElementById('cndel_m').textContent=t;const x=document.getElementById('cndel_x');if(x)x.style.display=fin?'none':''}
 window.cnSel={
  start(id){if(!admV())return;SEL.add(id);upd()},
+ ids(){return [...SEL]},
  clear(){SEL.clear();upd()},
- all(){document.querySelectorAll('.cd,.ci').forEach(c=>{const id=idOfEl(c);if(id)SEL.add(id)});upd()},
+ all(){document.querySelectorAll('.cd,.ci,.it').forEach(c=>{const id=idOfEl(c);if(id)SEL.add(id)});upd()},
  edit(){const id=[...SEL][0];SEL.clear();upd();if(id)fwEdit(id)},
- click(e){if(!SEL.size)return false;const c=e.target&&e.target.closest&&e.target.closest('.cd,.ci');if(!c)return false;const id=idOfEl(c);if(!id)return false;if(SEL.has(id))SEL.delete(id);else SEL.add(id);upd();return true},
+ click(e){if(!SEL.size)return false;const c=e.target&&e.target.closest&&e.target.closest('.cd,.ci,.it');if(!c)return false;const id=idOfEl(c);if(!id)return false;if(SEL.has(id))SEL.delete(id);else SEL.add(id);upd();return true},
  stopDel(){stop=1;const x=document.getElementById('cndel_x');if(x)x.style.display='none'},
  async del(){
   if(!admV()||!SEL.size)return;
@@ -5771,8 +5788,55 @@ async function txFonte(sec,au){const filme=sec=='movies',tits=S.TA||S.T,m=$('#tx
  m.textContent='✓ '+feito+' fonte(s) salvas.';try{draw()}catch(e){}}
 function repGrupos(){const g={};(S.TA||S.T).forEach(t=>{const k=(t.section=='movies'?'f:':'s:')+nzs(t.name);(g[k]=g[k]||[]).push(t)});return Object.values(g).filter(a=>a.length>1)}
 function repH(){const g=repGrupos();if(!g.length)return '<p class="mu">Nenhum título repetido.</p>';
- return '<div style="grid-column:1/-1;width:100%">'+g.map(a=>`<div class="box"><b>${esc(a[0].name)}</b>${a.map(t=>{const n=t.section=='movies'?vids(t).length:S.E.filter(e=>e.title_id==t.id).length;
-  return `<div class="row" style="flex-wrap:nowrap;align-items:center;gap:8px;margin-top:8px"><div style="width:46px;flex:none">${im(t.cover,'S')}</div><div style="flex:1;min-width:0">${esc([secOne(t.section),t.year,t.audio].filter(Boolean).join(' • '))}<br><small class="mu">${n} ${t.section=='movies'?'link(s)':'episódio(s)'}</small></div><button class="btn s" onclick="repUnir(${t.id})">Manter este</button></div>`}).join('')}</div>`).join('')+'</div>'}
+ return '<style>.repc{width:46px;height:66px;flex:none;overflow:hidden;border-radius:6px}.repc *{width:100%!important;height:100%!important;max-width:100%!important;min-width:0!important;min-height:0!important;margin:0!important;position:static!important;object-fit:cover}</style><div style="grid-column:1/-1;width:100%"><p class="mu">Os botões agem no título da linha, usando os links dos outros do grupo. Só “Manter este” apaga os outros.</p>'+g.map(a=>`<div class="box"><b>${esc(a[0].name)}</b>${a.map(t=>{const n=t.section=='movies'?vids(t).length:S.E.filter(e=>e.title_id==t.id).length;
+  return `<div class="row" style="flex-wrap:nowrap;align-items:center;gap:8px;margin-top:8px"><div class="repc">${im(t.cover,'S')}</div><div style="flex:1;min-width:0">${esc([secOne(t.section),t.year,t.audio].filter(Boolean).join(' • '))}<br><small class="mu">${n} ${t.section=='movies'?'link(s)':'episódio(s)'}</small></div></div><div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn o s" onclick="repFonte(${t.id})">➕ Como fonte 2/3/4</button><button class="btn o s" onclick="repPassa(${t.id})">↪ Passar links que faltam</button><button class="btn s" onclick="repUnir(${t.id})">Manter este</button></div>`}).join('')}</div>`).join('')+'</div>'}
+/* links dos outros títulos do grupo viram fonte reserva (próxima vaga) deste. Não apaga nada */
+async function repFonte(kid,par){if(!admV()||S.unindo)return;const a=par||repGrupos().find(g=>g.some(t=>t.id==kid));if(!a)return;
+  const K=a.find(t=>t.id==kid),d=fnGet(kid),km=vids(K).map(v=>v.url);let feito=0,fora=0;
+  const poe=(k,u,usa)=>{const r=fnPoe(d,k,u,usa);if(r==1)feito++};
+  a.filter(t=>t!==K).forEach(o=>{if(K.section=='movies'){const us=[...vids(o).map(v=>v.url),...(fnGet(o.id).m||[])];
+     if(!km.length||nz(o.audio)!=nz(K.audio))fora+=us.length;else us.forEach(u=>poe('m',u,km))}
+    else S.E.filter(e=>e.title_id==o.id).forEach(e=>{const m=S.E.find(z=>z.title_id==kid&&z.season==e.season&&z.num==e.num);
+     if(!m||eAud(m,K)!=eAud(e,o)){fora++;return}[e.url,...(e.alts||[])].forEach(u=>poe(e.season+'x'+e.num,u,[m.url]))})});
+  const av=fora?'\n'+fora+' link(s) não entram (episódio que falta ou outro áudio).':'';
+  if(!feito)return alert('Nenhum link novo para colocar como fonte.'+av);
+  if(!await cnAsk(feito+' link(s) vão entrar como fonte reserva em "'+K.name+'" ('+secOne(K.section)+'). Nada será apagado.'+av,'Adicionar','Cancelar'))return;
+  S.unindo=1;try{if(await fnGrava(kid,d)){await load();draw();alert(feito+' fonte(s) adicionada(s).')}}finally{S.unindo=0}}
+/* copia para este título só os episódios (ou links de filme) que ele ainda não tem. Não apaga nada */
+async function repPassa(kid){if(!admV()||S.unindo)return;const a=repGrupos().find(g=>g.some(t=>t.id==kid));if(!a)return;
+  const K=a.find(t=>t.id==kid),filme=K.section=='movies',novos=[],tem=new Set();
+  if(filme)vids(K).forEach(v=>tem.add(nU(v.url)));else S.E.filter(e=>e.title_id==kid).forEach(e=>tem.add(e.season+'x'+e.num));
+  a.filter(t=>t!==K).forEach(o=>{if(filme)vids(o).forEach(l=>{const k=nU(l.url);if(tem.has(k))return;tem.add(k);novos.push({url:l.url,label:nz(o.audio)!=nz(K.audio)?o.audio:l.label})});
+    else S.E.filter(e=>e.title_id==o.id).forEach(e=>{const k=e.season+'x'+e.num;if(tem.has(k))return;tem.add(k);novos.push({s:e.season,n:e.num,name:e.name,url:e.url,au:eAud(e,o)})})});
+  if(!novos.length)return alert('"'+K.name+'" já tem todos os '+(filme?'links':'episódios')+' dos outros.');
+  if(!await cnAsk('Copiar '+novos.length+(filme?' link(s)':' episódio(s)')+' que faltam para "'+K.name+'" ('+secOne(K.section)+')? Nada será apagado.','Copiar','Cancelar'))return;
+  S.unindo=1;let feito=0;
+  try{for(const x of novos){
+     if(filme){const r=await sb.from('links').insert({title_id:kid,label:x.label||null,url:x.url}).select();if(r.error)throw r.error}
+     else{const se=await sb.from('seasons').upsert({title_id:kid,number:x.s},{onConflict:'title_id,number'}).select().single();if(se.error)throw se.error;
+       const r=await sb.from('episodes').insert({season_id:se.data.id,number:x.n,name:x.name||null,url:x.url}).select();if(r.error)throw r.error;
+       const id=r.data[0].id,w=await sb.from('settings').upsert({key:'eau_'+id,value:x.au});if(w.error)throw w.error;S.set['eau_'+id]=x.au}
+     feito++}
+   await load();draw();alert(feito+' copiado(s).')
+  }catch(e){alert('Parou depois de '+feito+': '+(e.message||e));await load();draw()}finally{S.unindo=0}}
+/* dois títulos selecionados: escolhe quem recebe e se entra como Link ou como Fonte */
+function lkFecha(){const o=document.getElementById('lkov');if(o)o.remove()}
+function lkAbre(_,ids){if(!admV()||ids.length!=2)return;const P=ids.map(id=>(S.TA||S.T).find(t=>t.id==id));if(P.some(t=>!t))return;lkFecha();
+  const o=document.createElement('div');o.id='lkov';o.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:16px';
+  const nm=t=>esc(t.name)+' <small>('+esc([secOne(t.section),t.year,t.audio].filter(Boolean).join(' • '))+')</small>';
+  const bloco=(de,para)=>{const f=para.section=='movies';if(f!=(de.section=='movies'))return '';
+    return `<div style="border:1px solid #555;border-radius:10px;padding:10px;margin-top:10px"><div>De: ${nm(de)}</div><div><b>Para: ${nm(para)}</b></div><div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">${f?`<button class="btn s" onclick="lkLink(${de.id},${para.id})">Como Link 2/3…</button>`:''}<button class="btn o s" onclick="lkFonte(${de.id},${para.id})">Como Fonte 2/3…</button></div></div>`};
+  const html=bloco(P[0],P[1])+bloco(P[1],P[0]);
+  o.innerHTML=`<div style="background:#151515;color:#fff;border-radius:14px;padding:14px;width:100%;max-width:420px;max-height:90vh;overflow:auto"><b>Passar links de um para o outro</b>${html||'<p class="mu">Um é filme e o outro tem episódios. Escolha dois do mesmo formato.</p>'}<button class="btn o s" style="margin-top:12px" onclick="lkFecha()">Cancelar</button></div>`;
+  document.body.appendChild(o)}
+async function lkFonte(de,para){lkFecha();const t=id=>(S.TA||S.T).find(x=>x.id==id);await repFonte(para,[t(para),t(de)]);cnSel.clear()}
+async function lkLink(de,para){lkFecha();if(!admV()||S.unindo)return;const t=id=>(S.TA||S.T).find(x=>x.id==id),D=t(de),K=t(para),km=vids(K),tem=new Set(km.map(v=>nU(v.url))),novos=[];
+  vids(D).forEach(l=>{const k=nU(l.url);if(tem.has(k))return;tem.add(k);novos.push(l)});
+  if(!novos.length)return alert('Não há link novo: "'+K.name+'" já tem esses links, ou o outro título está sem link.');
+  if(!await cnAsk(novos.length+' link(s) de "'+D.name+'" vão entrar em "'+K.name+'" como Link '+(km.length+1)+(novos.length>1?' em diante':'')+'. Nada será apagado.','Adicionar','Cancelar'))return;
+  S.unindo=1;try{const r=await sb.from('links').insert(novos.map((l,i)=>({title_id:para,label:nz(D.audio)!=nz(K.audio)&&D.audio?D.audio:'Link '+(km.length+i+1),url:l.url}))).select();
+   if(r.error||!r.data||!r.data.length)return alert((r.error&&r.error.message)||'O banco não aceitou (permissão?).');
+   await load();draw();alert(novos.length+' link(s) adicionado(s).');cnSel.clear()}finally{S.unindo=0}}
 async function repUnir(kid){if(!admV()||S.unindo)return;const a=repGrupos().find(g=>g.some(t=>t.id==kid));if(!a)return;
  const K=a.find(t=>t.id==kid),out=a.filter(t=>t!==K),anos=new Set(a.map(t=>t.year).filter(Boolean));
  /* primeiro planeja tudo, sem gravar nada */
