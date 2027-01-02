@@ -4926,7 +4926,7 @@ async function tmCompleto(nome,pref,anoArq){
  Object.defineProperty(o,'cast',{value:cast,enumerable:false});
  return o}
 async function tmSaveCast(id,c){try{if(!c||!c.cast||!c.cast.length||castGet(id).length)return;const v=JSON.stringify(c.cast),r=await sb.from('settings').upsert({key:'cast_'+id,value:v});if(!r.error)S.set['cast_'+id]=v}catch(e){}}
-const tmNomeFinal=(c,n)=>{const nn=c&&c.name;return nn&&nzs(nn)!=nzs(n)&&!(S.TA||S.T||[]).some(x=>nzs(x.name)==nzs(nn))?nn:n};
+const tmNomeFinal=(c,n)=>{n=semPar(n);const nn=c&&semPar(c.name);return nn&&nzs(nn)!=nzs(n)&&!(S.TA||S.T||[]).some(x=>nzs(x.name)==nzs(nn))?nn:n};
 async function fmCapa(nome,url){let f=String(url||'').split(/[?#]/)[0].split('/').pop();try{f=decodeURIComponent(f)}catch(e){}
  const anos=(f.match(/(?:^|[^0-9a-z])(?:19|20)\d\d(?![0-9a-z])/gi)||[]).map(x=>x.slice(-4)).filter(y=>!nome.includes(y));
  return tmCompleto(nome,'movie',anos[anos.length-1])}
@@ -5010,8 +5010,9 @@ async function fmSalvar(){if(!admV())return;const r=fmPares($('#fm_n').value,$('
 /* ===== importar arquivos TXT (filmes e séries) ===== */
 const TXS=[];
 function txLinhas(t){let ts=0;const o=[];String(t||'').replace(/^\ufeff/,'').split(/\r?\n/).forEach(x=>{x=x.trim();const m=x.match(/^T\s*(\d{1,2})$/i);if(m){ts=+m[1];return}if(!/https?:\/\//i.test(x))return;const i=x.search(/https?:\/\//i);o.push({n:x.slice(0,i).replace(/[\s|]+$/,''),u:x.slice(i).replace(/[,;\s]+$/,'').replace(/ /g,'%20'),t:ts})});return o}
+const semPar=n=>String(n||'').replace(/[()（）]/g,' ').replace(/\s+/g,' ').trim();
 function txNome(fn){let f=String(fn||'').replace(/\.txt$/i,'').replace(/[._+]+/g,' ').replace(/\b(mp4|links?|lista)\b/gi,' ').replace(/(^|[^a-zà-ú0-9])(?:dr[a4]x|pa[i1]x(?:ão|ao|a0|4o)[\s\-]*fl[i1]x)(?![a-zà-ú0-9])/gi,'$1');
- f=fmLetras(semAno(f.replace(/[-–—]+/g,' ').replace(/\s+/g,' ').trim()));return f.charAt(0).toUpperCase()+f.slice(1)}
+ f=f.replace(/[-–—]+/g,' ').replace(/\s+/g,' ').trim();f=fmLetras(/[()]/.test(f)?semPar(f):semAno(f));return f.charAt(0).toUpperCase()+f.slice(1)}
 function txPlan(c){const us=c.ls.map(x=>x.u),cs=us.map(cnEpCode),com=cs.filter(Boolean).length;
  if(!us.length)return{erro:'Nenhum link encontrado no arquivo.'};
  if(com&&com<us.length)return{erro:(us.length-com)+' link(s) sem S01E01 ou 1x01 no nome. Corrija o TXT.'};
@@ -5022,7 +5023,7 @@ function txPlan(c){const us=c.ls.map(x=>x.u),cs=us.map(cnEpCode),com=cs.filter(B
  if(rep)return{erro:'Episódio T'+rep.s+' E'+rep.n+' repetido (talvez MKV e MP4). Deixe um link por episódio.'};
  return{it,auto:!!com}}
 function txResumo(p){const ss=cnSeas(p.it);return p.it.length+' episódio(s)'+(ss.length>1?' · '+ss.length+' temporadas':'')+' · '+ss.map(s=>{const a=p.it.filter(x=>x.s==s);return 'T'+s+': E'+a[0].n+'–E'+a[a.length-1].n}).join(' · ')+(p.auto?'':' · sem código no nome: numerado na ordem do TXT')}
-function txUp(i){const c=TXS[i];if(!c||c.off)return;const n=$('#tx_n'+i),s=$('#tx_s'+i);if(n)c.name=n.value;if(s)c.sn=Math.max(1,+s.value||1);
+function txUp(i){const c=TXS[i];if(!c||c.off)return;const n=$('#tx_n'+i),s=$('#tx_s'+i);if(n){c.name=semPar(n.value);if(/[()（）]/.test(n.value))n.value=c.name}if(s)c.sn=Math.max(1,+s.value||1);
  c.p=txPlan(c);const e=$('#tx_p'+i),l=$('#tx_l'+i);
  if(e)e.innerHTML=c.p.erro?'<span style="color:#f66">⚠ '+esc(c.p.erro)+'</span>':esc(txResumo(c.p))+(c.name.trim()&&dupT(c.name)?' <span style="color:#fc4">⚠ já existe</span>':'');
  if(l)l.innerHTML=c.p.erro?'':c.p.it.map(x=>'T'+x.s+' E'+x.n+' — '+esc((()=>{let f=x.u.split(/[?#]/)[0].split('/').pop();try{f=decodeURIComponent(f)}catch(e){}return f})())).join('<br>')}
@@ -5773,7 +5774,7 @@ async function fnBulk(tid){const ls=$('#pb_u').value.split('\n').map(x=>x.trim()
   if(e&&(!au||eAud(e,T(tid))==au)&&fnPoe(d,sn+'x'+n,u,[e.url])==1)feito++;else fora.push('E'+n)});
  if(feito&&!await fnGrava(tid,d))return;if(feito)fnReabre(tid);
  alert(feito+' fonte(s) adicionada(s).'+(fora.length?'\nNão entraram (sem episódio, outro áudio, link repetido): '+fora.join(', '):''))}
-async function txFonte(sec,au){const filme=sec=='movies',tits=S.TA||S.T,m=$('#tx_m');TXS.forEach((c,i)=>txUp(i));
+async function txFonte(sec,au){if(sec!='movies')return txMisto(sec,au);const filme=sec=='movies',tits=S.TA||S.T,m=$('#tx_m');TXS.forEach((c,i)=>txUp(i));
  const L=TXS.filter(c=>!c.off);if(!L.length)return alert('Escolha os arquivos TXT primeiro.');
  const acha=nome=>{const k=nzs(String(nome).replace(/\(?\b(19|20)\d\d\b\)?\s*$/,'')),l=tits.filter(t=>(t.section=='movies')==filme&&nzs(t.name)==k);return l.length==1?l[0]:null};
  const itens=[];L.forEach(c=>{if(filme)c.ls.forEach(x=>{const nm=(c.ls.length==1&&txNomePag(c.fn))||x.n||fmNome(x.u);itens.push({nm,t:acha(nm),k:'m',u:x.u})});
@@ -5786,6 +5787,35 @@ async function txFonte(sec,au){const filme=sec=='movies',tits=S.TA||S.T,m=$('#tx
  if(!feito)return alert(resumo);if(!await cnAsk(resumo,'Adicionar','Cancelar'))return;
  for(const id in D)if(!await fnGrava(+id,D[id]))return;
  m.textContent='✓ '+feito+' fonte(s) salvas.';try{draw()}catch(e){}}
+/* séries: adiciona o que falta e manda o que já existe para a fonte reserva */
+async function txMisto(sec,au){const m=$('#tx_m'),bt=$('#tx_ok');TXS.forEach((c,i)=>txUp(i));
+ const L=TXS.filter(c=>!c.off);if(!L.length)return alert('Escolha os arquivos TXT primeiro.');
+ const ruins=L.filter(c=>c.p.erro||!c.name.trim());if(ruins.length)return alert('Corrija antes de salvar: '+ruins.slice(0,6).map(c=>c.name||c.fn).join(', '));
+ const sem=n=>nzs(String(n).replace(/\(?\b(19|20)\d\d\b\)?\s*$/,'')),tits=(S.TA||S.T).filter(t=>t.section!='movies');
+ const jobs=new Map(),fora=[];
+ L.forEach(c=>{const k=nzs(c.name);let l=tits.filter(t=>nzs(t.name)==k);if(!l.length)l=tits.filter(t=>nzs(t.name)==sem(c.name));
+  if(l.length>1)return fora.push(c.name+' (nome repetido no catálogo)');
+  const t=l[0],key=t?t.id:k;let j=jobs.get(key);if(!j){j={t,name:c.name.trim(),novos:new Map(),res:[]};jobs.set(key,j)}
+  c.p.it.forEach(x=>{const ep=x.s+'x'+x.n,nm=c.name+' T'+x.s+'E'+x.n,e=t&&S.E.find(z=>z.title_id==t.id&&z.season==x.s&&z.num==x.n);
+   if(e){if(eAud(e,t)!=au)fora.push(nm+' (outro áudio)');else j.res.push({k:ep,u:x.u,main:e.url,nm})}
+   else if(!j.novos.has(ep))j.novos.set(ep,x);
+   else j.res.push({k:ep,u:x.u,main:j.novos.get(ep).u,nm})})});
+ const J=[...jobs.values()];let nRes=0,nEp=0,nSer=0;
+ J.forEach(j=>{const d=j.t?fnGet(j.t.id):{};j.res=j.res.filter(r=>{if(fnPoe(d,r.k,r.u,[r.main])==1)return true;fora.push(r.nm+' (link repetido)');return false});j.d=d;nRes+=j.res.length;nEp+=j.novos.size;if(!j.t&&j.novos.size)nSer++});
+ const resumo='Séries novas: '+nSer+'\nEpisódios novos: '+nEp+'\nLinks como fonte reserva: '+nRes+(fora.length?'\n\nFicam de fora: '+fora.length+' ('+fora.slice(0,5).join(', ')+(fora.length>5?'…':'')+')':'');
+ if(!nEp&&!nRes)return alert(resumo);if(!await cnAsk(resumo,'Adicionar','Cancelar'))return;
+ if(nSer&&!TMK())tmKey();bt.disabled=true;let i=0,erro='',tmErro='',feitos=0,res=0;
+ for(const j of J){i++;const novos=[...j.novos.values()];if(!novos.length&&!j.res.length)continue;m.textContent='Salvando '+i+' de '+J.length+': '+j.name+'…';
+  try{let tid=j.t&&j.t.id;
+   if(!tid){let c=null;if(TMK()&&!tmErro)try{c=await txCapa(j.name)}catch(e){tmErro=e.message||'erro no TMDB'}
+    const t=await sb.from('titles').insert({rating:'Livre',...c,name:tmNomeFinal(c,j.name),section:sec,audio:au,featured:false}).select().single();if(t.error){erro=t.error.message;break}tid=t.data.id;await tmSaveCast(tid,c)}
+   if(novos.length){window.CN_AU=au;const r=await cnSave(tid,novos,au);window.CN_AU=null;if(r.error){erro=r.error.message;if(!j.t)await sb.from('titles').delete().eq('id',tid);break}feitos+=novos.length}
+   if(j.res.length){if(!await fnGrava(tid,j.d)){erro='não salvou as fontes de '+j.name;break}res+=j.res.length}
+  }catch(e){erro=e.message||'sem conexão';break}}
+ window.CN_AU=null;try{await load();draw()}catch(e){}bt.disabled=false;
+ const fim=feitos+' episódio(s) novo(s) e '+res+' fonte(s) reserva salvos.';
+ if(erro){m.textContent='Parou: '+erro+'. '+fim+' Toque no botão de novo para continuar.';return}
+ TXS.length=0;$('#tx_cards').innerHTML='';txBtn();m.textContent='✓ '+fim}
 function repGrupos(){const g={};(S.TA||S.T).forEach(t=>{const k=(t.section=='movies'?'f:':'s:')+nzs(t.name);(g[k]=g[k]||[]).push(t)});return Object.values(g).filter(a=>a.length>1)}
 function repH(){const g=repGrupos();if(!g.length)return '<p class="mu">Nenhum título repetido.</p>';
  return '<style>.repc{width:46px;height:66px;flex:none;overflow:hidden;border-radius:6px}.repc *{width:100%!important;height:100%!important;max-width:100%!important;min-width:0!important;min-height:0!important;margin:0!important;position:static!important;object-fit:cover}</style><div style="grid-column:1/-1;width:100%"><p class="mu">Os botões agem no título da linha, usando os links dos outros do grupo. Só “Manter este” apaga os outros.</p>'+g.map(a=>`<div class="box"><b>${esc(a[0].name)}</b>${a.map(t=>{const n=t.section=='movies'?vids(t).length:S.E.filter(e=>e.title_id==t.id).length;
