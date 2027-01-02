@@ -1854,6 +1854,13 @@ async function tmSearch(auto){
   o.innerHTML=l.length?`<div class="sc" style="padding:0">${l.map(x=>`<div class="cd" style="cursor:pointer;--cw:84px" onclick="tmPick('${x.media_type}',${x.id})"><i ${x.poster_path?`style="--bg:url('${TMI}w185${x.poster_path}')"`:''}>${x.poster_path?`<img src="${TMI}w185${x.poster_path}" alt="">`:''}</i><b>${esc(x.title||x.name)}</b><small>${(x.release_date||x.first_air_date||'').slice(0,4)} • ${x.media_type=='tv'?'Série':'Filme'}</small></div>`).join('')}</div>`:'<p class="mu" style="padding:0">Nada encontrado. Tente outro nome.</p>';
  }catch(e){o.innerHTML='<p class="mu" style="padding:0">'+esc(e.message)+'</p>'}
 }
+/* escolhe a aba: Filmes, Animes, Doramas ou Séries */
+function tmAba(se,d,t){if(!se)return;
+ const asia=['ja','ko','zh','cn','th'].includes(d.original_language)||[...(d.origin_country||[]),...(d.production_countries||[]).map(c=>c.iso_3166_1)].some(c=>['JP','KR','CN','TW','TH','HK'].includes(c));
+ const ids=(d.genres||[]).map(g=>g.id);
+ const tipo=t=='movie'?'movie':ids.includes(16)&&asia?'anim':asia&&!ids.some(g=>[10764,10767,99].includes(g))?'dorama':'serie';
+ const re={movie:/movie|filme/i,anim:/anime/i,dorama:/dorama/i,serie:/^s[ée]ries?$/i}[tipo];
+ const o=[...se.options].find(x=>re.test(x.value)||re.test(x.textContent.trim()));if(o)se.value=o.value}
 async function tmPick(t,id){
  const o=$('#tm_r');o.innerHTML='<p class="mu" style="padding:0">Carregando…</p>';
  try{
@@ -1866,8 +1873,7 @@ async function tmPick(t,id){
   try{cn=cc?new Intl.DisplayNames(['pt-BR'],{type:'region'}).of(cc):''}catch(_){cn=cc||''}
   set('country',cn);
   const ra=tmAge(d,t);if(ra)$('#f_rating').value=ra;
-  const sec=t=='movie'?'movies':((d.genres||[]).some(g=>g.id==16)&&d.original_language=='ja'?'anime':'series');
-  const se=$('#f_section');if([...se.options].some(x=>x.value==sec))se.value=sec;
+  tmAba($('#f_section'),d,t);
   const ps=[...new Set([d.poster_path,...(d.images?.posters||[]).map(x=>x.file_path)].filter(Boolean))].slice(0,15);
   const bs=[...new Set([d.backdrop_path,...(d.images?.backdrops||[]).map(x=>x.file_path)].filter(Boolean))].slice(0,10);
   const lk=!!(S.ed&&tbLocked(S.ed.id));
@@ -1899,8 +1905,7 @@ async function tmPickW(t,id){
   try{cn=cc?new Intl.DisplayNames(['pt-BR'],{type:'region'}).of(cc):''}catch(_){cn=cc||''}
   set('country',cn);
   const ra=tmAge(d,t);if(ra)$('#fw_rating').value=ra;
-  const sec=t=='movie'?'movies':((d.genres||[]).some(g=>g.id==16)&&d.original_language=='ja'?'anime':'series');
-  const se=$('#fw_section');if([...se.options].some(x=>x.value==sec))se.value=sec;
+  tmAba($('#fw_section'),d,t);
   const ps=[...new Set([d.poster_path,...(d.images?.posters||[]).map(x=>x.file_path)].filter(Boolean))].slice(0,15);
   const bs=[...new Set([d.backdrop_path,...(d.images?.backdrops||[]).map(x=>x.file_path)].filter(Boolean))].slice(0,10);
   if(ps[0])set('cover',TMI+'w500'+ps[0]);
